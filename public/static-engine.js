@@ -1302,11 +1302,14 @@
             preview.push(`[P${p} | p.${paras[p].page}] ${stripTags(paras[p].html).slice(0, 250)}`);
           }
           const cJson = await callGeminiJsonBrowser(
-            `Book: "${book.title}" by ${book.author}\nChapter ${ch.num}: "${ch.title}"\nExcerpts:\n${preview.join("\n")}\nPartition into EXACTLY ${targetSecCount} section(s). Return JSON:\n{"cleanChapterTitle":"title","shortTitle":"2-4 words","receiptTagline":"short quote","aiThemes":"100-word summary","sections":[{"startParagraphIndex":0,"title":"3-6 words","subtitle":"5-9 words","takeawayLead":"2-3 words","takeaway":"1 crisp sentence","quote":"verbatim quote","diagram":{"heading":"CAPS HEADER","box1":{"title":"STEP 1","sub":"sub"},"box2":{"title":"STEP 2","sub":"sub"},"box3":{"title":"STEP 3","sub":"sub"},"footer":"synthesis line"},"comicSpec":{"centerBubble":"short speech","centerScene":"scene","topLeftScene":"scene","topLeftLabel":"1. Beat","centerBeatLabel":"2. Beat","topRightScene":"scene","topRightLabel":"3. Beat","bottomRightScene":"scene","bottomRightLabel":"4. Beat"}}]}`
+            `Book: "${book.title}" by ${book.author}\nChapter ${ch.num}: "${ch.title}"\nExcerpts:\n${preview.join("\n")}\nPartition into EXACTLY ${targetSecCount} section(s). Return JSON:\n{"cleanChapterTitle":"title","shortTitle":"2-4 words","receiptTagline":"short quote","summaryBullets":["Lead: Crisp key takeaway bullet (3-5 bullets)"],"aiThemes":"100-word summary","sections":[{"startParagraphIndex":0,"title":"3-6 words","subtitle":"5-9 words","takeawayLead":"2-3 words","takeaway":"1 crisp sentence","quote":"verbatim quote","diagram":{"heading":"CAPS HEADER","box1":{"title":"STEP 1","sub":"sub"},"box2":{"title":"STEP 2","sub":"sub"},"box3":{"title":"STEP 3","sub":"sub"},"footer":"synthesis line"},"comicSpec":{"centerBubble":"short speech","centerScene":"scene","topLeftScene":"scene","topLeftLabel":"1. Beat","centerBeatLabel":"2. Beat","topRightScene":"scene","topRightLabel":"3. Beat","bottomRightScene":"scene","bottomRightLabel":"4. Beat"}}]}`
           );
           if (cJson.cleanChapterTitle) ch.title = String(cJson.cleanChapterTitle).trim();
           if (cJson.shortTitle) ch.shortTitle = String(cJson.shortTitle).trim().slice(0, 36);
           if (cJson.aiThemes) ch.aiThemes = String(cJson.aiThemes).trim();
+          if (Array.isArray(cJson.summaryBullets) && cJson.summaryBullets.length) {
+            ch.summaryBullets = cJson.summaryBullets.map((b) => String(b || "").trim()).filter(Boolean).slice(0, 6);
+          }
           if (Array.isArray(cJson.sections) && cJson.sections.length) {
             let lastStart = 0;
             ch.sections = cJson.sections.slice(0, targetSecCount).map((s, idx) => {

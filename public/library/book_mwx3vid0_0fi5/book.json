@@ -260,7 +260,11 @@
           "userAdded": true
         }
       ],
-      "enriched": true
+      "enriched": true,
+      "summaryBullets": [
+        "Conjectures fall: AI models are resolving decades-old complexity barriers overnight, replacing incremental human progress with formal proofs of foundational theorems.",
+        "The singularity arrives: Machine-checked Lean certificates eliminate denialism, heralding cryptographic disruption and the chaotic opening tremors of an AI singularity."
+      ]
     }
   ],
   "mastheadEnriched": true

@@ -1758,6 +1758,41 @@
             : "";
 
         const chBadge = formatChapterBadge(ch.chapterLabel, ch.num);
+        const rawBullets = Array.isArray(ch.summaryBullets) && ch.summaryBullets.length > 0
+          ? ch.summaryBullets
+          : (ch.sections || [])
+              .filter((s) => s && s.takeaway && !/^Gemini is analyzing/i.test(s.takeaway))
+              .map((s) => `${s.takeawayLead || s.title}: ${s.takeaway}`);
+
+        const summaryHtml =
+          rawBullets.length > 0
+            ? `<section class="chapter-summary" aria-label="Chapter summary">
+                <div class="chapter-summary__head">
+                  <span class="chapter-summary__eyebrow">Chapter Summary &middot; Key Takeaways</span>
+                  ${
+                    ch.partLabel
+                      ? `<span class="chapter-summary__part">${escapeHTML(ch.partLabel)}</span>`
+                      : ""
+                  }
+                </div>
+                <ul class="chapter-summary__list">
+                  ${rawBullets
+                    .map((b) => {
+                      const cleanB = String(b || "").trim().replace(/^[-•*]\s+/, "");
+                      if (!cleanB) return "";
+                      const colonIdx = cleanB.indexOf(":");
+                      if (colonIdx > 1 && colonIdx <= 44) {
+                        const lead = cleanB.slice(0, colonIdx).replace(/^\*\*|\*\*$/g, "").trim();
+                        const rest = cleanB.slice(colonIdx + 1).replace(/^\*\*|\*\*$/g, "").trim();
+                        return `<li><strong>${escapeHTML(lead)}:</strong> ${escapeHTML(rest)}</li>`;
+                      }
+                      return `<li>${escapeHTML(cleanB.replace(/\*\*/g, ""))}</li>`;
+                    })
+                    .join("")}
+                </ul>
+              </section>`
+            : "";
+
         return `
           <article class="chapter ${ch.slug === activeChapter ? "is-active" : ""}" ${
           ch.slug === activeChapter ? "" : "hidden"
@@ -1776,6 +1811,11 @@
             data-note-prefix="ch${ch.num}-note-">
             <header class="chapter-header">
               <span class="folio-marker" data-page="${ch.folioStart}" title="Page ${ch.folioStart}">p. ${ch.folioStart}</span>
+              ${
+                ch.partLabel
+                  ? `<p class="chapter-part-eyebrow">${escapeHTML(ch.partLabel)}</p>`
+                  : ""
+              }
               <p class="chapter-number">${escapeHTML(ch.chapterLabel)}</p>
               <h1 class="chapter-title">${escapeHTML(ch.title)}</h1>
               ${
@@ -1789,6 +1829,7 @@
                   : ""
               }
             </header>
+            ${summaryHtml}
             ${sectionsHtml}
             ${pagerHtml}
             ${notesListHtml}

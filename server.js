@@ -1207,6 +1207,9 @@ async function processBookInBackground(bookId, options = {}) {
             `  "cleanChapterTitle": "Clean chapter title",`,
             `  "shortTitle": "2-4 word compact menu label",`,
             `  "receiptTagline": "Short striking verbatim quote from this chapter (max 70 chars)",`,
+            `  "summaryBullets": [`,
+            `    "Short Lead: One crisp, concrete sentence capturing a key argument, mechanism, or takeaway from this chapter (3 to 5 bullets total)"`,
+            `  ],`,
             `  "aiThemes": "Dense 90-130 word scholarly summary of key arguments, examples, names, and concepts in this chapter for the study AI",`,
             `  "sections": [`,
             `    {`,
@@ -1248,6 +1251,12 @@ async function processBookInBackground(bookId, options = {}) {
             ch.receiptTagline = `“${qt.toUpperCase().slice(0, 78)}”`;
           }
           if (chJson.aiThemes) ch.aiThemes = String(chJson.aiThemes).trim();
+          if (Array.isArray(chJson.summaryBullets) && chJson.summaryBullets.length > 0) {
+            ch.summaryBullets = chJson.summaryBullets
+              .map((b) => String(b || "").trim())
+              .filter(Boolean)
+              .slice(0, 6);
+          }
 
           if (Array.isArray(chJson.sections) && chJson.sections.length > 0) {
             const rawSecs = chJson.sections.slice(0, targetSecCount);
