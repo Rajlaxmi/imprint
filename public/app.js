@@ -687,18 +687,58 @@
   }
 
   /* ========================================================================
-     3. Display Preferences (Paper / Sepia / Night, Size, Measure, Folios)
+     3. Display Preferences (Paper / Sepia / Night, Size, Measure, Folios, Rails)
      ======================================================================== */
+  const RAIL_SIZE_PRESETS = {
+    default: 360,
+    wide: 540,
+    max: 740,
+  };
+
   const prefs = Object.assign(
-    { theme: "paper", size: "md", width: "book", folios: "show" },
+    { theme: "paper", size: "md", width: "book", folios: "show", leftRail: "show", rightRailSize: "default", rightRailPx: null },
     loadJSON(PREFS_KEY, {})
   );
+
+  const leftRailPrefToggle = document.getElementById("leftRailPrefToggle");
+  const leftRailHideBtn = document.getElementById("leftRailHideBtn");
+  const rightRailResizer = document.getElementById("rightRailResizer");
+  const rightRailExpandBtn = document.getElementById("rightRailExpandBtn");
+  const aiChatExpandBtn = document.getElementById("aiChatExpandBtn");
+
+  function clampRightRailPx(px) {
+    const maxAllowed = Math.max(360, Math.floor(window.innerWidth * 0.66));
+    return Math.max(300, Math.min(maxAllowed, Math.round(px)));
+  }
 
   function applyPrefs() {
     root.setAttribute("data-theme", prefs.theme);
     root.setAttribute("data-size", prefs.size);
     root.setAttribute("data-width", prefs.width);
     root.setAttribute("data-folios", prefs.folios);
+
+    const showLeft = prefs.leftRail !== "hide";
+    root.setAttribute("data-left-rail", showLeft ? "show" : "hide");
+    if (leftRailPrefToggle) leftRailPrefToggle.checked = showLeft;
+    if (leftRailToggle && isDesktopRails()) {
+      leftRailToggle.setAttribute("aria-expanded", String(showLeft));
+      leftRailToggle.title = showLeft ? "Hide Chapter Sections sidebar" : "Show Chapter Sections sidebar";
+    }
+
+    const rawPx = Number(prefs.rightRailPx) || RAIL_SIZE_PRESETS[prefs.rightRailSize] || RAIL_SIZE_PRESETS.default;
+    const effectivePx = clampRightRailPx(rawPx);
+    root.style.setProperty("--right-rail-w", `${effectivePx}px`);
+
+    if (rightRailExpandBtn) {
+      const isExpanded = effectivePx > 400;
+      rightRailExpandBtn.classList.toggle("is-wide", isExpanded);
+      rightRailExpandBtn.title = `AI Chat & Notes width: ${effectivePx}px — click to cycle Default / Wide / Max, or drag left edge`;
+    }
+    if (aiChatExpandBtn) {
+      const lbl = effectivePx >= 680 ? "Max" : effectivePx >= 460 ? "Wide" : "Expand";
+      aiChatExpandBtn.innerHTML = `&#8660; ${lbl}`;
+      aiChatExpandBtn.title = `Current width: ${effectivePx}px — click to cycle width or drag left border`;
+    }
 
     document.querySelectorAll("[data-set-theme]").forEach((btn) => {
       btn.classList.toggle("is-active", btn.dataset.setTheme === prefs.theme);
@@ -708,6 +748,10 @@
     });
     document.querySelectorAll("[data-set-width]").forEach((btn) => {
       btn.classList.toggle("is-active", btn.dataset.setWidth === prefs.width);
+    });
+    document.querySelectorAll("[data-set-rail-size]").forEach((btn) => {
+      const activePreset = !prefs.rightRailPx && btn.dataset.setRailSize === (prefs.rightRailSize || "default");
+      btn.classList.toggle("is-active", activePreset);
     });
     if (folioToggle) folioToggle.checked = prefs.folios === "show";
   }
@@ -735,6 +779,21 @@
       saveJSON(PREFS_KEY, prefs);
     });
   });
+  document.querySelectorAll("[data-set-rail-size]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      prefs.rightRailSize = btn.dataset.setRailSize || "default";
+      prefs.rightRailPx = null;
+      applyPrefs();
+      saveJSON(PREFS_KEY, prefs);
+    });
+  });
+  if (leftRailPrefToggle) {
+    leftRailPrefToggle.addEventListener("change", () => {
+      prefs.leftRail = leftRailPrefToggle.checked ? "show" : "hide";
+      applyPrefs();
+      saveJSON(PREFS_KEY, prefs);
+    });
+  }
   if (folioToggle) {
     folioToggle.addEventListener("change", () => {
       prefs.folios = folioToggle.checked ? "show" : "hide";
@@ -793,7 +852,9 @@
   function closeMobileDrawers() {
     leftRail.classList.remove("is-open");
     rightRail.classList.remove("is-open");
-    leftRailToggle.setAttribute("aria-expanded", "false");
+    if (!isDesktopRails()) {
+      leftRailToggle.setAttribute("aria-expanded", "false");
+    }
     rightRailToggle.setAttribute("aria-expanded", "false");
     drawerBackdrop.hidden = true;
   }
@@ -814,7 +875,81 @@
 
   leftRailToggle.addEventListener("click", (e) => {
     e.stopPropagation();
-    leftRail.classList.contains("is-open") ? closeMobileDrawers() : openLeftDrawer();
+    if (isDesktopRails()) {
+      prefs.leftRail = prefs.leftRail === "hide" ? "show" : "hide";
+      applyPrefs();
+      saveJSON(PREFS_KEY, prefs);
+    } else {
+      leftRail.classList.contains("is-open") ? closeMobileDrawers() : openLeftDrawer();
+    }
+  });
+  if (leftRailHideBtn) {
+    leftRailHideBtn.addEventListener("click", () => {
+      prefs.leftRail = "hide";
+      applyPrefs();
+      saveJSON(PREFS_KEY, prefs);
+    });
+  }
+  function cycleRightRailWidth() {
+    const order = ["default", "wide", "max"];
+    const curIdx = prefs.rightRailPx ? -1 : order.indexOf(prefs.rightRailSize || "default");
+    prefs.rightRailSize = order[(curIdx + 1) % order.length];
+    prefs.rightRailPx = null;
+    applyPrefs();
+    saveJSON(PREFS_KEY, prefs);
+  }
+  if (rightRailExpandBtn) {
+    rightRailExpandBtn.addEventListener("click", cycleRightRailWidth);
+  }
+  if (aiChatExpandBtn) {
+    aiChatExpandBtn.addEventListener("click", cycleRightRailWidth);
+  }
+  if (rightRailResizer) {
+    rightRailResizer.addEventListener("pointerdown", (e) => {
+      if (e.button !== 0) return;
+      e.preventDefault();
+      rightRailResizer.setPointerCapture(e.pointerId);
+      rightRailResizer.classList.add("is-dragging");
+      document.body.classList.add("is-resizing-rail");
+
+      const onMove = (ev) => {
+        const rectRight = rightRail.getBoundingClientRect().right || window.innerWidth;
+        const desiredWidth = clampRightRailPx(rectRight - ev.clientX);
+        prefs.rightRailPx = desiredWidth;
+        root.style.setProperty("--right-rail-w", `${desiredWidth}px`);
+        if (rightRailExpandBtn) {
+          rightRailExpandBtn.classList.toggle("is-wide", desiredWidth > 400);
+          rightRailExpandBtn.title = `AI Chat & Notes width: ${desiredWidth}px — click to cycle Default / Wide / Max, or drag left edge`;
+        }
+      };
+
+      const onUp = (ev) => {
+        rightRailResizer.classList.remove("is-dragging");
+        document.body.classList.remove("is-resizing-rail");
+        try {
+          rightRailResizer.releasePointerCapture(ev.pointerId);
+        } catch (_) {}
+        rightRailResizer.removeEventListener("pointermove", onMove);
+        rightRailResizer.removeEventListener("pointerup", onUp);
+        rightRailResizer.removeEventListener("pointercancel", onUp);
+        applyPrefs();
+        saveJSON(PREFS_KEY, prefs);
+      };
+
+      rightRailResizer.addEventListener("pointermove", onMove);
+      rightRailResizer.addEventListener("pointerup", onUp);
+      rightRailResizer.addEventListener("pointercancel", onUp);
+    });
+
+    rightRailResizer.addEventListener("dblclick", () => {
+      prefs.rightRailSize = "default";
+      prefs.rightRailPx = null;
+      applyPrefs();
+      saveJSON(PREFS_KEY, prefs);
+    });
+  }
+  window.addEventListener("resize", () => {
+    applyPrefs();
   });
   rightRailToggle.addEventListener("click", (e) => {
     e.stopPropagation();

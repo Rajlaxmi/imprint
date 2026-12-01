@@ -1,13 +1,13 @@
 <!DOCTYPE html>
-<html lang="en" data-theme="paper" data-size="md" data-width="book" data-folios="show" data-view="index">
+<html lang="en" data-theme="paper" data-size="md" data-width="book" data-folios="show" data-left-rail="show" data-view="index">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Imprint | Personal Editorial Library</title>
   <meta name="description" content="Imprint — Turn any EPUB, PDF, or web link into an interactive editorial edition with full prose, 16:9 Story Comics, animated SVG diagrams, margin notes, endnotes, and Gemini 4 Neon AI study chat." />
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" crossorigin="anonymous" />
-  <link rel="stylesheet" href="styles.css?v=28" />
-  <link rel="stylesheet" href="studio.css?v=28" />
+  <link rel="stylesheet" href="styles.css?v=29" />
+  <link rel="stylesheet" href="studio.css?v=29" />
 </head>
 <body>
   <a class="skip-link" href="#chapter-text">Skip to chapter text</a>
@@ -143,6 +143,20 @@
         </div>
       </div>
 
+      <div class="prefs-group">
+        <span class="prefs-group__label">AI Chat &amp; Notes Width</span>
+        <div class="segmented" role="group" aria-label="Right panel width">
+          <button type="button" class="segmented__btn is-active" data-set-rail-size="default">Default</button>
+          <button type="button" class="segmented__btn" data-set-rail-size="wide">Wide</button>
+          <button type="button" class="segmented__btn" data-set-rail-size="max">Max</button>
+        </div>
+      </div>
+
+      <div class="prefs-group prefs-group--row">
+        <label class="prefs-toggle-label" for="leftRailPrefToggle">Show Chapter Sections</label>
+        <input type="checkbox" id="leftRailPrefToggle" class="prefs-checkbox" checked />
+      </div>
+
       <div class="prefs-group prefs-group--row">
         <label class="prefs-toggle-label" for="folioToggle">Edition Page Markers (p. N)</label>
         <input type="checkbox" id="folioToggle" class="prefs-checkbox" checked />
@@ -258,7 +272,10 @@
           <span class="rail-eyebrow">Contents</span>
           <h2 class="rail-title">Chapter Sections</h2>
         </div>
-        <button type="button" class="rail-close-btn" id="leftRailClose" aria-label="Close sections sidebar">&times;</button>
+        <div class="rail-header__actions">
+          <button type="button" class="rail-collapse-btn" id="leftRailHideBtn" title="Hide Chapter Sections sidebar">&laquo; Hide</button>
+          <button type="button" class="rail-close-btn" id="leftRailClose" aria-label="Close sections sidebar">&times;</button>
+        </div>
       </div>
 
       <nav class="left-rail__nav" id="leftTocNav" aria-label="Book chapters and sections"></nav>
@@ -304,6 +321,7 @@
 
     <!-- RIGHT SIDEBAR: Notes & Highlights | AI Chat | Book Endnotes -->
     <aside class="right-rail" id="rightRail" aria-label="Notes, AI Chat, and Endnotes">
+      <div class="right-rail__resizer" id="rightRailResizer" role="separator" aria-orientation="vertical" aria-label="Drag to resize AI Chat and Notes panel (double-click to reset)" title="Drag left/right to resize AI Chat window (double-click to reset)"></div>
       <div class="rail-header rail-header--tabs">
         <div class="rail-tabs" role="tablist" aria-label="Right sidebar panels">
           <button type="button" class="rail-tab is-active" id="tabNotesBtn" role="tab" aria-selected="true" aria-controls="userNotesPane">
@@ -319,6 +337,7 @@
             <span class="rail-tab__count" id="endnotesTabCount">0</span>
           </button>
         </div>
+        <button type="button" class="rail-expand-btn" id="rightRailExpandBtn" title="Expand / cycle AI Chat &amp; Notes width (or drag left border)">&#8660;</button>
         <button type="button" class="rail-close-btn" id="rightRailClose" aria-label="Close right sidebar">&times;</button>
       </div>
 
@@ -355,7 +374,10 @@
               <option value="gemini-2.5-flash">Gemini 2.5 Flash</option>
             </select>
           </label>
-          <button type="button" class="notes-action-btn notes-action-btn--danger" id="clearChatBtn" title="Clear chat thread" hidden>Clear chat</button>
+          <div class="notes-toolbar__right">
+            <button type="button" class="notes-action-btn" id="aiChatExpandBtn" title="Cycle AI Chat window width (Default / Wide / Max) or drag left border">&#8660; Wide</button>
+            <button type="button" class="notes-action-btn notes-action-btn--danger" id="clearChatBtn" title="Clear chat thread" hidden>Clear chat</button>
+          </div>
         </div>
 
         <div class="ai-messages" id="aiMessagesList" aria-live="polite">
@@ -519,7 +541,7 @@
   </footer>
 
   <script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js" crossorigin="anonymous"></script>
-  <script src="static-engine.js?v=28"></script>
-  <script src="app.js?v=28"></script>
+  <script src="static-engine.js?v=29"></script>
+  <script src="app.js?v=29"></script>
 </body>
 </html>

@@ -299,7 +299,6 @@ body {
 }
 
 @media (min-width: 72rem) {
-  .bar-btn--mobile-rail,
   .bar-btn--notes-toggle {
     display: none;
   }
