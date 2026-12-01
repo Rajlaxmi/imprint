@@ -1,0 +1,31 @@
+{
+  "chapters": {
+    "chapter-1": {
+      "annotations": [],
+      "chatMessages": [
+        {
+          "id": "msg_u_1795731850826_qgp6",
+          "role": "user",
+          "content": "Summarize this",
+          "highlightQuote": "",
+          "highlightLoc": "",
+          "notesCount": 0,
+          "createdAt": 1795731850826,
+          "bookId": "book_mwy3rps2_3m7s"
+        },
+        {
+          "id": "msg_a_1795731871377_pl0p",
+          "role": "assistant",
+          "content": "In this chapter, Ontiveros, Knuhtsen, and Patel argue that 2027 will mark an unprecedented inflection point in AI infrastructure, with global datacenter additions accelerating past **+50GW in a single year**—roughly matching the entire cumulative global datacenter market built through 2024. Countering widespread market skepticism (\"FUD\") over grid constraints, moratoriums, and labor shortages (such as Brad Gerstner’s ~25GW estimate), the authors ground their forecast in bottom-up tracking across four key dimensions:\n\n* **Proprietary Leading Indicators:** Rather than relying on narratives, SemiAnalysis tracks physical execution via two core metrics. First, **US hyperscaler self-build construction starts** have gone parabolic, with 60GW currently under construction globally (including >24GW in advanced stages across just the top 40 campuses). Second, **datacenter pre-leasing**—the 15–20 year binding contracts ($30–50B TCV per GW) required to unlock project financing—has surged past **$1T–$1.3T YTD**, led by Oracle, Meta, and AWS. This leasing boom explains why 2027 accelerates sharply after Microsoft’s late-2024 leasing freeze temporarily flattened 2026 growth.\n* **Overcoming Physical Bottlenecks:** While acknowledging real-world supply chain friction and project delays (such as Oracle's New Mexico force majeure), the authors show how the industry is industrializing around constraints. Builders are achieving rapid delivery through modular designs, prefabricated electrical modules, accelerated shell formats (such as SAMDC, tent structures, and DayOne prefabrication), behind-the-meter power, and geographic diversification outside the US.\n* **Macro & AI Implications:** This massive wave of 2027 compute supply is poised to drive cheaper, more capable AI models and accelerate revenue for leading AI labs. Simultaneously, the sheer scale of capital required to fund this buildout implies historic CapEx levels that could put upward pressure on interest rates.\n* **The Looming 2028 Reversal (The Bottleneck Moves to Chips):** Crucially, the chapter warns that this aggressive infrastructure rush risks creating a **structural oversupply of datacenter capacity by 2028**. As power and physical shells catch up, the industry's primary constraint is likely to shift back to XPU silicon—leaving empty datacenters waiting on chips limited by TSMC N3 logic wafer and HBM memory production capacity.",
+          "highlightQuote": "",
+          "highlightLoc": "Gemini 4 Neon",
+          "notesCount": 0,
+          "sources": [],
+          "searchQueries": [],
+          "createdAt": 1795731871377,
+          "bookId": "book_mwy3rps2_3m7s"
+        }
+      ]
+    }
+  }
+}

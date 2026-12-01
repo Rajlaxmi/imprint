@@ -1,0 +1,31 @@
+{
+  "chapters": {
+    "chapter-1": {
+      "annotations": [],
+      "chatMessages": [
+        {
+          "id": "msg_u_1795735586029_i246",
+          "role": "user",
+          "content": "cambrian explosion meaning",
+          "highlightQuote": "",
+          "highlightLoc": "",
+          "notesCount": 0,
+          "createdAt": 1795735586029,
+          "bookId": "book_mwy5oppp_jdw6"
+        },
+        {
+          "id": "msg_a_1795735598406_u5kv",
+          "role": "assistant",
+          "content": "Literally, the **Cambrian explosion** refers to a pivotal event in evolutionary history roughly 540 million years ago. After billions of years during which life on Earth consisted mostly of simple, single-celled organisms, a relatively brief geological window produced a sudden, dramatic burst of biological complexity—giving rise to nearly all major modern animal body plans and phyla.\n\nIn technology and economics, the phrase is used metaphorically to describe a moment when a key bottleneck breaks, triggering a sudden, rapid proliferation of diverse forms, architectures, and competitors.\n\nIn the Preface, Philip Kiely uses the metaphor to contrast what the industry *expected* after ChatGPT launched with what actually happened:\n* **The expected \"monoculture\":** A world where training costs restricted AI to a handful of frontier labs (OpenAI, Anthropic, Google), leaving everyone else to rent intelligence token by token through closed APIs.\n* **The actual \"Cambrian explosion\":** A 25-fold surge in five years to over two million open-weight models on Hugging Face, spanning every modality and originating from labs worldwide (from NVIDIA and Mistral to DeepSeek, Qwen, and Moonshot).\n\nThis explosion is the foundational premise of the book. Because intelligence is no longer scarce or confined to a few proprietary APIs, the competitive battleground shifts to deploying, customizing, and optimizing these diverse models in production—which is why inference engineering has expanded from a few hundred specialists into an essential discipline for product builders.",
+          "highlightQuote": "",
+          "highlightLoc": "Gemini 4 Neon",
+          "notesCount": 0,
+          "sources": [],
+          "searchQueries": [],
+          "createdAt": 1795735598406,
+          "bookId": "book_mwy5oppp_jdw6"
+        }
+      ]
+    }
+  }
+}
