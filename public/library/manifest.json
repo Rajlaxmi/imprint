@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updatedAt": 1796097432230,
+  "updatedAt": 1796097967762,
   "books": [
     {
       "id": "high-output-management",
@@ -17,7 +17,7 @@
       "wordCount": 67528,
       "totalPages": 218,
       "createdAt": 1796093705384,
-      "updatedAt": 1796097432141,
+      "updatedAt": 1796097967716,
       "job": {
         "status": "ready",
         "readable": true,
