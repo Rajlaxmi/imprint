@@ -13,7 +13,7 @@
   "wordCount": 67528,
   "chapterCount": 19,
   "createdAt": 1796093705384,
-  "updatedAt": 1796096374809,
+  "updatedAt": 1796096416263,
   "mastheadEnriched": true,
   "job": {
     "status": "ready",
@@ -8626,9 +8626,21 @@
     "comicsTotal": 31,
     "wordCoveragePct": 100,
     "repairedCount": 0,
-    "domVerified": false,
-    "domReport": null,
+    "domVerified": true,
+    "domReport": {
+      "ok": true,
+      "tocChaptersRendered": 19,
+      "expectedChapters": 19,
+      "brokenTocLinks": 0,
+      "summariesRendered": 19,
+      "renderedBlocks": 1220,
+      "expectedBlocks": 1220,
+      "imagesTotal": 30,
+      "imagesLoaded": 1,
+      "imagesBroken": 0,
+      "verifiedAt": 1796096415382
+    },
     "warnings": [],
-    "checkedAt": 1796096374809
+    "checkedAt": 1796096416263
   }
 }

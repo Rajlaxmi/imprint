@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updatedAt": 1796096374892,
+  "updatedAt": 1796096416283,
   "books": [
     {
       "id": "book_mx43tgo1_eap2",
@@ -17,7 +17,7 @@
       "wordCount": 67528,
       "totalPages": 218,
       "createdAt": 1796093705384,
-      "updatedAt": 1796096374809,
+      "updatedAt": 1796096416263,
       "job": {
         "status": "ready",
         "readable": true,
