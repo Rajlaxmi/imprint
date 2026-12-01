@@ -184,7 +184,7 @@
     for (const slug of slugs) {
       let clearedAt = 0;
       try {
-        clearedAt = Number(localStorage.getItem(`bvs_v2_${bookId}_${slug}_chat_cleared_at`) || 0);
+        clearedAt = Number(localStorage.getItem(`bvs_v3_${bookId}_${slug}_chat_cleared_at`) || 0);
       } catch (_) {}
       out.chapters[slug] = {
         annotations: mergeAnnotationLists(chA[slug]?.annotations, chB[slug]?.annotations, bookId),
@@ -208,10 +208,10 @@
       localStorage.setItem(STATE_MIRROR_PREFIX + bookId, JSON.stringify({ ...stateObj, id: bookId }));
       for (const [slug, chData] of Object.entries(stateObj?.chapters || {})) {
         if (Array.isArray(chData.chatMessages)) {
-          localStorage.setItem(`bvs_v2_${bookId}_${slug}_chat`, JSON.stringify(chData.chatMessages));
+          localStorage.setItem(`bvs_v3_${bookId}_${slug}_chat`, JSON.stringify(chData.chatMessages));
         }
         if (Array.isArray(chData.annotations)) {
-          localStorage.setItem(`bvs_v2_${bookId}_${slug}_annotations`, JSON.stringify(chData.annotations));
+          localStorage.setItem(`bvs_v3_${bookId}_${slug}_annotations`, JSON.stringify(chData.annotations));
         }
       }
     } catch (_) {}
