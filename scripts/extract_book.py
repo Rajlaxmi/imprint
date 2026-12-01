@@ -2515,6 +2515,132 @@ def extract_html_document(html_path: str) -> dict:
     }
 
 
+def verify_extraction_against_source(in_path: str, ext: str, result: dict, out_dir: str = None) -> dict:
+    """
+    Source-vs-Output Verification Directive:
+    Compares the extracted book JSON against the raw source PDF / EPUB / HTML to
+    prevent chapter mismatches, collapsed Part containers, missing prose pages, or
+    broken figure files before the edition reaches the reader.
+    """
+    warnings = []
+    chapters = result.get("chapters") or []
+    extracted_ch_count = len(chapters)
+    expected_ch_count = extracted_ch_count
+    raw_source_words = result.get("wordCount") or 0
+
+    if ext == ".pdf" and fitz is not None:
+        try:
+            doc = fitz.open(in_path)
+            max_pg = min(len(doc), int(result.get("totalPages") or len(doc)))
+            toc = doc.get_toc() or []
+            if toc:
+                valid_toc = [
+                    (t[0], clean_whitespace(t[1]), t[2])
+                    for t in toc
+                    if 1 <= t[2] <= max_pg and clean_whitespace(t[1])
+                ]
+                leaf_chapters = []
+                for i, (lvl, title_t, pg) in enumerate(valid_toc):
+                    if lvl > 2 or SKIP_TOC_PATTERNS.search(title_t) or NOTES_TOC_PATTERNS.search(title_t):
+                        continue
+                    is_part_parent = (
+                        lvl == 1
+                        and i + 1 < len(valid_toc)
+                        and valid_toc[i + 1][0] == 2
+                        and bool(re.match(r"^(part|book|unit)\b", title_t, re.I))
+                    )
+                    if not is_part_parent:
+                        leaf_chapters.append((title_t, pg))
+                if leaf_chapters:
+                    dedup_pages = sorted({pg for _, pg in leaf_chapters})
+                    expected_ch_count = len(dedup_pages)
+
+            # Estimate raw words on body pages
+            raw_words = 0
+            for pno in range(max_pg):
+                raw_words += len(doc[pno].get_text("text").split())
+            raw_source_words = max(1, raw_words)
+            doc.close()
+        except Exception as e:
+            warnings.append(f"PDF source audit error: {e}")
+
+    elif ext == ".epub":
+        try:
+            with zipfile.ZipFile(in_path, "r") as zf:
+                c_root = ET.fromstring(zf.read("META-INF/container.xml"))
+                opf_path = next(
+                    (el.attrib["full-path"] for el in c_root.iter() if el.tag.endswith("rootfile") and el.attrib.get("full-path")),
+                    "",
+                )
+                if opf_path:
+                    opf_dir = posixpath.dirname(opf_path)
+                    opf_root = ET.fromstring(zf.read(opf_path))
+                    manifest = {}
+                    for elem in opf_root.iter():
+                        if elem.tag.endswith("item") and elem.attrib.get("id") and elem.attrib.get("href"):
+                            href = unquote(elem.attrib["href"])
+                            manifest[elem.attrib["id"]] = {
+                                "path": posixpath.normpath(posixpath.join(opf_dir, href)) if opf_dir else posixpath.normpath(href),
+                                "media_type": elem.attrib.get("media-type", ""),
+                                "properties": elem.attrib.get("properties", ""),
+                            }
+                    _, toc_entries = parse_epub_toc_data(zf, opf_dir, manifest, opf_root)
+                    leaf_entries = [
+                        e
+                        for e in toc_entries
+                        if not e.get("isPartContainer")
+                        and not SKIP_TOC_PATTERNS.search(e["label"])
+                        and not NOTES_TOC_PATTERNS.search(e["label"])
+                    ]
+                    if leaf_entries:
+                        expected_ch_count = len(leaf_entries)
+        except Exception as e:
+            warnings.append(f"EPUB source audit error: {e}")
+
+    # Verify extracted figure files exist on disk and are non-empty
+    figs_total = 0
+    figs_verified = 0
+    figures_dir = os.path.join(out_dir, "figures") if out_dir else ""
+    for ch in chapters:
+        if not ch.get("paragraphs"):
+            warnings.append(f"Empty chapter detected: {ch.get('slug')} ({ch.get('title')})")
+        for p in ch.get("paragraphs") or []:
+            if p.get("type") == "figure":
+                figs_total += 1
+                src = (p.get("src") or "").split("?")[0]
+                if src.startswith(("http://", "https://")):
+                    figs_verified += 1
+                elif figures_dir:
+                    fpath = os.path.join(figures_dir, os.path.basename(src))
+                    if os.path.exists(fpath) and os.path.getsize(fpath) > 128:
+                        figs_verified += 1
+                    else:
+                        warnings.append(f"Missing or empty figure asset: {os.path.basename(src)}")
+
+    if expected_ch_count > 1 and abs(extracted_ch_count - expected_ch_count) > 2:
+        warnings.append(
+            f"Chapter count mismatch vs. source TOC: extracted {extracted_ch_count}, source TOC had {expected_ch_count}"
+        )
+
+    extracted_words = int(result.get("wordCount") or 0)
+    word_cov_pct = round(min(100.0, (extracted_words / max(1, raw_source_words)) * 100.0), 1)
+    if ext in (".pdf", ".epub") and raw_source_words >= 500 and word_cov_pct < 65.0:
+        warnings.append(f"Low prose word retention ({word_cov_pct}% of raw source text)")
+
+    return {
+        "status": "warning" if warnings else "verified",
+        "sourceFormat": result.get("sourceFormat", ext.lstrip(".")),
+        "expectedChapters": expected_ch_count,
+        "extractedChapters": extracted_ch_count,
+        "extractedWords": extracted_words,
+        "rawSourceWords": raw_source_words,
+        "wordCoveragePct": word_cov_pct,
+        "figuresTotal": figs_total,
+        "figuresVerified": figs_verified,
+        "warnings": warnings,
+    }
+
+
 def main():
     if len(sys.argv) < 3:
         print("Usage: extract_book.py <input.epub|input.pdf|input.html> <output.json>", file=sys.stderr)
@@ -2541,6 +2667,8 @@ def main():
     else:
         raise ValueError(f"Unsupported file extension: {ext}. Please provide an .epub, .pdf, or readable web URL.")
 
+    result["sourceAudit"] = verify_extraction_against_source(in_path, ext, result, out_dir=out_dir)
+
     os.makedirs(os.path.dirname(os.path.abspath(out_path)), exist_ok=True)
     with open(out_path, "w", encoding="utf-8") as f:
         json.dump(result, f, ensure_ascii=False, indent=2)
@@ -2551,6 +2679,8 @@ def main():
             "title": result["title"],
             "chapters": len(result["chapters"]),
             "words": result["wordCount"],
+            "audit": result["sourceAudit"]["status"],
+            "warnings": result["sourceAudit"]["warnings"],
         })
     )
 

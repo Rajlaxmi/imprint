@@ -6,8 +6,8 @@
   <title>Imprint | Personal Editorial Library</title>
   <meta name="description" content="Imprint — Turn any EPUB, PDF, or web link into an interactive editorial edition with full prose, 16:9 Story Comics, animated SVG diagrams, margin notes, endnotes, and Gemini 4 Neon AI study chat." />
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" crossorigin="anonymous" />
-  <link rel="stylesheet" href="styles.css?v=25" />
-  <link rel="stylesheet" href="studio.css?v=25" />
+  <link rel="stylesheet" href="styles.css?v=26" />
+  <link rel="stylesheet" href="studio.css?v=26" />
 </head>
 <body>
   <a class="skip-link" href="#chapter-text">Skip to chapter text</a>
@@ -69,6 +69,11 @@
         </button>
 
         <span class="reading-stat" id="readingStat" aria-live="polite"></span>
+
+        <button type="button" class="bar-btn verify-pill is-verified" id="verifyEditionBtn" aria-expanded="false" aria-controls="verifyPanel" title="Source &amp; Post-Render Verification Status" hidden>
+          <span class="verify-pill__icon" id="verifyStatusIcon" aria-hidden="true">&#10003;</span>
+          <span class="bar-btn__label" id="verifyStatusLabel">Verified</span>
+        </button>
 
         <button type="button" class="bar-btn neon-pill is-connected" id="aiModelPillBtn" title="Open Gemini 4 Neon AI Chat panel">
           <span class="neon-pill__dot" id="aiStatusDot" aria-hidden="true"></span>
@@ -141,6 +146,18 @@
       <div class="prefs-group prefs-group--row">
         <label class="prefs-toggle-label" for="folioToggle">Edition Page Markers (p. N)</label>
         <input type="checkbox" id="folioToggle" class="prefs-checkbox" checked />
+      </div>
+    </div>
+
+    <!-- Dropdown: Source PDF/EPUB vs. Rendered DOM Verification Report -->
+    <div class="dropdown-panel verify-panel" id="verifyPanel" aria-label="Source and Post-Render Verification" hidden>
+      <div class="verify-panel__head">
+        <span class="verify-panel__eyebrow">Edition Integrity Audit</span>
+        <span class="verify-panel__badge" id="verifyPanelBadge">Verified</span>
+      </div>
+      <ul class="verify-checks-list" id="verifyChecksList"></ul>
+      <div class="verify-panel__foot">
+        <button type="button" class="notes-action-btn" id="reverifyEditionBtn">&#8635; Re-Verify Source &amp; Render</button>
       </div>
     </div>
   </header>
@@ -502,7 +519,7 @@
   </footer>
 
   <script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js" crossorigin="anonymous"></script>
-  <script src="static-engine.js?v=25"></script>
-  <script src="app.js?v=25"></script>
+  <script src="static-engine.js?v=26"></script>
+  <script src="app.js?v=26"></script>
 </body>
 </html>

@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updatedAt": 1796095702109,
+  "updatedAt": 1796096374892,
   "books": [
     {
       "id": "book_mx43tgo1_eap2",
@@ -17,7 +17,7 @@
       "wordCount": 67528,
       "totalPages": 218,
       "createdAt": 1796093705384,
-      "updatedAt": 1796095000000,
+      "updatedAt": 1796096374809,
       "job": {
         "status": "ready",
         "readable": true,
@@ -43,18 +43,18 @@
       "wordCount": 45152,
       "totalPages": 255,
       "createdAt": 1795734046010,
-      "updatedAt": 1795734898461,
+      "updatedAt": 1796096374840,
       "job": {
         "status": "ready",
         "readable": true,
         "comicMode": "all",
         "percent": 100,
         "phase": "Complete — Full text, SVG concept diagrams & Story Comics ready.",
-        "chaptersExtracted": 19,
+        "chaptersExtracted": 11,
         "completedSteps": 64,
         "totalSteps": 64,
-        "comicsDone": 44,
-        "comicsTotal": 44
+        "comicsDone": 39,
+        "comicsTotal": 39
       },
       "previewComicUrl": "library/book_mwy5oppp_jdw6/comics/ch1_sec1.jpg?v=1795734521393"
     },
@@ -73,7 +73,7 @@
       "wordCount": 2160,
       "totalPages": 14,
       "createdAt": 1795730826956,
-      "updatedAt": 1795732085582,
+      "updatedAt": 1796096374874,
       "job": {
         "status": "ready",
         "readable": true,
@@ -103,7 +103,7 @@
       "wordCount": 1216,
       "totalPages": 4,
       "createdAt": 1795670537783,
-      "updatedAt": 1795672705749,
+      "updatedAt": 1796096374890,
       "job": {
         "status": "ready",
         "readable": true,

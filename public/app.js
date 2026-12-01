@@ -746,9 +746,18 @@
   /* ========================================================================
      4. Dropdowns, Mobile Drawers & Library Modal
      ======================================================================== */
+  const verifyEditionBtn = document.getElementById("verifyEditionBtn");
+  const verifyStatusIcon = document.getElementById("verifyStatusIcon");
+  const verifyStatusLabel = document.getElementById("verifyStatusLabel");
+  const verifyPanel = document.getElementById("verifyPanel");
+  const verifyPanelBadge = document.getElementById("verifyPanelBadge");
+  const verifyChecksList = document.getElementById("verifyChecksList");
+  const reverifyEditionBtn = document.getElementById("reverifyEditionBtn");
+
   const dropdowns = [
     { toggle: searchToggle, panel: searchPanel },
     { toggle: prefsToggle, panel: prefsPanel },
+    { toggle: verifyEditionBtn, panel: verifyPanel },
     { toggle: topChMenuToggle, panel: topChMenuPanel },
     { toggle: stageChMenuToggle, panel: stageChMenuPanel },
   ];
@@ -1364,6 +1373,243 @@
     return `Ch. ${fallbackNum}`;
   }
 
+  function synthesizeClientSummaryBullets(ch) {
+    if (Array.isArray(ch.summaryBullets) && ch.summaryBullets.length > 0) {
+      return ch.summaryBullets.filter((b) => String(b || "").trim().length > 0);
+    }
+    const secBullets = (ch.sections || [])
+      .filter((s) => s && s.takeaway && !/^Gemini is analyzing/i.test(s.takeaway))
+      .map((s) => `${s.takeawayLead || s.title}: ${s.takeaway}`);
+    if (secBullets.length > 0) return secBullets;
+
+    // Fallback directly from chapter paragraphs so every chapter ALWAYS has a bullet summary
+    const paras = (ch.paragraphs || []).filter((p) => p && p.type !== "figure" && p.type !== "subhead" && p.type !== "subhead3");
+    const out = [];
+    const labels = ["Core Premise", "Key Development", "Takeaway"];
+    [0, Math.floor(paras.length / 2), Math.max(0, paras.length - 1)].forEach((idx, k) => {
+      const p = paras[idx];
+      if (!p || out.length >= 3) return;
+      const plain = String(p.html || "")
+        .replace(/<span class="folio-marker"[^>]*>[\s\S]*?<\/span>/gi, "")
+        .replace(/<[^>]+>/g, " ")
+        .replace(/\s+/g, " ")
+        .trim();
+      const sent = (plain.match(/[^.!?]+[.!?]+/) || [plain.slice(0, 175)])[0].trim();
+      if (sent.length >= 25 && !out.some((b) => b.includes(sent.slice(0, 24)))) {
+        out.push(`${labels[k]}: ${sent}`);
+      }
+    });
+    return out;
+  }
+
+  function buildChapterSummarySectionHTML(ch) {
+    const rawBullets = synthesizeClientSummaryBullets(ch);
+    if (!rawBullets.length) return "";
+    return `<section class="chapter-summary" aria-label="Chapter summary">
+      <div class="chapter-summary__head">
+        <span class="chapter-summary__eyebrow">Chapter Summary &middot; Key Takeaways</span>
+        ${ch.partLabel ? `<span class="chapter-summary__part">${escapeHTML(ch.partLabel)}</span>` : ""}
+      </div>
+      <ul class="chapter-summary__list">
+        ${rawBullets
+          .map((b) => {
+            const cleanB = String(b || "").trim().replace(/^[-•*]\s+/, "");
+            if (!cleanB) return "";
+            const colonIdx = cleanB.indexOf(":");
+            if (colonIdx > 1 && colonIdx <= 44) {
+              const lead = cleanB.slice(0, colonIdx).replace(/^\*\*|\*\*$/g, "").trim();
+              const rest = cleanB.slice(colonIdx + 1).replace(/^\*\*|\*\*$/g, "").trim();
+              return `<li><strong>${escapeHTML(lead)}:</strong> ${escapeHTML(rest)}</li>`;
+            }
+            return `<li>${escapeHTML(cleanB.replace(/\*\*/g, ""))}</li>`;
+          })
+          .join("")}
+      </ul>
+    </section>`;
+  }
+
+  /**
+   * Post-Render Live DOM Double-Check Directive:
+   * Audits the rendered DOM against `book` + server `verification` after rendering:
+   * 1. Left Index (`#leftTocNav`) contains all chapters and valid section links.
+   * 2. Every `<article class="chapter">` has a `.chapter-summary` before Section I (auto-injects if missing).
+   * 3. Rendered `[data-para-idx]` block count matches `ch.paragraphs.length` across all chapters.
+   * 4. Rendered inline figures (`img.pdf-figure__img`) and Story Comics (`img.nb-frame`) decode cleanly.
+   */
+  let lastReportedDomKey = "";
+  function verifyRenderedBookDOM(book, opts = {}) {
+    if (!book || !book.id || !Array.isArray(book.chapters) || book.chapters.length === 0) {
+      if (verifyEditionBtn) verifyEditionBtn.hidden = true;
+      return null;
+    }
+
+    const totalChapters = book.chapters.length;
+    const tocGroups = leftTocNav ? leftTocNav.querySelectorAll("[data-toc-group]").length : 0;
+    const tocLinks = leftTocNav ? Array.from(leftTocNav.querySelectorAll(".toc-link[data-section]")) : [];
+    const brokenTocLinks = tocLinks.filter((a) => !document.getElementById(a.dataset.section)).length;
+    const tocOk = tocGroups === totalChapters && brokenTocLinks === 0;
+
+    let expectedBlocks = 0;
+    let renderedBlocks = 0;
+    let summariesRendered = 0;
+
+    book.chapters.forEach((ch) => {
+      expectedBlocks += (ch.paragraphs || []).length;
+      const art = chaptersContainer.querySelector(`.chapter[data-chapter="${ch.slug}"]`);
+      if (!art) return;
+      renderedBlocks += art.querySelectorAll("[data-para-idx]").length;
+
+      let sumEl = art.querySelector(".chapter-summary");
+      if (!sumEl || sumEl.querySelectorAll("li").length === 0) {
+        const hdr = art.querySelector(".chapter-header");
+        const injectedHtml = buildChapterSummarySectionHTML(ch);
+        if (hdr && injectedHtml) {
+          if (sumEl) sumEl.remove();
+          hdr.insertAdjacentHTML("afterend", injectedHtml);
+          sumEl = art.querySelector(".chapter-summary");
+        }
+      }
+      if (sumEl && sumEl.querySelectorAll("li").length > 0) {
+        summariesRendered += 1;
+      }
+    });
+
+    const summariesOk = summariesRendered === totalChapters;
+    const blocksOk = renderedBlocks === expectedBlocks && expectedBlocks > 0;
+
+    // Audit inline figures & visible Story Comics in DOM
+    const allImgs = Array.from(chaptersContainer.querySelectorAll("img.pdf-figure__img, img.nb-frame"));
+    let imgsLoaded = 0;
+    let imgsBroken = 0;
+    let imgsPending = 0;
+
+    allImgs.forEach((img) => {
+      if (!img.getAttribute("src")) return;
+      if (img.complete) {
+        if (img.naturalWidth > 0) imgsLoaded += 1;
+        else imgsBroken += 1;
+      } else {
+        imgsPending += 1;
+        if (!img.dataset.verifyBound) {
+          img.dataset.verifyBound = "1";
+          const recheck = () => {
+            if (currentBook && currentBook.id === book.id) {
+              verifyRenderedBookDOM(currentBook, { silentPost: true });
+            }
+          };
+          img.addEventListener("load", recheck, { once: true });
+          img.addEventListener("error", recheck, { once: true });
+        }
+      }
+    });
+
+    const serverVer = book.verification || {};
+    const sourceMatchOk = serverVer.sourceMatchOk !== false;
+    const imgsOk = imgsBroken === 0 && serverVer.assetsOk !== false;
+    const allOk = tocOk && summariesOk && blocksOk && imgsOk && sourceMatchOk;
+
+    if (verifyEditionBtn) {
+      verifyEditionBtn.hidden = false;
+      verifyEditionBtn.classList.toggle("is-verified", allOk);
+      verifyEditionBtn.classList.toggle("is-warning", !allOk);
+      if (verifyStatusIcon) verifyStatusIcon.innerHTML = allOk ? "&#10003;" : "&#9888;";
+      if (verifyStatusLabel) verifyStatusLabel.textContent = allOk ? "Verified" : "Check Render";
+    }
+
+    if (verifyPanelBadge) {
+      verifyPanelBadge.textContent = allOk ? "All Checks Passed" : "Attention Needed";
+      verifyPanelBadge.classList.toggle("is-warning", !allOk);
+    }
+
+    if (verifyChecksList) {
+      const srcFmt = (book.sourceFormat || "source").toUpperCase();
+      const rows = [
+        {
+          label: `${srcFmt} vs. Left Index Chapters`,
+          val: `${tocGroups} / ${serverVer.expectedChapters || totalChapters} chs`,
+          ok: tocOk && sourceMatchOk,
+        },
+        {
+          label: "Pre-Chapter Bullet Summaries",
+          val: `${summariesRendered} / ${totalChapters} chs`,
+          ok: summariesOk,
+        },
+        {
+          label: "Post-Render Prose & Blocks",
+          val: `${renderedBlocks.toLocaleString()} / ${expectedBlocks.toLocaleString()}`,
+          ok: blocksOk,
+        },
+        {
+          label: "Inline Figures & Visuals",
+          val:
+            allImgs.length === 0
+              ? "Text Edition"
+              : imgsBroken > 0
+              ? `${imgsBroken} broken`
+              : imgsPending > 0
+              ? `${imgsLoaded}/${allImgs.length} loaded`
+              : `${imgsLoaded} / ${allImgs.length} ok`,
+          ok: imgsOk,
+        },
+      ];
+      verifyChecksList.innerHTML = rows
+        .map(
+          (r) => `<li>
+            <span class="verify-check__label">${escapeHTML(r.label)}</span>
+            <span class="verify-check__val ${r.ok ? "is-ok" : "is-warn"}">${r.ok ? "&#10003; " : "&#9888; "}${escapeHTML(
+            r.val
+          )}</span>
+          </li>`
+        )
+        .join("");
+    }
+
+    const domReport = {
+      ok: allOk,
+      tocChaptersRendered: tocGroups,
+      expectedChapters: totalChapters,
+      brokenTocLinks,
+      summariesRendered,
+      renderedBlocks,
+      expectedBlocks,
+      imagesTotal: allImgs.length,
+      imagesLoaded: imgsLoaded,
+      imagesBroken: imgsBroken,
+    };
+
+    const reportKey = `${book.id}:${tocGroups}:${summariesRendered}:${renderedBlocks}:${imgsLoaded}:${imgsBroken}`;
+    if (!opts.silentPost && reportKey !== lastReportedDomKey) {
+      lastReportedDomKey = reportKey;
+      fetch(`/api/books/${encodeURIComponent(book.id)}/verify-dom`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ domReport }),
+      }).catch(() => {});
+    }
+
+    return domReport;
+  }
+
+  if (reverifyEditionBtn) {
+    reverifyEditionBtn.addEventListener("click", async () => {
+      if (!currentBook) return;
+      reverifyEditionBtn.disabled = true;
+      reverifyEditionBtn.textContent = "Verifying…";
+      try {
+        const res = await fetch(`/api/books/${encodeURIComponent(currentBook.id)}/verify`, { method: "POST" });
+        if (res.ok) {
+          const data = await res.json();
+          if (data.verification) currentBook.verification = data.verification;
+        }
+        verifyRenderedBookDOM(currentBook, { silentPost: false });
+      } catch (_) {
+        verifyRenderedBookDOM(currentBook, { silentPost: true });
+      } finally {
+        reverifyEditionBtn.disabled = false;
+        reverifyEditionBtn.innerHTML = "&#8635; Re-Verify Source &amp; Render";
+      }
+    });
+  }
   function formatTocChapterTitle(ch) {
     const raw = String(ch.tocTitle || ch.title || ch.shortTitle || "").trim();
     // Trim lengthy trailing parenthetical asides in sidebar tabs while keeping full title on chapter header
@@ -1758,40 +2004,7 @@
             : "";
 
         const chBadge = formatChapterBadge(ch.chapterLabel, ch.num);
-        const rawBullets = Array.isArray(ch.summaryBullets) && ch.summaryBullets.length > 0
-          ? ch.summaryBullets
-          : (ch.sections || [])
-              .filter((s) => s && s.takeaway && !/^Gemini is analyzing/i.test(s.takeaway))
-              .map((s) => `${s.takeawayLead || s.title}: ${s.takeaway}`);
-
-        const summaryHtml =
-          rawBullets.length > 0
-            ? `<section class="chapter-summary" aria-label="Chapter summary">
-                <div class="chapter-summary__head">
-                  <span class="chapter-summary__eyebrow">Chapter Summary &middot; Key Takeaways</span>
-                  ${
-                    ch.partLabel
-                      ? `<span class="chapter-summary__part">${escapeHTML(ch.partLabel)}</span>`
-                      : ""
-                  }
-                </div>
-                <ul class="chapter-summary__list">
-                  ${rawBullets
-                    .map((b) => {
-                      const cleanB = String(b || "").trim().replace(/^[-•*]\s+/, "");
-                      if (!cleanB) return "";
-                      const colonIdx = cleanB.indexOf(":");
-                      if (colonIdx > 1 && colonIdx <= 44) {
-                        const lead = cleanB.slice(0, colonIdx).replace(/^\*\*|\*\*$/g, "").trim();
-                        const rest = cleanB.slice(colonIdx + 1).replace(/^\*\*|\*\*$/g, "").trim();
-                        return `<li><strong>${escapeHTML(lead)}:</strong> ${escapeHTML(rest)}</li>`;
-                      }
-                      return `<li>${escapeHTML(cleanB.replace(/\*\*/g, ""))}</li>`;
-                    })
-                    .join("")}
-                </ul>
-              </section>`
-            : "";
+        const summaryHtml = buildChapterSummarySectionHTML(ch);
 
         return `
           <article class="chapter ${ch.slug === activeChapter ? "is-active" : ""}" ${
@@ -1919,6 +2132,11 @@
 
     applyChapterView(activeChapter, false);
     hydrateBookAnnotationsFromServer(book.id);
+    requestAnimationFrame(() => {
+      if (currentBook && currentBook.id === book.id) {
+        verifyRenderedBookDOM(currentBook);
+      }
+    });
   }
 
   /* ========================================================================
@@ -3748,11 +3966,12 @@
     currentBook.balanceDue = progress.balanceDue || currentBook.balanceDue;
     currentBook.tagline = progress.tagline || currentBook.tagline;
     currentBook.job = progress.job;
+    if (progress.verification) currentBook.verification = progress.verification;
 
     updateBookMasthead(currentBook);
     updateLiveJobPillFromBook(currentBook);
 
-    // Hot-patch newly enriched section titles, diagrams, quotes & Story Comics without touching prose DOM!
+    // Hot-patch newly enriched section titles, diagrams, quotes, chapter summaries & Story Comics without touching prose DOM!
     let updatedAny = false;
     (progress.chapterVisuals || []).forEach((cv) => {
       const localCh = (currentBook.chapters || []).find((c) => c.slug === cv.slug);
@@ -3761,8 +3980,27 @@
       if (cv.shortTitle && cv.shortTitle !== localCh.shortTitle) {
         localCh.shortTitle = cv.shortTitle;
         const tocChEl = leftTocNav.querySelector(`[data-toc-ch-title="${cv.slug}"]`);
-        if (tocChEl) tocChEl.textContent = cv.shortTitle;
+        if (tocChEl) tocChEl.textContent = formatTocChapterTitle(localCh);
         updatedAny = true;
+      }
+
+      if (Array.isArray(cv.summaryBullets) && cv.summaryBullets.length > 0) {
+        const prevJoined = (localCh.summaryBullets || []).join("||");
+        const nextJoined = cv.summaryBullets.join("||");
+        if (nextJoined !== prevJoined) {
+          localCh.summaryBullets = cv.summaryBullets;
+          const art = chaptersContainer.querySelector(`.chapter[data-chapter="${cv.slug}"]`);
+          if (art) {
+            const existingSum = art.querySelector(".chapter-summary");
+            const newSumHtml = buildChapterSummarySectionHTML(localCh);
+            if (existingSum && newSumHtml) {
+              existingSum.outerHTML = newSumHtml;
+            } else if (!existingSum && newSumHtml) {
+              art.querySelector(".chapter-header")?.insertAdjacentHTML("afterend", newSumHtml);
+            }
+          }
+          updatedAny = true;
+        }
       }
 
       (cv.sections || []).forEach((sv) => {
@@ -3815,6 +4053,7 @@
 
     if (updatedAny) {
       idbSaveBook(currentBook);
+      verifyRenderedBookDOM(currentBook, { silentPost: true });
     }
   }
 

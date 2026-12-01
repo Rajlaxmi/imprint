@@ -13,7 +13,7 @@
   "totalPages": 4,
   "wordCount": 1216,
   "createdAt": 1795670537783,
-  "updatedAt": 1795672705749,
+  "updatedAt": 1796096374890,
   "job": {
     "status": "ready",
     "readable": true,
@@ -267,5 +267,28 @@
       ]
     }
   ],
-  "mastheadEnriched": true
+  "mastheadEnriched": true,
+  "verification": {
+    "status": "verified",
+    "sourceFormat": "web",
+    "sourceMatchOk": true,
+    "tocComplete": true,
+    "sectionsContiguous": true,
+    "summariesComplete": true,
+    "assetsOk": true,
+    "expectedChapters": 1,
+    "chapterCount": 1,
+    "sectionCount": 2,
+    "summaryCount": 1,
+    "figuresOk": 0,
+    "figuresTotal": 0,
+    "comicsOk": 2,
+    "comicsTotal": 2,
+    "wordCoveragePct": 100,
+    "repairedCount": 0,
+    "domVerified": false,
+    "domReport": null,
+    "warnings": [],
+    "checkedAt": 1796096374890
+  }
 }

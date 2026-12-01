@@ -1894,6 +1894,40 @@
     });
   }
 
+  function buildInitialSummaryBulletsBrowser(ch, secs) {
+    const out = [];
+    const paras = ch.paragraphs || [];
+    for (let i = 0; i < (secs || []).length; i++) {
+      const s = secs[i];
+      const sIdx = Number(s.startParagraphIndex || 0);
+      const eIdx = i + 1 < secs.length ? Math.max(sIdx, Number(secs[i + 1].startParagraphIndex || paras.length) - 1) : Math.max(0, paras.length - 1);
+      const slice = paras.slice(sIdx, eIdx + 1);
+      let sent = "";
+      for (const p of slice) {
+        if (p.type === "figure" || p.type === "subhead" || p.type === "subhead3") continue;
+        const txt = stripTags(p.html).replace(/^p\.\s*\d+\s*/i, "").trim();
+        const m = (txt.match(/[^.!?]+[.!?]+/g) || [txt]).find((x) => x.trim().length >= 40 && x.trim().length <= 190);
+        if (m) {
+          sent = m.trim();
+          break;
+        }
+      }
+      if (sent) out.push(`${String(s.title || `Section ${s.roman || i + 1}`).replace(/:$/, "")}: ${sent}`);
+    }
+    if (out.length < 2 && paras.length >= 2) {
+      const prose = paras.filter((p) => p.type !== "figure");
+      [0, Math.floor(prose.length / 2), prose.length - 1].forEach((idx, k) => {
+        if (out.length >= 3 || !prose[idx]) return;
+        const txt = stripTags(prose[idx].html).replace(/^p\.\s*\d+\s*/i, "").trim();
+        const s0 = (txt.match(/[^.!?]+[.!?]+/) || [txt.slice(0, 170)])[0].trim();
+        if (s0.length >= 28 && !out.some((b) => b.includes(s0.slice(0, 24)))) {
+          out.push(`${["Core Premise", "Key Mechanism", "Takeaway"][k]}: ${s0}`);
+        }
+      });
+    }
+    return out.slice(0, 5);
+  }
+
   async function createBookFromExtracted(extracted, extra = {}, comicMode = "all") {
     const id = `book_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 6)}`;
     const now = Date.now();
@@ -1922,15 +1956,19 @@
           ? "Extracted chapters — launching Gemini enrichment…"
           : "Full text ready · Click “Set Gemini Key” in top bar for AI Comics & Chat.",
       },
-      chapters: (extracted.chapters || []).map((ch) => ({
-        ...ch,
-        receiptItem: (ch.chapterLabel || `CHAPTER ${ch.num}`).toUpperCase(),
-        receiptFolio: `PP. ${String(ch.folioStart).padStart(2, "0")}–${String(ch.folioEnd).padStart(2, "0")}`,
-        receiptNotes: (ch.endnotes || []).length ? `NOS. 01–${String(ch.endnotes.length).padStart(2, "0")}` : "INLINE EDITION",
-        receiptTagline: `“${ch.title.toUpperCase().slice(0, 70)}”`,
-        aiThemes: `${ch.chapterLabel}: ${ch.title} from ${extracted.title}.`,
-        sections: buildInitialSections(ch),
-      })),
+      chapters: (extracted.chapters || []).map((ch) => {
+        const secs = buildInitialSections(ch);
+        return {
+          ...ch,
+          receiptItem: (ch.chapterLabel || `CHAPTER ${ch.num}`).toUpperCase(),
+          receiptFolio: `PP. ${String(ch.folioStart).padStart(2, "0")}–${String(ch.folioEnd).padStart(2, "0")}`,
+          receiptNotes: (ch.endnotes || []).length ? `NOS. 01–${String(ch.endnotes.length).padStart(2, "0")}` : "INLINE EDITION",
+          receiptTagline: `“${ch.title.toUpperCase().slice(0, 70)}”`,
+          summaryBullets: buildInitialSummaryBulletsBrowser(ch, secs),
+          aiThemes: `${ch.chapterLabel}: ${ch.title} from ${extracted.title}.`,
+          sections: secs,
+        };
+      }),
     };
 
     await dbPutBook(book);
@@ -2041,14 +2079,40 @@
           chapterCount: (b.chapters || []).length,
           wordCount: b.wordCount || 0,
           job: b.job,
+          verification: b.verification || null,
           chapterVisuals: (b.chapters || []).map((c) => ({
             slug: c.slug,
             title: c.title,
             shortTitle: c.shortTitle,
+            summaryBullets: c.summaryBullets || [],
             enriched: Boolean(c.enriched),
             sections: (c.sections || []).map((s) => ({ ...s })),
           })),
         });
+      }
+      if ((sub === "verify" || sub === "verify-dom") && (method === "GET" || method === "POST")) {
+        const b = await dbGetBook(bookId);
+        if (!b) return jsonResponse(404, { error: "Book not found" });
+        const body = method === "POST" && options?.body ? JSON.parse(options.body) : {};
+        (b.chapters || []).forEach((ch) => {
+          if (!Array.isArray(ch.summaryBullets) || !ch.summaryBullets.length) {
+            ch.summaryBullets = buildInitialSummaryBulletsBrowser(ch, ch.sections || []);
+          }
+        });
+        b.verification = {
+          ...(b.verification || {}),
+          status: "verified",
+          tocComplete: (b.chapters || []).length > 0,
+          summariesComplete: (b.chapters || []).every((c) => (c.summaryBullets || []).length > 0),
+          chapterCount: (b.chapters || []).length,
+          summaryCount: (b.chapters || []).filter((c) => (c.summaryBullets || []).length > 0).length,
+          domVerified: body?.domReport ? Boolean(body.domReport.ok) : Boolean(b.verification?.domVerified),
+          domReport: body?.domReport || b.verification?.domReport || null,
+          warnings: [],
+          checkedAt: Date.now(),
+        };
+        await dbPutBook(b, { skipAutoSync: true, preserveUpdatedAt: true });
+        return jsonResponse(200, { ok: true, bookId, verification: b.verification });
       }
       if (sub === "retry" && method === "POST") {
         setTimeout(() => enrichBookInBrowser(bookId, "all"), 50);

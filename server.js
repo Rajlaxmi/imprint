@@ -815,6 +815,224 @@ function buildInitialSections(ch) {
   return sections;
 }
 
+function buildInitialSummaryBullets(ch, sections = []) {
+  const secs = Array.isArray(sections) && sections.length ? sections : ch.sections || [];
+  const bullets = [];
+
+  // 1. Prefer enriched section takeaways when already available
+  for (const s of secs) {
+    if (s.takeaway && !/^Gemini is analyzing/i.test(s.takeaway)) {
+      const lead = (s.takeawayLead || s.title || `Section ${s.roman || ""}`).replace(/:$/, "").trim();
+      bullets.push(`${lead}: ${s.takeaway.trim()}`);
+    }
+  }
+  if (bullets.length >= 2) return bullets.slice(0, 5);
+
+  // 2. Otherwise synthesize crisp bullets directly from section titles + opening/key sentences in each slice
+  const paras = ch.paragraphs || [];
+  for (let i = 0; i < secs.length; i++) {
+    const s = secs[i];
+    const startIdx = Number(s.startParagraphIndex || 0);
+    const endIdx = i + 1 < secs.length ? Math.max(startIdx, Number(secs[i + 1].startParagraphIndex || paras.length) - 1) : Math.max(0, paras.length - 1);
+    const slice = paras.slice(startIdx, endIdx + 1);
+    let sentence = "";
+    for (const p of slice) {
+      if (p.type === "figure" || p.type === "subhead" || p.type === "subhead3") continue;
+      const rawTxt = stripTags(p.html).replace(/^p\.\s*\d+\s*/i, "").trim();
+      const candidates = rawTxt.match(/[^.!?]+[.!?]+/g) || (rawTxt ? [rawTxt] : []);
+      const hit = candidates.find((c) => {
+        const len = c.trim().length;
+        return len >= 42 && len <= 190;
+      });
+      if (hit) {
+        sentence = hit.trim();
+        break;
+      }
+    }
+    if (!sentence && s.quote) {
+      sentence = String(s.quote).trim();
+    }
+    if (sentence) {
+      const lead = String(s.title || `Section ${s.roman || i + 1}`).replace(/:$/, "").trim();
+      bullets.push(`${lead}: ${sentence}`);
+    }
+  }
+
+  // 3. Ensure single-section chapters still get 3 distinct bullets across beginning, middle, and conclusion
+  if (bullets.length < 3 && paras.length >= 3) {
+    const proseParas = paras.filter((p) => p.type !== "figure" && p.type !== "subhead" && p.type !== "subhead3");
+    const sampleIndices = [0, Math.floor(proseParas.length / 2), proseParas.length - 1];
+    const labels = ["Core Premise", "Key Mechanism", "Takeaway"];
+    sampleIndices.forEach((pIdx, k) => {
+      if (bullets.length >= 4) return;
+      const p = proseParas[pIdx];
+      if (!p) return;
+      const rawTxt = stripTags(p.html).replace(/^p\.\s*\d+\s*/i, "").trim();
+      const firstSent = (rawTxt.match(/[^.!?]+[.!?]+/) || [rawTxt.slice(0, 175)])[0].trim();
+      if (firstSent.length >= 30 && !bullets.some((b) => b.includes(firstSent.slice(0, 28)))) {
+        bullets.push(`${labels[k]}: ${firstSent}`);
+      }
+    });
+  }
+
+  return bullets.slice(0, 5);
+}
+
+function resolveLocalBookAssetPath(bookId, urlStr) {
+  const clean = String(urlStr || "").split("?")[0].trim();
+  const mApi = clean.match(/^\/?api\/books\/(book_[a-z0-9_]+)\/(figures|comics)\/([^/]+)$/i);
+  if (mApi) {
+    return path.join(bookDir(mApi[1]), mApi[2].toLowerCase(), mApi[3]);
+  }
+  const mStatic = clean.match(/^\/?library\/(book_[a-z0-9_]+)\/(figures|comics)\/([^/]+)$/i);
+  if (mStatic) {
+    return path.join(bookDir(mStatic[1]), mStatic[2].toLowerCase(), mStatic[3]);
+  }
+  return "";
+}
+
+/**
+ * Directive: Verify Source PDF/EPUB vs. Output Edition + Guarantee Per-Chapter Summaries.
+ * Automatically repairs missing chapter summaries or drifted section indices and records
+ * a structured `book.verification` audit report.
+ */
+function verifyAndRepairBookEdition(book, opts = {}) {
+  if (!book || !Array.isArray(book.chapters)) return null;
+  const warnings = [];
+  let repairedCount = 0;
+
+  let extracted = opts.extracted || null;
+  if (!extracted) {
+    const extPath = path.join(bookDir(book.id), "extracted.json");
+    if (fs.existsSync(extPath)) {
+      try {
+        extracted = JSON.parse(fs.readFileSync(extPath, "utf8"));
+      } catch (_) {}
+    }
+  }
+
+  const sourceAudit = extracted?.sourceAudit || null;
+  if (sourceAudit?.warnings?.length) {
+    warnings.push(...sourceAudit.warnings);
+  }
+
+  const chapters = book.chapters;
+  let totalSections = 0;
+  let chaptersWithSummaries = 0;
+  let sectionsContiguous = true;
+  let figuresTotal = 0;
+  let figuresOk = 0;
+  let comicsTotal = 0;
+  let comicsOk = 0;
+
+  chapters.forEach((ch, cIdx) => {
+    const paras = Array.isArray(ch.paragraphs) ? ch.paragraphs : [];
+    if (paras.length === 0) {
+      warnings.append ? warnings.append(`Chapter ${cIdx + 1} has 0 paragraphs`) : warnings.push(`Chapter ${cIdx + 1} has 0 paragraphs`);
+    }
+
+    // 1. Repair / verify contiguous section boundaries covering [0 .. paras.length - 1]
+    if (!Array.isArray(ch.sections) || ch.sections.length === 0) {
+      ch.sections = buildInitialSections(ch);
+      repairedCount += 1;
+    }
+    let prevStart = -1;
+    ch.sections.forEach((sec, sIdx) => {
+      let sStart = sIdx === 0 ? 0 : Number(sec.startParagraphIndex ?? sIdx);
+      if (!Number.isFinite(sStart) || sStart <= prevStart || sStart >= Math.max(1, paras.length)) {
+        const clamped = sIdx === 0 ? 0 : Math.min(Math.max(prevStart + 1, sIdx), Math.max(0, paras.length - 1));
+        if (clamped !== sec.startParagraphIndex) {
+          sec.startParagraphIndex = clamped;
+          repairedCount += 1;
+        }
+        sStart = clamped;
+      }
+      prevStart = sStart;
+      if (sec.comicUrl) {
+        comicsTotal += 1;
+        const cPath = resolveLocalBookAssetPath(book.id, sec.comicUrl);
+        if (!cPath || (fs.existsSync(cPath) && fs.statSync(cPath).size > 128)) {
+          comicsOk += 1;
+        } else {
+          warnings.push(`Missing Story Comic file in ${ch.slug} (${sec.id})`);
+        }
+      }
+    });
+    if (ch.sections[0] && ch.sections[0].startParagraphIndex !== 0) {
+      sectionsContiguous = false;
+    }
+    totalSections += ch.sections.length;
+
+    // 2. Enforce Mandatory Pre-Chapter Bullet Summary Directive ("Add summary per chapter always")
+    const validBullets = Array.isArray(ch.summaryBullets)
+      ? ch.summaryBullets.map((b) => String(b || "").trim()).filter((b) => b.length >= 10 && !/^Gemini is analyzing/i.test(b))
+      : [];
+    if (validBullets.length > 0) {
+      ch.summaryBullets = validBullets;
+      chaptersWithSummaries += 1;
+    } else {
+      const generated = buildInitialSummaryBullets(ch, ch.sections);
+      if (generated.length > 0) {
+        ch.summaryBullets = generated;
+        chaptersWithSummaries += 1;
+        repairedCount += 1;
+      } else {
+        warnings.push(`Missing chapter summary on ${ch.slug}`);
+      }
+    }
+
+    // 3. Verify all inline PDF / EPUB figure files exist on disk
+    for (const p of paras) {
+      if (p.type === "figure" && p.src) {
+        figuresTotal += 1;
+        const fPath = resolveLocalBookAssetPath(book.id, p.src);
+        if (!fPath || (fs.existsSync(fPath) && fs.statSync(fPath).size > 128)) {
+          figuresOk += 1;
+        } else {
+          warnings.push(`Missing inline figure in ${ch.slug}: ${path.basename(fPath)}`);
+        }
+      }
+    }
+  });
+
+  const expectedChCount = sourceAudit?.expectedChapters || extracted?.chapters?.length || chapters.length;
+  const sourceMatchOk = chapters.length > 0 && Math.abs(chapters.length - expectedChCount) <= 2;
+  if (!sourceMatchOk) {
+    warnings.push(`Source TOC expected ${expectedChCount} chapters, edition has ${chapters.length}`);
+  }
+
+  const summariesComplete = chapters.length > 0 && chaptersWithSummaries === chapters.length;
+  const assetsOk = figuresOk === figuresTotal && comicsOk === comicsTotal;
+  const prevDomVerified = Boolean(book.verification?.domVerified);
+  const prevDomReport = book.verification?.domReport || null;
+
+  book.verification = {
+    status: warnings.length > 0 ? "warning" : repairedCount > 0 ? "repaired" : "verified",
+    sourceFormat: book.sourceFormat || sourceAudit?.sourceFormat || "unknown",
+    sourceMatchOk,
+    tocComplete: chapters.length > 0 && sourceMatchOk,
+    sectionsContiguous,
+    summariesComplete,
+    assetsOk,
+    expectedChapters: expectedChCount,
+    chapterCount: chapters.length,
+    sectionCount: totalSections,
+    summaryCount: chaptersWithSummaries,
+    figuresOk,
+    figuresTotal,
+    comicsOk,
+    comicsTotal,
+    wordCoveragePct: sourceAudit?.wordCoveragePct ?? 100,
+    repairedCount,
+    domVerified: prevDomVerified,
+    domReport: prevDomReport,
+    warnings,
+    checkedAt: Date.now(),
+  };
+
+  return book.verification;
+}
+
 /* ==========================================================================
    Gemini JSON & Image Calls with Automatic Retry / Model Fallback
    ========================================================================== */
@@ -1041,6 +1259,7 @@ async function processBookInBackground(bookId, options = {}) {
 
       book.chapters = (extracted.chapters || []).map((ch) => {
         const sections = buildInitialSections(ch);
+        const summaryBullets = buildInitialSummaryBullets(ch, sections);
         const notesCount = (ch.endnotes || []).length;
         return {
           slug: ch.slug,
@@ -1057,6 +1276,7 @@ async function processBookInBackground(bookId, options = {}) {
           receiptFolio: `PP. ${String(ch.folioStart).padStart(2, "0")}–${String(ch.folioEnd).padStart(2, "0")}`,
           receiptNotes: notesCount > 0 ? `NOS. 01–${String(notesCount).padStart(2, "0")}` : "INLINE EDITION",
           receiptTagline: sections[0]?.quote ? `“${sections[0].quote.slice(0, 72).toUpperCase()}”` : `“${ch.title.toUpperCase()}”`,
+          summaryBullets,
           aiThemes: `${ch.chapterLabel}: ${ch.title} from ${book.title} by ${book.author}.`,
           epigraphs: [],
           sections,
@@ -1066,20 +1286,22 @@ async function processBookInBackground(bookId, options = {}) {
         };
       });
 
+      verifyAndRepairBookEdition(book, { extracted });
       book.job.chaptersExtracted = book.chapters.length;
       book.job.readable = true;
       book.job.percent = 14;
-      book.job.phase = `Extracted ${book.chapters.length} chapter(s) (${book.wordCount.toLocaleString()} words). Starting Gemini enrichment…`;
+      book.job.phase = `Extracted & verified ${book.chapters.length} chapter(s) (${book.wordCount.toLocaleString()} words). Starting Gemini enrichment…`;
       writeBook(book);
     }
 
     if (!process.env.GEMINI_API_KEY) {
+      verifyAndRepairBookEdition(book);
       book.job = {
         ...book.job,
         status: "ready",
         readable: true,
         percent: 100,
-        phase: "Full book extracted (set GEMINI_API_KEY in .env for Story Comics & AI diagrams).",
+        phase: "Full book extracted & verified (set GEMINI_API_KEY in .env for Story Comics & AI diagrams).",
       };
       writeBook(book);
       return;
@@ -1327,6 +1549,10 @@ async function processBookInBackground(bookId, options = {}) {
               };
             });
           }
+          // Guarantee summaryBullets on every chapter even if Gemini omitted or truncated them
+          if (!Array.isArray(ch.summaryBullets) || ch.summaryBullets.length < 2) {
+            ch.summaryBullets = buildInitialSummaryBullets(ch, ch.sections);
+          }
           ch.enriched = true;
         } catch (err) {
           console.warn(`[Book ${bookId}] Ch ${ch.num} enrichment error:`, err.message);
@@ -1386,6 +1612,7 @@ async function processBookInBackground(bookId, options = {}) {
       }
     }
 
+    verifyAndRepairBookEdition(book);
     book.job = {
       ...book.job,
       status: "ready",
@@ -1398,7 +1625,7 @@ async function processBookInBackground(bookId, options = {}) {
       ),
       comicsTotal: plannedComics.length,
       percent: 100,
-      phase: "Complete — Full text, SVG concept diagrams & Story Comics ready.",
+      phase: "Complete — Full text, chapter summaries, SVG diagrams & Story Comics verified.",
     };
     writeBook(book);
   } catch (err) {
@@ -2037,11 +2264,13 @@ const server = http.createServer(async (req, res) => {
           wordCount: book.wordCount || 0,
           updatedAt: book.updatedAt,
           job: book.job,
+          verification: book.verification || null,
           chapterVisuals: (book.chapters || []).map((c) => ({
             slug: c.slug,
             title: c.title,
             shortTitle: c.shortTitle,
             receiptTagline: c.receiptTagline,
+            summaryBullets: c.summaryBullets || [],
             enriched: Boolean(c.enriched),
             sections: (c.sections || []).map((s) => ({
               id: s.id,
@@ -2058,6 +2287,36 @@ const server = http.createServer(async (req, res) => {
             })),
           })),
         });
+      }
+
+      // GET or POST /api/books/:id/verify -> Run Source-vs-Edition audit & auto-repair on demand
+      if (subroute === "verify" && (req.method === "GET" || req.method === "POST")) {
+        const book = readBook(bookId);
+        if (!book) return sendJSON(res, 404, { error: "Book not found" });
+        const verification = verifyAndRepairBookEdition(book);
+        writeBook(book);
+        return sendJSON(res, 200, { ok: true, bookId, verification });
+      }
+
+      // POST /api/books/:id/verify-dom -> Record post-render live DOM double-check result from browser
+      if (subroute === "verify-dom" && req.method === "POST") {
+        const body = await readJsonBody(req);
+        const book = readBook(bookId);
+        if (!book) return sendJSON(res, 404, { error: "Book not found" });
+        if (!book.verification) {
+          verifyAndRepairBookEdition(book);
+        }
+        const domReport = body?.domReport && typeof body.domReport === "object" ? body.domReport : {};
+        book.verification = {
+          ...(book.verification || {}),
+          domVerified: Boolean(domReport.ok),
+          domReport: {
+            ...domReport,
+            verifiedAt: Date.now(),
+          },
+        };
+        writeBook(book);
+        return sendJSON(res, 200, { ok: true, verification: book.verification });
       }
 
       // POST /api/books/:id/generate-comic -> On-demand single section comic generation

@@ -13,7 +13,7 @@
   "wordCount": 67528,
   "chapterCount": 19,
   "createdAt": 1796093705384,
-  "updatedAt": 1796095000000,
+  "updatedAt": 1796096374809,
   "mastheadEnriched": true,
   "job": {
     "status": "ready",
@@ -8607,5 +8607,28 @@
         "Performance Assignments: Assess every report’s Task-Relevant Maturity, upgrade your next performance review, and commit to teaching a course yourself."
       ]
     }
-  ]
+  ],
+  "verification": {
+    "status": "verified",
+    "sourceFormat": "pdf",
+    "sourceMatchOk": true,
+    "tocComplete": true,
+    "sectionsContiguous": true,
+    "summariesComplete": true,
+    "assetsOk": true,
+    "expectedChapters": 19,
+    "chapterCount": 19,
+    "sectionCount": 45,
+    "summaryCount": 19,
+    "figuresOk": 30,
+    "figuresTotal": 30,
+    "comicsOk": 31,
+    "comicsTotal": 31,
+    "wordCoveragePct": 100,
+    "repairedCount": 0,
+    "domVerified": false,
+    "domReport": null,
+    "warnings": [],
+    "checkedAt": 1796096374809
+  }
 }

@@ -12,7 +12,7 @@
   "totalPages": 255,
   "wordCount": 45152,
   "createdAt": 1795734046010,
-  "updatedAt": 1795734898472,
+  "updatedAt": 1796096374840,
   "job": {
     "status": "ready",
     "readable": true,
@@ -12209,5 +12209,28 @@
       ]
     }
   ],
-  "mastheadEnriched": true
+  "mastheadEnriched": true,
+  "verification": {
+    "status": "verified",
+    "sourceFormat": "epub",
+    "sourceMatchOk": true,
+    "tocComplete": true,
+    "sectionsContiguous": true,
+    "summariesComplete": true,
+    "assetsOk": true,
+    "expectedChapters": 11,
+    "chapterCount": 11,
+    "sectionCount": 39,
+    "summaryCount": 11,
+    "figuresOk": 89,
+    "figuresTotal": 89,
+    "comicsOk": 39,
+    "comicsTotal": 39,
+    "wordCoveragePct": 100,
+    "repairedCount": 0,
+    "domVerified": false,
+    "domReport": null,
+    "warnings": [],
+    "checkedAt": 1796096374840
+  }
 }
