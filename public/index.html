@@ -1,13 +1,13 @@
 <!DOCTYPE html>
-<html lang="en" data-theme="paper" data-size="md" data-width="book" data-folios="show" data-left-rail="show" data-view="index">
+<html lang="en" data-theme="paper" data-size="md" data-width="book" data-left-rail="show" data-view="index">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Imprint | Personal Editorial Library</title>
   <meta name="description" content="Imprint — Turn any EPUB, PDF, or web link into an interactive editorial edition with full prose, 16:9 Story Comics, animated SVG diagrams, margin notes, endnotes, and Gemini 4 Neon AI study chat." />
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" crossorigin="anonymous" />
-  <link rel="stylesheet" href="styles.css?v=30" />
-  <link rel="stylesheet" href="studio.css?v=30" />
+  <link rel="stylesheet" href="styles.css?v=32" />
+  <link rel="stylesheet" href="studio.css?v=32" />
 </head>
 <body>
   <a class="skip-link" href="#chapter-text">Skip to chapter text</a>
@@ -156,11 +156,6 @@
         <label class="prefs-toggle-label" for="leftRailPrefToggle">Show Chapter Sections</label>
         <input type="checkbox" id="leftRailPrefToggle" class="prefs-checkbox" checked />
       </div>
-
-      <div class="prefs-group prefs-group--row">
-        <label class="prefs-toggle-label" for="folioToggle">Edition Page Markers (p. N)</label>
-        <input type="checkbox" id="folioToggle" class="prefs-checkbox" checked />
-      </div>
     </div>
 
     <!-- Dropdown: Source PDF/EPUB vs. Rendered DOM Verification Report -->
@@ -235,7 +230,7 @@
               <dd id="receiptItem">AWAITING BOOK</dd>
             </div>
             <div class="receipt-ledger__row">
-              <dt>FOLIO</dt>
+              <dt>SECTIONS</dt>
               <dd id="receiptFolio">&mdash;</dd>
             </div>
             <div class="receipt-ledger__row">
@@ -292,7 +287,7 @@
         <p class="empty-stage-card__eyebrow">Interactive Editorial Workbench</p>
         <h1 class="empty-stage-card__title">Upload any EPUB or PDF book</h1>
         <p class="empty-stage-card__desc">
-          Your book’s <strong>complete original text</strong>, blockquotes, page folios, and footnotes are extracted immediately so you can read right away—while Gemini works in the background to illustrate <strong>16:9 Story Comics</strong>, build <strong>animated SVG concept diagrams</strong>, and power <strong>Gemini 4 Neon</strong> margin-note study chat.
+          Your book’s <strong>complete original text</strong>, blockquotes, and footnotes are extracted immediately so you can read right away—while Gemini works in the background to illustrate <strong>16:9 Story Comics</strong>, build <strong>animated SVG concept diagrams</strong>, and power <strong>Gemini 4 Neon</strong> margin-note study chat.
         </p>
         <button type="button" class="studio-primary-btn" id="emptyStageUploadBtn">Open Library &amp; Upload Book</button>
       </section>
@@ -541,7 +536,7 @@
   </footer>
 
   <script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js" crossorigin="anonymous"></script>
-  <script src="static-engine.js?v=30"></script>
-  <script src="app.js?v=30"></script>
+  <script src="static-engine.js?v=32"></script>
+  <script src="app.js?v=32"></script>
 </body>
 </html>

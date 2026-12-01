@@ -642,7 +642,7 @@ body {
 
 .toc-link {
   display: grid;
-  grid-template-columns: 1.5rem 1fr auto;
+  grid-template-columns: 1.5rem 1fr;
   align-items: baseline;
   gap: 0.4rem;
   padding: 0.5rem 0.55rem;
@@ -1837,21 +1837,10 @@ mark.user-highlight.is-pulse { box-shadow: 0 0 0 3px var(--vermilion); }
   border-radius: 0.5px;
 }
 
-.folio-marker {
-  font-family: var(--font-mono);
-  font-size: 0.65rem;
-  letter-spacing: 0.04em;
-  color: var(--ink-muted);
-  background: var(--bg-subtle);
-  border: 1px solid var(--border);
-  border-radius: 4px;
-  padding: 0.04rem 0.35rem;
-  margin-right: 0.38rem;
-  vertical-align: middle;
-  user-select: none;
+.folio-marker,
+.toc-link__page {
+  display: none !important;
 }
-
-html[data-folios="hide"] .folio-marker { display: none !important; }
 
 .note-ref {
   font-size: 0.72em;
@@ -1865,6 +1854,7 @@ html[data-folios="hide"] .folio-marker { display: none !important; }
   display: inline-flex;
   align-items: center;
   justify-content: center;
+  line-height: 1.25;
   min-width: 1.35em;
   padding: 0.08em 0.32em;
   border-radius: 4px;

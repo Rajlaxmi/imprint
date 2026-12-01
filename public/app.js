@@ -1165,28 +1165,29 @@
     `;
   }
 
+  function stripFolioSpans(rawHtml) {
+    return String(rawHtml || "")
+      .replace(/^\s*<span class="folio-marker"[^>]*>[\s\S]*?<\/span>\s*/gi, "")
+      .replace(/<span class="folio-marker"[^>]*>[\s\S]*?<\/span>/gi, "")
+      .replace(/ {2,}/g, " ")
+      .trim();
+  }
+
   function decorateOpeningParagraphHTML(rawHtml) {
-    // Preserve leading folio-marker before dropcap
-    let prefixFolio = "";
-    let body = String(rawHtml || "").trim();
-    const folioMatch = body.match(/^(<span class="folio-marker"[^>]*>.*?<\/span>)\s*/i);
-    if (folioMatch) {
-      prefixFolio = folioMatch[1];
-      body = body.slice(folioMatch[0].length);
-    }
+    const body = stripFolioSpans(rawHtml);
 
     // Only apply dropcap if starts with a plain ASCII/Latin letter or quote + letter
     const leadMatch = body.match(/^([“"']?[A-Za-z])([^<]{1,40})/);
     if (!leadMatch) {
-      return `${prefixFolio}${body}`;
+      return body;
     }
     const firstCluster = leadMatch[1];
     const restText = body.slice(firstCluster.length);
     const wordsMatch = restText.match(/^(\S*(?:\s+\S+){0,2})([\s\S]*)$/);
     if (!wordsMatch) {
-      return `${prefixFolio}<span class="dropcap">${firstCluster}</span>${restText}`;
+      return `<span class="dropcap">${firstCluster}</span>${restText}`;
     }
-    return `${prefixFolio}<span class="dropcap">${firstCluster}</span><span class="smallcaps-lead">${wordsMatch[1]}</span>${wordsMatch[2]}`;
+    return `<span class="dropcap">${firstCluster}</span><span class="smallcaps-lead">${wordsMatch[1]}</span>${wordsMatch[2]}`;
   }
 
   /* ========================================================================
@@ -1765,9 +1766,11 @@
             : "";
         if (ch.partLabel) prevPart = ch.partLabel;
         const notesCnt = (ch.endnotes || []).length;
+        const secsCnt = (ch.sections || []).length || 1;
+        const secLabel = `${secsCnt} section${secsCnt === 1 ? "" : "s"}`;
         const metaStr = notesCnt > 0
-          ? `pp. ${ch.folioStart}–${ch.folioEnd} &middot; ${notesCnt} notes`
-          : `pp. ${ch.folioStart}–${ch.folioEnd} &middot; ${(ch.wordCount || 0).toLocaleString()} words`;
+          ? `${secLabel} &middot; ${notesCnt} notes`
+          : `${secLabel} &middot; ${(ch.wordCount || 0).toLocaleString()} words`;
         return `
           ${partHdr}
           <button type="button" class="ch-menu-item ${ch.slug === activeChapter ? "is-active" : ""}" role="menuitemradio" aria-checked="${
@@ -1885,9 +1888,10 @@
                 <span class="toc-link__num">${escapeHTML(sec.roman)}</span>
                 <span class="toc-link__body">
                   <span class="toc-link__title" data-toc-sec-title="${escapeHTML(sec.id)}">${escapeHTML(sec.title)}</span>
-                  <span class="toc-link__sub" data-toc-sec-sub="${escapeHTML(sec.id)}">${escapeHTML(sec.subtitle || "")}</span>
+                  <span class="toc-link__sub" data-toc-sec-sub="${escapeHTML(sec.id)}">${escapeHTML(
+              String(sec.subtitle || "").replace(/^pp?\.\s*\d+(?:\s*[–—-]\s*\d+)?$/i, "")
+            )}</span>
                 </span>
-                <span class="toc-link__page">p. ${sec.pageStart || ch.folioStart}</span>
               </a>
             </li>
           `
@@ -1906,7 +1910,6 @@
                   <span class="toc-link__title">Notes to ${escapeHTML(ch.chapterLabel)}</span>
                   <span class="toc-link__sub">Endnotes 1–${ch.endnotes.length}</span>
                 </span>
-                <span class="toc-link__page">p. ${ch.folioEnd}</span>
               </a>
             </li>`
             : "";
@@ -2049,7 +2052,7 @@
                   return `<figure class="pdf-figure" data-para-idx="${absParaIdx}">
                     <a href="${escapeHTML(p.src)}" target="_blank" rel="noopener noreferrer" class="pdf-figure__link" title="Click to inspect full-resolution figure">
                       <img src="${escapeHTML(p.src)}" alt="${escapeHTML(
-                    p.caption || `Figure on page ${p.page || 1}`
+                    p.caption || "Book figure"
                   )}" class="pdf-figure__img" loading="lazy" />
                     </a>
                     ${capHtml}
@@ -2082,36 +2085,35 @@
                     .map((it) => `<li>${it}</li>`)
                     .join("")}</${listTag}>`;
                 }
+                const cleanP = stripFolioSpans(p.html);
                 if (p.type === "code") {
                   return `<pre class="prose-pre" data-para-idx="${absParaIdx}"><code>${p.html}</code></pre>`;
                 }
                 if (p.type === "subhead") {
-                  return `<h2 class="section-subhead" data-para-idx="${absParaIdx}">${p.html}</h2>`;
+                  return `<h2 class="section-subhead" data-para-idx="${absParaIdx}">${cleanP}</h2>`;
                 }
                 if (p.type === "subhead3") {
-                  return `<h3 class="section-subhead3" data-para-idx="${absParaIdx}">${p.html}</h3>`;
+                  return `<h3 class="section-subhead3" data-para-idx="${absParaIdx}">${cleanP}</h3>`;
                 }
                 if (p.type === "raw_html") {
-                  return `<div class="${escapeHTML(p.className || "prose-custom-block")}" data-para-idx="${absParaIdx}">${
-                    p.html
-                  }</div>`;
+                  return `<div class="${escapeHTML(p.className || "prose-custom-block")}" data-para-idx="${absParaIdx}">${cleanP}</div>`;
                 }
                 if (p.type === "blockquote") {
-                  return `<blockquote class="prose-quote" data-para-idx="${absParaIdx}"><p>${p.html}</p></blockquote>`;
+                  return `<blockquote class="prose-quote" data-para-idx="${absParaIdx}"><p>${cleanP}</p></blockquote>`;
                 }
                 if (!firstProseSeenInSection) {
                   firstProseSeenInSection = true;
                   if (sIdx === 0) {
                     return `<p class="lead-paragraph" data-para-idx="${absParaIdx}">${decorateOpeningParagraphHTML(
-                      p.html
+                      cleanP
                     )}</p>`;
                   }
-                  return `<p class="section-open" data-para-idx="${absParaIdx}">${p.html}</p>`;
+                  return `<p class="section-open" data-para-idx="${absParaIdx}">${cleanP}</p>`;
                 }
                 if (p.noIndent) {
-                  return `<p class="no-indent" data-para-idx="${absParaIdx}">${p.html}</p>`;
+                  return `<p class="no-indent" data-para-idx="${absParaIdx}">${cleanP}</p>`;
                 }
-                return `<p data-para-idx="${absParaIdx}">${p.html}</p>`;
+                return `<p data-para-idx="${absParaIdx}">${cleanP}</p>`;
               })
               .join("\n");
 
@@ -2121,9 +2123,7 @@
                 : "";
 
             const chBadge = formatChapterBadge(ch.chapterLabel, ch.num);
-            const refLabel = `${chBadge} · ${sec.roman} · pp. ${sec.pageStart || ch.folioStart}–${
-              sec.pageEnd || ch.folioEnd
-            }`;
+            const refLabel = `${chBadge} · Section ${sec.roman}`;
 
             return `
               ${ornament}
@@ -2179,9 +2179,7 @@
               pagerTarget.slug
             )}">
                 <span class="chapter-pager__eyebrow">${
-                  nextCh
-                    ? `Continue Reading &middot; pp. ${pagerTarget.folioStart}–${pagerTarget.folioEnd}`
-                    : `Previous Chapter &middot; pp. ${pagerTarget.folioStart}–${pagerTarget.folioEnd}`
+                  nextCh ? "Continue Reading" : "Previous Chapter"
                 }</span>
                 <span class="chapter-pager__title">${
                   nextCh
@@ -2216,12 +2214,10 @@
                     (n) => {
                       const backHtml =
                         n.anchored === false
-                          ? `<span class="endnotes__back">p. ${n.page || ch.folioStart}</span>`
+                          ? ""
                           : `<a href="${escapeHTML(
                               buildBookHash(book.id, `ch${ch.num}-ref-${n.num}`)
-                            )}" class="endnotes__back" data-return-ref="ch${ch.num}-ref-${n.num}">&crarr; p. ${
-                              n.page || ch.folioStart
-                            }</a>`;
+                            )}" class="endnotes__back" data-return-ref="ch${ch.num}-ref-${n.num}" title="Jump back to superscript ${n.num} in text">&crarr; Text</a>`;
                       return `<li id="ch${ch.num}-note-${n.num}" data-note-uid="${escapeHTML(
                         n.uid || ""
                       )}"><span class="endnotes__body">${
@@ -2260,13 +2256,16 @@
             data-menu-title="${escapeHTML(ch.shortTitle || ch.title)}"
             data-full-title="${escapeHTML(ch.chapterLabel)}: ${escapeHTML(ch.title)}"
             data-receipt-item="${escapeHTML(ch.receiptItem || `CHAPTER ${ch.num}`)}"
-            data-receipt-folio="${escapeHTML(ch.receiptFolio || `PP. ${ch.folioStart}–${ch.folioEnd}`)}"
+            data-receipt-folio="${escapeHTML(
+              ch.receiptFolio && !/^PP\./i.test(ch.receiptFolio)
+                ? ch.receiptFolio
+                : `${sections.length} SECTION${sections.length === 1 ? "" : "S"} · ${(ch.wordCount || 0).toLocaleString()} WORDS`
+            )}"
             data-receipt-notes="${escapeHTML(ch.receiptNotes || "INLINE EDITION")}"
             data-receipt-tagline="${escapeHTML(ch.receiptTagline || book.tagline || "")}"
             data-ref-prefix="ch${ch.num}-ref-"
             data-note-prefix="ch${ch.num}-note-">
             <header class="chapter-header">
-              <span class="folio-marker" data-page="${ch.folioStart}" title="Page ${ch.folioStart}">p. ${ch.folioStart}</span>
               ${
                 ch.partLabel
                   ? `<p class="chapter-part-eyebrow">${escapeHTML(ch.partLabel)}</p>`
@@ -2532,12 +2531,10 @@
         const isExpanded = expandedEndnoteNums.has(num);
         const backLinkHtml =
           n.anchored === false
-            ? `<span class="endnotes__back">p. ${n.page || chObj.folioStart || 1}</span>`
+            ? ""
             : `<a href="${escapeHTML(
                 buildBookHash(currentBook.id, `${meta.refPrefix}${num}`)
-              )}" class="endnotes__back" data-return-ref="${
-                meta.refPrefix
-              }${num}">&crarr; p. ${n.page || chObj.folioStart || 1}</a>`;
+              )}" class="endnotes__back" data-return-ref="${meta.refPrefix}${num}" title="Jump back to superscript ${num} in text">&crarr; Text</a>`;
 
         const renderedBody =
           renderEndnoteContentHTML(n, isLongMulti && !isExpanded ? "is-collapsed" : "") ||
@@ -2769,12 +2766,9 @@
     });
 
     const totalCh = CHAPTER_ORDER.length;
-    const folioText = meta.receiptFolio ? meta.receiptFolio.toLowerCase() : "";
     topChBadge.textContent = meta.badge || `Ch. ${meta.num}`;
     topChLabel.textContent = meta.menuTitle;
-    stageChEyebrow.textContent = folioText
-      ? `${meta.chapterLabel} (${meta.num} of ${totalCh}) · ${folioText}`
-      : `${meta.chapterLabel} (${meta.num} of ${totalCh})`;
+    stageChEyebrow.textContent = `${meta.chapterLabel} (${meta.num} of ${totalCh})`;
     stageChTitle.textContent = meta.headingTitle;
     stageChPrev.disabled = meta.index <= 0;
     stageChNext.disabled = meta.index >= totalCh - 1;
@@ -2995,22 +2989,14 @@
     const quote = parts.join("").replace(/\s+/g, " ").trim();
     if (!quote || maxEnd <= minStart) return null;
 
-    let locLabel = CHAPTER_META[activeChapter]?.defaultLabel?.split("·")[0]?.trim() || "Chapter";
-    let pageNum = 1;
+    let locLabel = CHAPTER_META[activeChapter]?.badge || "Chapter";
     if (firstMatchedNode && firstMatchedNode.parentElement) {
       const sec = firstMatchedNode.parentElement.closest("[data-section-label]");
       if (sec) {
         const raw = sec.getAttribute("data-section-label") || "";
-        locLabel = raw.split("·")[0].trim() || raw;
+        const romanPart = raw.split("·")[0].trim();
+        locLabel = romanPart ? `${locLabel} · Sec. ${romanPart}` : locLabel;
       }
-      const allFolios = Array.from(chapterEl.querySelectorAll(".folio-marker"));
-      pageNum = Number(allFolios[0]?.dataset.page || 1);
-      for (const f of allFolios) {
-        const rel = f.compareDocumentPosition(firstMatchedNode);
-        if (rel & Node.DOCUMENT_POSITION_FOLLOWING) pageNum = Number(f.dataset.page || pageNum);
-        else break;
-      }
-      locLabel = `${locLabel} · p. ${pageNum}`;
     }
 
     // Compute exact paragraph index & plain-text character offset for superscript endnote insertion
@@ -3140,12 +3126,20 @@
     aiNotesAttachedCount.textContent = String(annotations.length);
   }
 
+  function formatLocWithoutPage(raw) {
+    const cleaned = String(raw || "")
+      .replace(/\s*·?\s*pp?\.\s*\d+(?:\s*[–—-]\s*\d+)?/gi, "")
+      .trim();
+    if (/^[IVX]+$/i.test(cleaned)) return `Section ${cleaned.toUpperCase()}`;
+    return cleaned;
+  }
+
   function stageHighlightForAi(item) {
     stagedAiHighlight = item
       ? {
           id: item.id || null,
           quote: item.quote || "",
-          locLabel: item.locLabel || CHAPTER_META[activeChapter]?.defaultLabel || "Passage",
+          locLabel: formatLocWithoutPage(item.locLabel) || CHAPTER_META[activeChapter]?.defaultLabel || "Passage",
           note: item.note || "",
         }
       : null;
@@ -3271,7 +3265,7 @@
         <div class="note-card__meta">
           ${leftHeaderHTML}
           <div class="note-card__actions">
-            <span class="note-card__loc">${escapeHTML(item.locLabel || "Note")}</span>
+            <span class="note-card__loc">${escapeHTML(formatLocWithoutPage(item.locLabel) || "Note")}</span>
             ${!aiNote ? `<button type="button" class="note-card__ask" data-ask-ai="${item.id}">&#10024; Ask AI</button>` : ""}
             ${canJumpToHighlight ? `<button type="button" class="note-card__jump" data-jump="${item.id}">&nearr;</button>` : ""}
             <button type="button" class="note-card__delete" data-delete="${item.id}" aria-label="Delete note">&times;</button>
@@ -3638,9 +3632,9 @@
 
       if (msg.role === "user") {
         const ctxHTML = msg.highlightQuote
-          ? `<div class="ai-msg__context"><strong>${escapeHTML(msg.highlightLoc || "Passage")}:</strong> “${escapeHTML(
-              msg.highlightQuote
-            )}”</div>`
+          ? `<div class="ai-msg__context"><strong>${escapeHTML(
+              formatLocWithoutPage(msg.highlightLoc) || "Passage"
+            )}:</strong> “${escapeHTML(msg.highlightQuote)}”</div>`
           : "";
         const notesMeta =
           msg.notesCount > 0
@@ -3981,7 +3975,7 @@
         const pubShort = (b.publisherMeta || b.pubDate || "").replace(/\s*EDITION$/i, "").slice(0, 14);
         const mins = Math.max(1, Math.round((b.wordCount || 250) / 245));
         const metaLine = isPage
-          ? `~${mins}m read · ${b.totalPages || 1}p`
+          ? `~${mins}m read`
           : `${b.chapterCount || 1} ch · ~${mins}m`;
         const job = b.job || { status: "ready", percent: 100 };
         const isProcessing = job.status === "processing";

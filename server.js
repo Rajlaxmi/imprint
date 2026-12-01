@@ -853,10 +853,8 @@ function buildInitialSections(ch) {
       num: i + 1,
       roman: ROMAN[i] || String(i + 1),
       startParagraphIndex: startIdx,
-      pageStart: startPage,
-      pageEnd: endPage,
       title: secTitle,
-      subtitle: `pp. ${startPage}–${endPage}`,
+      subtitle: "",
       takeawayLead: "Reading Guide",
       takeaway: "Gemini is analyzing this section in the background to generate its concept diagram and Story Comic.",
       quote: sampleQuote,
@@ -864,7 +862,7 @@ function buildInitialSections(ch) {
         heading: `${(ch.shortTitle || ch.title).toUpperCase().slice(0, 34)} · ${ROMAN[i]}`,
         box1: { title: "OPENING PREMISE", sub: `Section ${ROMAN[i]} context` },
         box2: { title: "CORE DEVELOPMENT", sub: "Key tension & evidence" },
-        box3: { title: "IMPLICATION", sub: `pp. ${startPage}–${endPage}` },
+        box3: { title: "IMPLICATION", sub: "Key takeaway" },
         footer: `${ch.title} — Section ${ROMAN[i]}`,
       },
       beats: ["1. Opening", "2. Core Idea", "3. Turning Point", "4. Outcome"],
@@ -1330,11 +1328,9 @@ async function processBookInBackground(bookId, options = {}) {
           title: ch.title,
           shortTitle: ch.shortTitle || ch.title,
           subtitle: "",
-          folioStart: ch.folioStart,
-          folioEnd: ch.folioEnd,
           wordCount: ch.wordCount,
           receiptItem: (ch.chapterLabel || `CHAPTER ${ch.num}`).toUpperCase(),
-          receiptFolio: `PP. ${String(ch.folioStart).padStart(2, "0")}–${String(ch.folioEnd).padStart(2, "0")}`,
+          receiptFolio: `${sections.length} SECTION${sections.length === 1 ? "" : "S"} · ${(ch.wordCount || 0).toLocaleString()} WORDS`,
           receiptNotes: notesCount > 0 ? `NOS. 01–${String(notesCount).padStart(2, "0")}` : "INLINE EDITION",
           receiptTagline: sections[0]?.quote ? `“${sections[0].quote.slice(0, 72).toUpperCase()}”` : `“${ch.title.toUpperCase()}”`,
           summaryBullets,
@@ -1472,12 +1468,12 @@ async function processBookInBackground(bookId, options = {}) {
           for (let pIdx = 0; pIdx < paras.length; pIdx += step) {
             const txt = stripTags(paras[pIdx].html);
             if (!txt) continue;
-            indexedPreview.push(`[P${pIdx} | p.${paras[pIdx].page}] ${txt.slice(0, 280)}`);
+            indexedPreview.push(`[P${pIdx}] ${txt.slice(0, 280)}`);
           }
 
           const chPrompt = [
             `Book: "${book.title}" by ${book.author}`,
-            `Chapter ${ch.num}: "${ch.title}" (Total paragraphs: ${paras.length}, pages ${ch.folioStart}–${ch.folioEnd})`,
+            `Chapter ${ch.num}: "${ch.title}" (Total paragraphs: ${paras.length})`,
             ``,
             `Indexed excerpts from the actual chapter text:`,
             indexedPreview.join("\n"),
@@ -1553,12 +1549,6 @@ async function processBookInBackground(bookId, options = {}) {
               if (startIdx >= paras.length) startIdx = Math.max(0, paras.length - 1);
               lastStart = startIdx;
 
-              const nextStart = idx + 1 < rawSecs.length
-                ? Math.min(paras.length - 1, Math.max(startIdx, Number(rawSecs[idx + 1]?.startParagraphIndex || paras.length - 1) - 1))
-                : Math.max(0, paras.length - 1);
-              const pStart = paras[startIdx]?.page || ch.folioStart || 1;
-              const pEnd = paras[nextStart]?.page || ch.folioEnd || pStart;
-
               const cSpec = s.comicSpec || {};
               const b1 = String(cSpec.topLeftLabel || "1. Opening").replace(/^[1-4]\.\s*/, "");
               const b2 = String(cSpec.centerBeatLabel || "2. Core Claim").replace(/^[1-4]\.\s*/, "");
@@ -1570,10 +1560,8 @@ async function processBookInBackground(bookId, options = {}) {
                 num: idx + 1,
                 roman: ROMAN[idx] || String(idx + 1),
                 startParagraphIndex: startIdx,
-                pageStart: pStart,
-                pageEnd: pEnd,
                 title: String(s.title || prevSec.title || `Section ${ROMAN[idx]}`).trim(),
-                subtitle: String(s.subtitle || prevSec.subtitle || `pp. ${pStart}–${pEnd}`).trim(),
+                subtitle: String(s.subtitle || prevSec.subtitle || "").trim(),
                 takeawayLead: String(s.takeawayLead || "Key Takeaway").replace(/:$/, "").trim(),
                 takeaway: String(s.takeaway || prevSec.takeaway || "").trim(),
                 quote: String(s.quote || prevSec.quote || "").replace(/^[“"']+|[”"']+$/g, "").trim(),
@@ -1734,7 +1722,7 @@ async function generateBookStudyAnswer({
   }
 
   const ch = (book.chapters || []).find((c) => c.slug === chapterSlug) || book.chapters?.[0];
-  const chTitle = ch ? `${ch.chapterLabel} ("${ch.title}", pp. ${ch.folioStart}–${ch.folioEnd})` : chapterSlug;
+  const chTitle = ch ? `${ch.chapterLabel} ("${ch.title}")` : chapterSlug;
   const chThemes = ch?.aiThemes || "";
 
   // Include relevant excerpt from the chapter prose (preserving inline https:// URLs) so Gemini 4 Neon has direct textual & link grounding

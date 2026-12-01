@@ -7,7 +7,7 @@
           "start": null,
           "end": null,
           "quote": "van Leeuwenhoek",
-          "locLabel": "I · p. 2",
+          "locLabel": "Section I",
           "color": "sky",
           "note": "**Antonie van Leeuwenhoek** (1632–1723) was a Dutch textile merchant and self-taught scientist from Delft, widely regarded as the \"Father of Microbiology.\" Rather than using the blurry compound microscopes of his day, he perfected tiny, handcrafted single-lens microscopes capable of extraordinary magnification and optical clarity.\n\nIn the 1670s, van Leeuwenhoek trained one of his lenses on drops of lake and pond water and became the first human to see single-celled microorganisms—protozoa and bacteria—which he famously called *animalcules* (\"little animals\"). To his contemporaries, clear water had appeared empty; his instrument abruptly revealed an entire teeming ecosystem hiding in plain sight. (He went on to make similarly foundational observations of red blood cells, spermatozoa, and muscle fibers.)\n\nAaronson pairs van Leeuwenhoek with Galileo to argue that AI theorem proving—paired with formal Lean verification—is not just knocking down isolated puzzles, but functioning as a **new scientific instrument**. Just as the microscope and telescope suddenly raised humanity’s optical resolution onto worlds previously invisible or blurred, Aaronson sees these systems lifting the \"fog\" over the mathematical and complexity-theoretic universe—replacing decades of a slow \"drip-drip-drip of clues\" with a clear, high-resolution view of an entire \"new continent of mathematical truth.\"",
           "source": "ai",
@@ -24,7 +24,7 @@
           "role": "user",
           "content": "Find link to this proof",
           "highlightQuote": "VP ≠ VNP",
-          "highlightLoc": "I · p. 1",
+          "highlightLoc": "Section I",
           "notesCount": 0,
           "createdAt": 1795671498901,
           "bookId": "holy-shit"
@@ -77,7 +77,7 @@
           "role": "user",
           "content": "what is the significance of this? What are the current matmul implementation complexity?",
           "highlightQuote": "we saw that OpenAI claims to prove that ω, the exponent of matrix multiplication, is exactly 9/4—a lower bound (!!), matching the upper bound that OpenAI proved in the great Mathocalypse drop of October 6.",
-          "highlightLoc": "I · p. 1",
+          "highlightLoc": "Section I",
           "notesCount": 1,
           "createdAt": 1795672086266,
           "bookId": "holy-shit"
@@ -128,7 +128,7 @@
           "role": "user",
           "content": "who is this?",
           "highlightQuote": "van Leeuwenhoek",
-          "highlightLoc": "I · p. 2",
+          "highlightLoc": "Section I",
           "notesCount": 1,
           "createdAt": 1795673079400,
           "bookId": "holy-shit"

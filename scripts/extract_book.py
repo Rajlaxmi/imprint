@@ -1139,8 +1139,7 @@ def extract_epub_native(epub_path: str, out_dir: str = None) -> dict:
                     continue
 
                 def replace_folio(fm):
-                    pg = fm.group(1)
-                    return f'<span class="folio-marker" data-page="{html.escape(pg)}" title="Page {html.escape(pg)}">p. {html.escape(pg)}</span>'
+                    return ""
 
                 if b["type"] == "table":
                     cleaned_rows = []
@@ -1205,16 +1204,10 @@ def extract_epub_native(epub_path: str, out_dir: str = None) -> dict:
                     if b_idx > 0:
                         synthetic_page += max(1, words_on_page // 310)
                         words_on_page = words_on_page % 310
-                    if b["type"] == "p":
-                        b_html = (
-                            f'<span class="folio-marker" data-page="{synthetic_page}" '
-                            f'title="Page {synthetic_page}">p. {synthetic_page}</span>' + b_html
-                        )
 
                 paragraphs.append({
                     "type": b["type"],
                     "html": b_html,
-                    "page": synthetic_page,
                 })
 
             for idx_p, p_item in enumerate(paragraphs):
@@ -1520,7 +1513,7 @@ def extract_pdf_with_fitz(pdf_path: str, out_dir: str = None) -> dict:
             part_num = 1
             for start_pg in range(1, total_pages + 1, chunk):
                 end_pg = min(total_pages, start_pg + chunk - 1)
-                chapter_ranges.append((f"Part {part_num} (pp. {start_pg}–{end_pg})", start_pg, end_pg, ""))
+                chapter_ranges.append((f"Part {part_num}", start_pg, end_pg, ""))
                 part_num += 1
 
             if not raw_title:
@@ -1905,9 +1898,7 @@ def extract_pdf_with_fitz(pdf_path: str, out_dir: str = None) -> dict:
                 )
 
                 folio_tag = ""
-                if not folio_inserted_for_page:
-                    folio_tag = f'<span class="folio-marker" data-page="{pg_1}" title="Page {pg_1}">p. {pg_1}</span>'
-                    folio_inserted_for_page = True
+                folio_inserted_for_page = True
 
                 if is_subhead or is_italic_subhead:
                     if carry_para:
@@ -2467,12 +2458,7 @@ def extract_html_document(html_path: str) -> dict:
                 if b_idx > 0:
                     synthetic_page += max(1, words_on_page // 310)
                     words_on_page = words_on_page % 310
-                if b["type"] == "p":
-                    b_html = (
-                        f'<span class="folio-marker" data-page="{synthetic_page}" '
-                        f'title="Page {synthetic_page}">p. {synthetic_page}</span>' + b_html
-                    )
-            paragraphs.append({"type": b["type"], "html": b_html, "page": synthetic_page})
+            paragraphs.append({"type": b["type"], "html": b_html})
 
         if not paragraphs:
             continue

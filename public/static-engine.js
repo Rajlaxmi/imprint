@@ -672,11 +672,8 @@
               page += Math.max(1, Math.floor(wordsOnPage / 310));
               wordsOnPage %= 310;
             }
-            if (b.type === "p") {
-              html = `<span class="folio-marker" data-page="${page}" title="Page ${page}">p. ${page}</span>${html}`;
-            }
           }
-          return { type: b.type, html, page };
+          return { type: b.type, html };
         });
         const endPage = Math.max(startPage, page);
         page = endPage + 1;
@@ -763,7 +760,7 @@
         let part = 1;
         for (let p = 1; p <= totalPages; p += 14) {
           const end = Math.min(totalPages, p + 13);
-          ranges.push({ title: `Part ${part} (pp. ${p}–${end})`, start: p, end });
+          ranges.push({ title: `Part ${part}`, start: p, end });
           part++;
         }
       }
@@ -799,17 +796,12 @@
 
         // Group lines into paragraphs by vertical gap or sentence endings
         let paraBuf = [];
-        let folioUsed = false;
         const flushPara = () => {
           if (!paraBuf.length) return;
           let html = paraBuf.join(" ").replace(/-\s+([a-z])/g, "$1").replace(/\s+/g, " ").trim();
           paraBuf = [];
           if (!html || /^\d+$/.test(html)) return;
-          if (!folioUsed) {
-            html = `<span class="folio-marker" data-page="${pg}" title="Page ${pg}">p. ${pg}</span>${html}`;
-            folioUsed = true;
-          }
-          paragraphs.push({ type: "p", html, page: pg });
+          paragraphs.push({ type: "p", html });
         };
 
         for (const ln of lines) {
@@ -877,11 +869,8 @@
           page += Math.max(1, Math.floor(wordsOnPage / 310));
           wordsOnPage %= 310;
         }
-        if (b.type === "p") {
-          html = `<span class="folio-marker" data-page="${page}" title="Page ${page}">p. ${page}</span>${html}`;
-        }
       }
-      return { type: b.type, html, page };
+      return { type: b.type, html };
     });
 
     const totalWords = paragraphs.reduce((s, p) => s + countWords(p.html), 0);
@@ -1139,10 +1128,8 @@
         num: i + 1,
         roman: ROMAN[i] || String(i + 1),
         startParagraphIndex: startIdx,
-        pageStart: pStart,
-        pageEnd: pEnd,
         title: count === 1 ? ch.shortTitle || ch.title : `Movement ${ROMAN[i]}`,
-        subtitle: `pp. ${pStart}–${pEnd}`,
+        subtitle: "",
         takeawayLead: "Reading Guide",
         takeaway: getApiKey()
           ? "Gemini is analyzing this section in the background…"
@@ -1152,7 +1139,7 @@
           heading: `${(ch.shortTitle || ch.title).toUpperCase().slice(0, 32)} · ${ROMAN[i]}`,
           box1: { title: "OPENING PREMISE", sub: `Section ${ROMAN[i]}` },
           box2: { title: "CORE DEVELOPMENT", sub: "Key argument & evidence" },
-          box3: { title: "IMPLICATION", sub: `pp. ${pStart}–${pEnd}` },
+          box3: { title: "IMPLICATION", sub: "Key takeaway" },
           footer: `${ch.title} — Section ${ROMAN[i]}`,
         },
         beats: ["1. Opening", "2. Core Idea", "3. Turning Point", "4. Outcome"],
@@ -1353,7 +1340,7 @@
           const step = Math.max(1, Math.ceil(paras.length / 40));
           const preview = [];
           for (let p = 0; p < paras.length; p += step) {
-            preview.push(`[P${p} | p.${paras[p].page}] ${stripTags(paras[p].html).slice(0, 250)}`);
+            preview.push(`[P${p}] ${stripTags(paras[p].html).slice(0, 250)}`);
           }
           const cJson = await callGeminiJsonBrowser(
             `Book: "${book.title}" by ${book.author}\nChapter ${ch.num}: "${ch.title}"\nExcerpts:\n${preview.join("\n")}\nPartition into EXACTLY ${targetSecCount} section(s). Return JSON:\n{"cleanChapterTitle":"title","shortTitle":"2-4 words","receiptTagline":"short quote","summaryBullets":["Lead: Crisp key takeaway bullet (3-5 bullets)"],"aiThemes":"100-word summary","sections":[{"startParagraphIndex":0,"title":"3-6 words","subtitle":"5-9 words","takeawayLead":"2-3 words","takeaway":"1 crisp sentence","quote":"verbatim quote","diagram":{"heading":"CAPS HEADER","box1":{"title":"STEP 1","sub":"sub"},"box2":{"title":"STEP 2","sub":"sub"},"box3":{"title":"STEP 3","sub":"sub"},"footer":"synthesis line"},"comicSpec":{"centerBubble":"short speech","centerScene":"scene","topLeftScene":"scene","topLeftLabel":"1. Beat","centerBeatLabel":"2. Beat","topRightScene":"scene","topRightLabel":"3. Beat","bottomRightScene":"scene","bottomRightLabel":"4. Beat"}}]}`
@@ -2022,7 +2009,7 @@
         return {
           ...ch,
           receiptItem: (ch.chapterLabel || `CHAPTER ${ch.num}`).toUpperCase(),
-          receiptFolio: `PP. ${String(ch.folioStart).padStart(2, "0")}–${String(ch.folioEnd).padStart(2, "0")}`,
+          receiptFolio: `${secs.length} SECTION${secs.length === 1 ? "" : "S"} · ${(ch.wordCount || 0).toLocaleString()} WORDS`,
           receiptNotes: (ch.endnotes || []).length ? `NOS. 01–${String(ch.endnotes.length).padStart(2, "0")}` : "INLINE EDITION",
           receiptTagline: `“${ch.title.toUpperCase().slice(0, 70)}”`,
           summaryBullets: buildInitialSummaryBulletsBrowser(ch, secs),
