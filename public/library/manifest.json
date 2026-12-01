@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updatedAt": 1796100929974,
+  "updatedAt": 1796102480628,
   "books": [
     {
       "id": "debt-5000-years",
@@ -17,7 +17,7 @@
       "wordCount": 162986,
       "totalPages": 542,
       "createdAt": 1796099658164,
-      "updatedAt": 1796100929855,
+      "updatedAt": 1796102478636,
       "job": {
         "status": "ready",
         "readable": true,

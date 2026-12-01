@@ -3018,7 +3018,7 @@
       }
     }
 
-    return { start: minStart, end: maxEnd, quote, locLabel, paraIndex, paraEndOffset, pageNum };
+    return { start: minStart, end: maxEnd, quote, locLabel, paraIndex, paraEndOffset };
   }
 
   function unwrapMarks(container, selector) {
@@ -3469,12 +3469,24 @@
     selectionToolbar.style.top = `${top}px`;
   }
 
+  let selectionChangeTimer = null;
   document.addEventListener("mouseup", (e) => {
     if (selectionToolbar.contains(e.target)) return;
     setTimeout(handleSelectionChange, 15);
   });
   document.addEventListener("keyup", (e) => {
     if (e.key.startsWith("Arrow") || e.key === "Shift") setTimeout(handleSelectionChange, 15);
+  });
+  document.addEventListener("selectionchange", () => {
+    clearTimeout(selectionChangeTimer);
+    selectionChangeTimer = setTimeout(() => {
+      const sel = window.getSelection();
+      if (!sel || sel.isCollapsed) {
+        hideSelectionToolbar();
+      } else {
+        handleSelectionChange();
+      }
+    }, 80);
   });
   selectionToolbar.addEventListener("mousedown", (e) => {
     e.preventDefault();
@@ -3489,8 +3501,10 @@
       const selInfo = pendingSelection;
       window.getSelection().removeAllRanges();
       hideSelectionToolbar();
-      createOrFindAnnotation({ ...selInfo, color });
+      const entry = createOrFindAnnotation({ ...selInfo, color });
       switchRightTab("notes");
+      if (!isDesktopRails()) openRightDrawer();
+      if (entry) renderNotesList(entry.id);
     });
   });
 
@@ -3520,7 +3534,6 @@
           paraIndex: selInfo.paraIndex,
           paraEndOffset: selInfo.paraEndOffset,
           anchorQuote: selInfo.quote,
-          page: selInfo.pageNum || 1,
         },
         { startEditingCreated: true }
       );
