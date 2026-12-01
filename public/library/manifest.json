@@ -1,9 +1,9 @@
 {
   "version": 1,
-  "updatedAt": 1796096416283,
+  "updatedAt": 1796097432230,
   "books": [
     {
-      "id": "book_mx43tgo1_eap2",
+      "id": "high-output-management",
       "title": "High Output Management",
       "subtitle": "",
       "author": "Andrew S. Grove",
@@ -17,7 +17,7 @@
       "wordCount": 67528,
       "totalPages": 218,
       "createdAt": 1796093705384,
-      "updatedAt": 1796096416263,
+      "updatedAt": 1796097432141,
       "job": {
         "status": "ready",
         "readable": true,
@@ -26,10 +26,10 @@
         "chaptersExtracted": 19,
         "phase": "Complete edition ready — 19 chapters & sections structured."
       },
-      "previewComicUrl": "library/book_mx43tgo1_eap2/comics/ch1_sec1.jpg?v=23"
+      "previewComicUrl": "library/high-output-management/comics/ch1_sec1.jpg?v=23"
     },
     {
-      "id": "book_mwy5oppp_jdw6",
+      "id": "inference-engineering",
       "title": "Inference Engineering",
       "subtitle": "",
       "author": "Philip Kiely",
@@ -43,7 +43,7 @@
       "wordCount": 45152,
       "totalPages": 255,
       "createdAt": 1795734046010,
-      "updatedAt": 1796096374840,
+      "updatedAt": 1796097432175,
       "job": {
         "status": "ready",
         "readable": true,
@@ -56,10 +56,10 @@
         "comicsDone": 39,
         "comicsTotal": 39
       },
-      "previewComicUrl": "library/book_mwy5oppp_jdw6/comics/ch1_sec1.jpg?v=1795734521393"
+      "previewComicUrl": "library/inference-engineering/comics/ch1_sec1.jpg?v=1795734521393"
     },
     {
-      "id": "book_mwy3rps2_3m7s",
+      "id": "datacenters-2027",
       "title": "Datacenters 2027: The Year of Acceleration, +50GW in a Single Year",
       "subtitle": "60GW Under Construction, SemiAnalysis Leading Indicators, 1.3T of Lease Contracts Signed YTD, The Shortage Could Move to Chips",
       "author": "Jeremie Eliahou Ontiveros, Reyk Knuhtsen, & Dylan Patel",
@@ -73,7 +73,7 @@
       "wordCount": 2160,
       "totalPages": 14,
       "createdAt": 1795730826956,
-      "updatedAt": 1796096374874,
+      "updatedAt": 1796097432215,
       "job": {
         "status": "ready",
         "readable": true,
@@ -86,10 +86,10 @@
         "comicsDone": 3,
         "comicsTotal": 3
       },
-      "previewComicUrl": "library/book_mwy3rps2_3m7s/comics/ch1_sec1.jpg?v=1795731332484"
+      "previewComicUrl": "library/datacenters-2027/comics/ch1_sec1.jpg?v=1795731332484"
     },
     {
-      "id": "book_mwx3vid0_0fi5",
+      "id": "holy-shit",
       "title": "Holy Shit Holy Shit Holy Shit Holy Shit",
       "subtitle": "",
       "author": "Scott Aaronson",
@@ -103,7 +103,7 @@
       "wordCount": 1216,
       "totalPages": 4,
       "createdAt": 1795670537783,
-      "updatedAt": 1796096374890,
+      "updatedAt": 1796097432228,
       "job": {
         "status": "ready",
         "readable": true,
@@ -116,7 +116,7 @@
         "comicsDone": 2,
         "comicsTotal": 2
       },
-      "previewComicUrl": "library/book_mwx3vid0_0fi5/comics/ch1_sec1.jpg?v=1795671037261"
+      "previewComicUrl": "library/holy-shit/comics/ch1_sec1.jpg?v=1795671037261"
     }
   ]
 }

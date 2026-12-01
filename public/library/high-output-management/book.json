@@ -1,5 +1,5 @@
 {
-  "id": "book_mx43tgo1_eap2",
+  "id": "high-output-management",
   "title": "High Output Management",
   "subtitle": "",
   "author": "Andrew S. Grove",
@@ -13,7 +13,7 @@
   "wordCount": 67528,
   "chapterCount": 19,
   "createdAt": 1796093705384,
-  "updatedAt": 1796096416263,
+  "updatedAt": 1796097432141,
   "mastheadEnriched": true,
   "job": {
     "status": "ready",
@@ -77,7 +77,7 @@
             "3. New Tempo",
             "4. Output Impact"
           ],
-          "comicUrl": "library/book_mx43tgo1_eap2/comics/ch1_sec1.jpg?v=23",
+          "comicUrl": "library/high-output-management/comics/ch1_sec1.jpg?v=23",
           "comicStatus": "ready",
           "enriched": true
         },
@@ -153,7 +153,7 @@
             "3. Career Resilience",
             "4. Output Impact"
           ],
-          "comicUrl": "library/book_mx43tgo1_eap2/comics/ch1_sec3.jpg?v=23",
+          "comicUrl": "library/high-output-management/comics/ch1_sec3.jpg?v=23",
           "comicStatus": "ready",
           "enriched": true
         }
@@ -592,7 +592,7 @@
             "3. Total Output",
             "4. Output Impact"
           ],
-          "comicUrl": "library/book_mx43tgo1_eap2/comics/ch2_sec1.jpg?v=23",
+          "comicUrl": "library/high-output-management/comics/ch2_sec1.jpg?v=23",
           "comicStatus": "ready",
           "enriched": true
         },
@@ -630,7 +630,7 @@
             "3. Team Mastery",
             "4. Output Impact"
           ],
-          "comicUrl": "library/book_mx43tgo1_eap2/comics/ch2_sec2.jpg?v=23",
+          "comicUrl": "library/high-output-management/comics/ch2_sec2.jpg?v=23",
           "comicStatus": "ready",
           "enriched": true
         }
@@ -899,7 +899,7 @@
             "3. Pour & Serve",
             "4. Output Impact"
           ],
-          "comicUrl": "library/book_mx43tgo1_eap2/comics/ch3_sec1.jpg?v=23",
+          "comicUrl": "library/high-output-management/comics/ch3_sec1.jpg?v=23",
           "comicStatus": "ready",
           "enriched": true
         },
@@ -937,7 +937,7 @@
             "3. Test",
             "4. Output Impact"
           ],
-          "comicUrl": "library/book_mx43tgo1_eap2/comics/ch3_sec2.jpg?v=23",
+          "comicUrl": "library/high-output-management/comics/ch3_sec2.jpg?v=23",
           "comicStatus": "ready",
           "enriched": true
         },
@@ -1013,7 +1013,7 @@
             "3. Customer Table",
             "4. Output Impact"
           ],
-          "comicUrl": "library/book_mx43tgo1_eap2/comics/ch3_sec4.jpg?v=23",
+          "comicUrl": "library/high-output-management/comics/ch3_sec4.jpg?v=23",
           "comicStatus": "ready",
           "enriched": true
         }
@@ -1056,7 +1056,7 @@
         },
         {
           "type": "figure",
-          "src": "library/book_mx43tgo1_eap2/figures/index-29_1.jpg",
+          "src": "library/high-output-management/figures/index-29_1.jpg",
           "caption": "Making the eggs is the limiting step.",
           "html": "Making the eggs is the limiting step.",
           "page": 29
@@ -1128,7 +1128,7 @@
         },
         {
           "type": "figure",
-          "src": "library/book_mx43tgo1_eap2/figures/index-32_1.jpg",
+          "src": "library/high-output-management/figures/index-32_1.jpg",
           "caption": "",
           "html": "",
           "page": 32
@@ -1180,7 +1180,7 @@
         },
         {
           "type": "figure",
-          "src": "library/book_mx43tgo1_eap2/figures/index-34_1.jpg",
+          "src": "library/high-output-management/figures/index-34_1.jpg",
           "caption": "",
           "html": "",
           "page": 34
@@ -1308,7 +1308,7 @@
             "3. Balanced Action",
             "4. Output Impact"
           ],
-          "comicUrl": "library/book_mx43tgo1_eap2/comics/ch4_sec1.jpg?v=23",
+          "comicUrl": "library/high-output-management/comics/ch4_sec1.jpg?v=23",
           "comicStatus": "ready",
           "enriched": true
         },
@@ -1346,7 +1346,7 @@
             "3. Future Output",
             "4. Output Impact"
           ],
-          "comicUrl": "library/book_mx43tgo1_eap2/comics/ch4_sec2.jpg?v=23",
+          "comicUrl": "library/high-output-management/comics/ch4_sec2.jpg?v=23",
           "comicStatus": "ready",
           "enriched": true
         },
@@ -1422,7 +1422,7 @@
             "3. High Leverage",
             "4. Output Impact"
           ],
-          "comicUrl": "library/book_mx43tgo1_eap2/comics/ch4_sec4.jpg?v=23",
+          "comicUrl": "library/high-output-management/comics/ch4_sec4.jpg?v=23",
           "comicStatus": "ready",
           "enriched": true
         }
@@ -1615,14 +1615,14 @@
         },
         {
           "type": "figure",
-          "src": "library/book_mx43tgo1_eap2/figures/index-42_1.jpg",
+          "src": "library/high-output-management/figures/index-42_1.jpg",
           "caption": "",
           "html": "",
           "page": 42
         },
         {
           "type": "figure",
-          "src": "library/book_mx43tgo1_eap2/figures/index-42_2.jpg",
+          "src": "library/high-output-management/figures/index-42_2.jpg",
           "caption": "The breakfast factory—as a “black box.”",
           "html": "The breakfast factory—as a “black box.”",
           "page": 42
@@ -1649,7 +1649,7 @@
         },
         {
           "type": "figure",
-          "src": "library/book_mx43tgo1_eap2/figures/index-44_1.jpg",
+          "src": "library/high-output-management/figures/index-44_1.jpg",
           "caption": "",
           "html": "",
           "page": 44
@@ -1681,7 +1681,7 @@
         },
         {
           "type": "figure",
-          "src": "library/book_mx43tgo1_eap2/figures/index-46_1.jpg",
+          "src": "library/high-output-management/figures/index-46_1.jpg",
           "caption": "",
           "html": "",
           "page": 46
@@ -1738,7 +1738,7 @@
         },
         {
           "type": "figure",
-          "src": "library/book_mx43tgo1_eap2/figures/index-48_1.jpg",
+          "src": "library/high-output-management/figures/index-48_1.jpg",
           "caption": "",
           "html": "",
           "page": 48
@@ -1800,7 +1800,7 @@
         },
         {
           "type": "figure",
-          "src": "library/book_mx43tgo1_eap2/figures/index-50_1.jpg",
+          "src": "library/high-output-management/figures/index-50_1.jpg",
           "caption": "",
           "html": "",
           "page": 50
@@ -1922,7 +1922,7 @@
         },
         {
           "type": "figure",
-          "src": "library/book_mx43tgo1_eap2/figures/index-55_1.jpg",
+          "src": "library/high-output-management/figures/index-55_1.jpg",
           "caption": "",
           "html": "",
           "page": 55
@@ -1934,7 +1934,7 @@
         },
         {
           "type": "figure",
-          "src": "library/book_mx43tgo1_eap2/figures/index-56_1.jpg",
+          "src": "library/high-output-management/figures/index-56_1.jpg",
           "caption": "",
           "html": "",
           "page": 56
@@ -2060,7 +2060,7 @@
             "3. Org Output",
             "4. Output Impact"
           ],
-          "comicUrl": "library/book_mx43tgo1_eap2/comics/ch5_sec1.jpg?v=23",
+          "comicUrl": "library/high-output-management/comics/ch5_sec1.jpg?v=23",
           "comicStatus": "ready",
           "enriched": true
         },
@@ -2098,7 +2098,7 @@
             "3. Negative Leverage",
             "4. Output Impact"
           ],
-          "comicUrl": "library/book_mx43tgo1_eap2/comics/ch5_sec2.jpg?v=23",
+          "comicUrl": "library/high-output-management/comics/ch5_sec2.jpg?v=23",
           "comicStatus": "ready",
           "enriched": true
         },
@@ -2136,7 +2136,7 @@
             "3. Batch Queries",
             "4. Output Impact"
           ],
-          "comicUrl": "library/book_mx43tgo1_eap2/comics/ch5_sec3.jpg?v=23",
+          "comicUrl": "library/high-output-management/comics/ch5_sec3.jpg?v=23",
           "comicStatus": "ready",
           "enriched": true
         }
@@ -2899,7 +2899,7 @@
         },
         {
           "type": "figure",
-          "src": "library/book_mx43tgo1_eap2/figures/index-77_1.jpg",
+          "src": "library/high-output-management/figures/index-77_1.jpg",
           "caption": "",
           "html": "",
           "page": 77
@@ -3026,7 +3026,7 @@
         },
         {
           "type": "figure",
-          "src": "library/book_mx43tgo1_eap2/figures/index-82_1.jpg",
+          "src": "library/high-output-management/figures/index-82_1.jpg",
           "caption": "",
           "html": "",
           "page": 82
@@ -3187,7 +3187,7 @@
             "3. Ops Review",
             "4. Output Impact"
           ],
-          "comicUrl": "library/book_mx43tgo1_eap2/comics/ch6_sec1.jpg?v=23",
+          "comicUrl": "library/high-output-management/comics/ch6_sec1.jpg?v=23",
           "comicStatus": "ready",
           "enriched": true
         },
@@ -3225,7 +3225,7 @@
             "3. Rapid Minutes",
             "4. Output Impact"
           ],
-          "comicUrl": "library/book_mx43tgo1_eap2/comics/ch6_sec2.jpg?v=23",
+          "comicUrl": "library/high-output-management/comics/ch6_sec2.jpg?v=23",
           "comicStatus": "ready",
           "enriched": true
         }
@@ -3448,7 +3448,7 @@
         },
         {
           "type": "figure",
-          "src": "library/book_mx43tgo1_eap2/figures/index-93_1.jpg",
+          "src": "library/high-output-management/figures/index-93_1.jpg",
           "caption": "",
           "html": "",
           "page": 93
@@ -3798,7 +3798,7 @@
             "3. Full Support",
             "4. Output Impact"
           ],
-          "comicUrl": "library/book_mx43tgo1_eap2/comics/ch7_sec1.jpg?v=23",
+          "comicUrl": "library/high-output-management/comics/ch7_sec1.jpg?v=23",
           "comicStatus": "ready",
           "enriched": true
         },
@@ -3927,7 +3927,7 @@
         },
         {
           "type": "figure",
-          "src": "library/book_mx43tgo1_eap2/figures/index-101_1.jpg",
+          "src": "library/high-output-management/figures/index-101_1.jpg",
           "caption": "The ideal decision-making process.",
           "html": "The ideal decision-making process.",
           "page": 101
@@ -4260,7 +4260,7 @@
             "3. Close The Gap",
             "4. Output Impact"
           ],
-          "comicUrl": "library/book_mx43tgo1_eap2/comics/ch8_sec1.jpg?v=23",
+          "comicUrl": "library/high-output-management/comics/ch8_sec1.jpg?v=23",
           "comicStatus": "ready",
           "enriched": true
         },
@@ -4689,7 +4689,7 @@
             "3. Dual Tension",
             "4. Output Impact"
           ],
-          "comicUrl": "library/book_mx43tgo1_eap2/comics/ch9_sec1.jpg?v=23",
+          "comicUrl": "library/high-output-management/comics/ch9_sec1.jpg?v=23",
           "comicStatus": "ready",
           "enriched": true
         }
@@ -4827,7 +4827,7 @@
             "3. Internal Allocation",
             "4. Output Impact"
           ],
-          "comicUrl": "library/book_mx43tgo1_eap2/comics/ch10_sec1.jpg?v=23",
+          "comicUrl": "library/high-output-management/comics/ch10_sec1.jpg?v=23",
           "comicStatus": "ready",
           "enriched": true
         },
@@ -4893,7 +4893,7 @@
         },
         {
           "type": "figure",
-          "src": "library/book_mx43tgo1_eap2/figures/index-127_1.jpg",
+          "src": "library/high-output-management/figures/index-127_1.jpg",
           "caption": "",
           "html": "",
           "page": 127
@@ -4945,7 +4945,7 @@
         },
         {
           "type": "figure",
-          "src": "library/book_mx43tgo1_eap2/figures/index-129_1.jpg",
+          "src": "library/high-output-management/figures/index-129_1.jpg",
           "caption": "",
           "html": "",
           "page": 129
@@ -5145,7 +5145,7 @@
             "3. Joint Appraisal",
             "4. Output Impact"
           ],
-          "comicUrl": "library/book_mx43tgo1_eap2/comics/ch11_sec1.jpg?v=23",
+          "comicUrl": "library/high-output-management/comics/ch11_sec1.jpg?v=23",
           "comicStatus": "ready",
           "enriched": true
         },
@@ -5221,7 +5221,7 @@
             "3. Shared Standards",
             "4. Output Impact"
           ],
-          "comicUrl": "library/book_mx43tgo1_eap2/comics/ch11_sec3.jpg?v=23",
+          "comicUrl": "library/high-output-management/comics/ch11_sec3.jpg?v=23",
           "comicStatus": "ready",
           "enriched": true
         }
@@ -5294,7 +5294,7 @@
         },
         {
           "type": "figure",
-          "src": "library/book_mx43tgo1_eap2/figures/index-137_1.jpg",
+          "src": "library/high-output-management/figures/index-137_1.jpg",
           "caption": "",
           "html": "",
           "page": 137
@@ -5341,7 +5341,7 @@
         },
         {
           "type": "figure",
-          "src": "library/book_mx43tgo1_eap2/figures/index-139_1.jpg",
+          "src": "library/high-output-management/figures/index-139_1.jpg",
           "caption": "",
           "html": "",
           "page": 139
@@ -5413,7 +5413,7 @@
         },
         {
           "type": "figure",
-          "src": "library/book_mx43tgo1_eap2/figures/index-142_1.jpg",
+          "src": "library/high-output-management/figures/index-142_1.jpg",
           "caption": "",
           "html": "",
           "page": 142
@@ -5544,7 +5544,7 @@
             "3. Cultural Values",
             "4. Output Impact"
           ],
-          "comicUrl": "library/book_mx43tgo1_eap2/comics/ch12_sec1.jpg?v=23",
+          "comicUrl": "library/high-output-management/comics/ch12_sec1.jpg?v=23",
           "comicStatus": "ready",
           "enriched": true
         },
@@ -5582,7 +5582,7 @@
             "3. Select Mode",
             "4. Output Impact"
           ],
-          "comicUrl": "library/book_mx43tgo1_eap2/comics/ch12_sec2.jpg?v=23",
+          "comicUrl": "library/high-output-management/comics/ch12_sec2.jpg?v=23",
           "comicStatus": "ready",
           "enriched": true
         }
@@ -5740,7 +5740,7 @@
         },
         {
           "type": "figure",
-          "src": "library/book_mx43tgo1_eap2/figures/index-149_1.jpg",
+          "src": "library/high-output-management/figures/index-149_1.jpg",
           "caption": "",
           "html": "",
           "page": 149
@@ -5895,7 +5895,7 @@
             "3. Self-Actualize",
             "4. Output Impact"
           ],
-          "comicUrl": "library/book_mx43tgo1_eap2/comics/ch13_sec1.jpg?v=23",
+          "comicUrl": "library/high-output-management/comics/ch13_sec1.jpg?v=23",
           "comicStatus": "ready",
           "enriched": true
         },
@@ -5966,7 +5966,7 @@
         },
         {
           "type": "figure",
-          "src": "library/book_mx43tgo1_eap2/figures/index-155_1.jpg",
+          "src": "library/high-output-management/figures/index-155_1.jpg",
           "caption": "A manager has two ways to improve performance: training and motivation.",
           "html": "A manager has two ways to improve performance: training and motivation.",
           "page": 155
@@ -6013,7 +6013,7 @@
         },
         {
           "type": "figure",
-          "src": "library/book_mx43tgo1_eap2/figures/index-157_1.jpg",
+          "src": "library/high-output-management/figures/index-157_1.jpg",
           "caption": "",
           "html": "",
           "page": 157
@@ -6370,7 +6370,7 @@
             "3. High Trm",
             "4. Output Impact"
           ],
-          "comicUrl": "library/book_mx43tgo1_eap2/comics/ch14_sec1.jpg?v=23",
+          "comicUrl": "library/high-output-management/comics/ch14_sec1.jpg?v=23",
           "comicStatus": "ready",
           "enriched": true
         },
@@ -6724,7 +6724,7 @@
             "3. Clear Verdict",
             "4. Output Impact"
           ],
-          "comicUrl": "library/book_mx43tgo1_eap2/comics/ch15_sec1.jpg?v=23",
+          "comicUrl": "library/high-output-management/comics/ch15_sec1.jpg?v=23",
           "comicStatus": "ready",
           "enriched": true
         },
@@ -6800,7 +6800,7 @@
             "3. Review The Ace",
             "4. Output Impact"
           ],
-          "comicUrl": "library/book_mx43tgo1_eap2/comics/ch15_sec3.jpg?v=23",
+          "comicUrl": "library/high-output-management/comics/ch15_sec3.jpg?v=23",
           "comicStatus": "ready",
           "enriched": true
         }
@@ -7063,14 +7063,14 @@
         },
         {
           "type": "figure",
-          "src": "library/book_mx43tgo1_eap2/figures/index-183_1.jpg",
+          "src": "library/high-output-management/figures/index-183_1.jpg",
           "caption": "",
           "html": "",
           "page": 183
         },
         {
           "type": "figure",
-          "src": "library/book_mx43tgo1_eap2/figures/index-183_2.jpg",
+          "src": "library/high-output-management/figures/index-183_2.jpg",
           "caption": "",
           "html": "",
           "page": 183
@@ -7197,7 +7197,7 @@
         },
         {
           "type": "figure",
-          "src": "library/book_mx43tgo1_eap2/figures/index-185_1.jpg",
+          "src": "library/high-output-management/figures/index-185_1.jpg",
           "caption": "",
           "html": "",
           "page": 185
@@ -7334,14 +7334,14 @@
         },
         {
           "type": "figure",
-          "src": "library/book_mx43tgo1_eap2/figures/index-191_1.jpg",
+          "src": "library/high-output-management/figures/index-191_1.jpg",
           "caption": "",
           "html": "",
           "page": 191
         },
         {
           "type": "figure",
-          "src": "library/book_mx43tgo1_eap2/figures/index-192_1.jpg",
+          "src": "library/high-output-management/figures/index-192_1.jpg",
           "caption": "",
           "html": "",
           "page": 192
@@ -7409,7 +7409,7 @@
             "3. Reference Check",
             "4. Output Impact"
           ],
-          "comicUrl": "library/book_mx43tgo1_eap2/comics/ch16_sec1.jpg?v=23",
+          "comicUrl": "library/high-output-management/comics/ch16_sec1.jpg?v=23",
           "comicStatus": "ready",
           "enriched": true
         },
@@ -7851,7 +7851,7 @@
             "3. Clear Signal",
             "4. Output Impact"
           ],
-          "comicUrl": "library/book_mx43tgo1_eap2/comics/ch17_sec1.jpg?v=23",
+          "comicUrl": "library/high-output-management/comics/ch17_sec1.jpg?v=23",
           "comicStatus": "ready",
           "enriched": true
         },
@@ -7932,7 +7932,7 @@
         },
         {
           "type": "figure",
-          "src": "library/book_mx43tgo1_eap2/figures/index-204_1.jpg",
+          "src": "library/high-output-management/figures/index-204_1.jpg",
           "caption": "",
           "html": "",
           "page": 204
@@ -7979,7 +7979,7 @@
         },
         {
           "type": "figure",
-          "src": "library/book_mx43tgo1_eap2/figures/index-206_1.jpg",
+          "src": "library/high-output-management/figures/index-206_1.jpg",
           "caption": "",
           "html": "",
           "page": 206
@@ -8107,7 +8107,7 @@
             "3. Culture Kept",
             "4. Output Impact"
           ],
-          "comicUrl": "library/book_mx43tgo1_eap2/comics/ch18_sec1.jpg?v=23",
+          "comicUrl": "library/high-output-management/comics/ch18_sec1.jpg?v=23",
           "comicStatus": "ready",
           "enriched": true
         },
@@ -8406,7 +8406,7 @@
             "3. Performance",
             "4. Output Impact"
           ],
-          "comicUrl": "library/book_mx43tgo1_eap2/comics/ch19_sec1.jpg?v=23",
+          "comicUrl": "library/high-output-management/comics/ch19_sec1.jpg?v=23",
           "comicStatus": "ready",
           "enriched": true
         }
@@ -8641,6 +8641,6 @@
       "verifiedAt": 1796096415382
     },
     "warnings": [],
-    "checkedAt": 1796096416263
+    "checkedAt": 1796097432141
   }
 }

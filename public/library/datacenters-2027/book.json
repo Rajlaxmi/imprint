@@ -1,5 +1,5 @@
 {
-  "id": "book_mwy3rps2_3m7s",
+  "id": "datacenters-2027",
   "title": "Datacenters 2027: The Year of Acceleration, +50GW in a Single Year",
   "subtitle": "60GW Under Construction, SemiAnalysis Leading Indicators, 1.3T of Lease Contracts Signed YTD, The Shortage Could Move to Chips",
   "author": "Jeremie Eliahou Ontiveros, Reyk Knuhtsen, & Dylan Patel",
@@ -13,7 +13,7 @@
   "totalPages": 14,
   "wordCount": 2160,
   "createdAt": 1795730826956,
-  "updatedAt": 1796096374874,
+  "updatedAt": 1796097432215,
   "job": {
     "status": "ready",
     "readable": true,
@@ -89,7 +89,7 @@
             "3. Gigantic Leases",
             "4. Construction Starts"
           ],
-          "comicUrl": "library/book_mwy3rps2_3m7s/comics/ch1_sec1.jpg?v=1795731332484",
+          "comicUrl": "library/datacenters-2027/comics/ch1_sec1.jpg?v=1795731332484",
           "comicStatus": "ready",
           "enriched": true
         },
@@ -138,7 +138,7 @@
             "3. Rapid Shells",
             "4. Ex-US Expansion"
           ],
-          "comicUrl": "library/book_mwy3rps2_3m7s/comics/ch1_sec2.jpg?v=1795731340880",
+          "comicUrl": "library/datacenters-2027/comics/ch1_sec2.jpg?v=1795731340880",
           "comicStatus": "ready",
           "enriched": true
         },
@@ -187,7 +187,7 @@
             "3. HBM Wafer Limits",
             "4. Memory Despecing"
           ],
-          "comicUrl": "library/book_mwy3rps2_3m7s/comics/ch1_sec3.jpg?v=1795731350229",
+          "comicUrl": "library/datacenters-2027/comics/ch1_sec3.jpg?v=1795731350229",
           "comicStatus": "ready",
           "enriched": true
         }
@@ -205,7 +205,7 @@
         },
         {
           "type": "figure",
-          "src": "library/book_mwy3rps2_3m7s/figures/fig_p2_1.png",
+          "src": "library/datacenters-2027/figures/fig_p2_1.png",
           "caption": "Source: SemiAnalysis Datacenter Industry Model",
           "width": 1456,
           "height": 1106,
@@ -219,7 +219,7 @@
         },
         {
           "type": "figure",
-          "src": "library/book_mwy3rps2_3m7s/figures/fig_p3_1.png",
+          "src": "library/datacenters-2027/figures/fig_p3_1.png",
           "caption": "Source: SemiAnalysis Datacenter Industry Model",
           "width": 1456,
           "height": 1592,
@@ -233,7 +233,7 @@
         },
         {
           "type": "figure",
-          "src": "library/book_mwy3rps2_3m7s/figures/fig_p4_1.png",
+          "src": "library/datacenters-2027/figures/fig_p4_1.png",
           "caption": "Source: SemiAnalysis Datacenter Industry Model",
           "width": 1456,
           "height": 777,
@@ -272,7 +272,7 @@
         },
         {
           "type": "figure",
-          "src": "library/book_mwy3rps2_3m7s/figures/fig_p6_1.png",
+          "src": "library/datacenters-2027/figures/fig_p6_1.png",
           "caption": "Source: SemiAnalysis Datacenter Industry Model",
           "width": 1456,
           "height": 777,
@@ -301,7 +301,7 @@
         },
         {
           "type": "figure",
-          "src": "library/book_mwy3rps2_3m7s/figures/fig_p7_1.png",
+          "src": "library/datacenters-2027/figures/fig_p7_1.png",
           "caption": "Source: SemiAnalysis Datacenter Industry Model",
           "width": 1456,
           "height": 777,
@@ -325,7 +325,7 @@
         },
         {
           "type": "figure",
-          "src": "library/book_mwy3rps2_3m7s/figures/fig_p8_1.png",
+          "src": "library/datacenters-2027/figures/fig_p8_1.png",
           "caption": "Source: SemiAnalysis Industrials Model",
           "width": 1456,
           "height": 557,
@@ -339,7 +339,7 @@
         },
         {
           "type": "figure",
-          "src": "library/book_mwy3rps2_3m7s/figures/fig_p9_1.png",
+          "src": "library/datacenters-2027/figures/fig_p9_1.png",
           "caption": "Source: SemiAnalysis Industrials Model",
           "width": 1456,
           "height": 1015,
@@ -353,7 +353,7 @@
         },
         {
           "type": "figure",
-          "src": "library/book_mwy3rps2_3m7s/figures/fig_p10_1.png",
+          "src": "library/datacenters-2027/figures/fig_p10_1.png",
           "caption": "Source: SemiAnalysis Datacenter Industry Model",
           "width": 1456,
           "height": 738,
@@ -367,7 +367,7 @@
         },
         {
           "type": "figure",
-          "src": "library/book_mwy3rps2_3m7s/figures/fig_p11_1.png",
+          "src": "library/datacenters-2027/figures/fig_p11_1.png",
           "caption": "Source: SemiAnalysis Energy Model",
           "width": 1456,
           "height": 777,
@@ -381,7 +381,7 @@
         },
         {
           "type": "figure",
-          "src": "library/book_mwy3rps2_3m7s/figures/fig_p12_1.png",
+          "src": "library/datacenters-2027/figures/fig_p12_1.png",
           "caption": "Source: SemiAnalysis Datacenter Industry Model",
           "width": 1456,
           "height": 777,
@@ -400,7 +400,7 @@
         },
         {
           "type": "figure",
-          "src": "library/book_mwy3rps2_3m7s/figures/fig_p13_1.png",
+          "src": "library/datacenters-2027/figures/fig_p13_1.png",
           "caption": "Source: SemiAnalysis Datacenter Industry Model",
           "width": 1456,
           "height": 773,
@@ -504,6 +504,6 @@
     "domVerified": false,
     "domReport": null,
     "warnings": [],
-    "checkedAt": 1796096374874
+    "checkedAt": 1796097432215
   }
 }

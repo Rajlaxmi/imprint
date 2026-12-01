@@ -1,5 +1,5 @@
 {
-  "id": "book_mwx3vid0_0fi5",
+  "id": "holy-shit",
   "title": "Holy Shit Holy Shit Holy Shit Holy Shit",
   "subtitle": "",
   "author": "Scott Aaronson",
@@ -13,7 +13,7 @@
   "totalPages": 4,
   "wordCount": 1216,
   "createdAt": 1795670537783,
-  "updatedAt": 1796096374890,
+  "updatedAt": 1796097432228,
   "job": {
     "status": "ready",
     "readable": true,
@@ -89,7 +89,7 @@
             "3. GitHub Dumps",
             "4. P vs NP Near"
           ],
-          "comicUrl": "library/book_mwx3vid0_0fi5/comics/ch1_sec1.jpg?v=1795671037261",
+          "comicUrl": "library/holy-shit/comics/ch1_sec1.jpg?v=1795671037261",
           "comicStatus": "ready",
           "enriched": true
         },
@@ -138,7 +138,7 @@
             "3. Crypto Cracking",
             "4. The Ride Begins"
           ],
-          "comicUrl": "library/book_mwx3vid0_0fi5/comics/ch1_sec2.jpg?v=1795671046967",
+          "comicUrl": "library/holy-shit/comics/ch1_sec2.jpg?v=1795671046967",
           "comicStatus": "ready",
           "enriched": true
         }
@@ -289,6 +289,6 @@
     "domVerified": false,
     "domReport": null,
     "warnings": [],
-    "checkedAt": 1796096374890
+    "checkedAt": 1796097432228
   }
 }

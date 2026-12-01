@@ -1663,11 +1663,26 @@
     });
   }
 
+  const LEGACY_BOOK_ID_MAP = {
+    book_mx43tgo1_eap2: "high-output-management",
+    book_mx43ueti_7cc0: "high-output-management",
+    book_mwy5oppp_jdw6: "inference-engineering",
+    book_mwy3rps2_3m7s: "datacenters-2027",
+    book_mwx3vid0_0fi5: "holy-shit",
+  };
+
+  function resolveCanonicalBookId(rawId) {
+    const clean = String(rawId || "").trim().toLowerCase();
+    return LEGACY_BOOK_ID_MAP[clean] || clean;
+  }
+
   function parseReaderHash(rawHash) {
     const h = String(rawHash || "").trim();
-    const mBook = h.match(/^#book\/(book_[a-z0-9_]+)(?:\/([a-z0-9_-]+))?$/i);
+    const mBook = h.match(/^#book\/([a-z0-9][a-z0-9_-]{1,63})(?:\/([a-z0-9_-]+))?$/i);
     if (mBook) {
-      const bookId = mBook[1];
+      const rawBookId = mBook[1];
+      const bookId = resolveCanonicalBookId(rawBookId);
+      const wasLegacyId = bookId !== rawBookId.toLowerCase();
       const subTarget = mBook[2] || "";
       let chapterSlug = "";
       let anchorId = "";
@@ -1683,7 +1698,7 @@
           anchorId = subTarget.toLowerCase();
         }
       }
-      return { isBookRoute: true, bookId, subTarget, chapterSlug, anchorId };
+      return { isBookRoute: true, wasLegacyId, bookId, subTarget, chapterSlug, anchorId };
     }
 
     // Legacy bare anchor fallback (e.g. #ch3-section-1 or #ch3)
@@ -2216,7 +2231,7 @@
     requestAnimationFrame(() => {
       if (currentBook && currentBook.id === book.id) {
         const routeNow = parseReaderHash(window.location.hash);
-        if (!routeNow.isBookRoute && routeNow.subTarget) {
+        if ((!routeNow.isBookRoute && routeNow.subTarget) || routeNow.wasLegacyId) {
           history.replaceState(null, "", buildBookHash(book.id, routeNow.subTarget));
         }
         if ((routeNow.bookId === book.id || !routeNow.isBookRoute) && routeNow.anchorId) {
@@ -4501,8 +4516,12 @@
     // Route based on URL hash: `#book/<id>` / `#book/<id>/ch3` / `#book/<id>/ch3-section-1` opens reader; `/` or `#index` opens Icon Index Page
     const hash = window.location.hash || "";
     const parsed = parseReaderHash(hash);
-    const savedBookId = loadJSON(ACTIVE_BOOK_KEY, null);
+    const rawSavedBookId = loadJSON(ACTIVE_BOOK_KEY, null);
+    const savedBookId = rawSavedBookId ? resolveCanonicalBookId(rawSavedBookId) : null;
     if (parsed.isBookRoute && libraryBooks.some((b) => b.id === parsed.bookId)) {
+      if (parsed.wasLegacyId) {
+        history.replaceState(null, "", buildBookHash(parsed.bookId, parsed.subTarget));
+      }
       await loadAndOpenBook(parsed.bookId, false);
     } else if (!parsed.isBookRoute && parsed.subTarget && savedBookId && libraryBooks.some((b) => b.id === savedBookId)) {
       history.replaceState(null, "", buildBookHash(savedBookId, parsed.subTarget));

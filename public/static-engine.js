@@ -23,6 +23,39 @@
   const DELETED_SEEDS_STORAGE = "imprint_deleted_seed_books_v1";
   const STATE_MIRROR_PREFIX = "imprint_state_mirror_v3_";
   const MODEL_STORAGE = "imprint_browser_model_v1";
+  const LEGACY_BOOK_ID_MAP = {
+    book_mx43tgo1_eap2: "high-output-management",
+    book_mx43ueti_7cc0: "high-output-management",
+    book_mwy5oppp_jdw6: "inference-engineering",
+    book_mwy3rps2_3m7s: "datacenters-2027",
+    book_mwx3vid0_0fi5: "holy-shit",
+  };
+  const REVERSE_LEGACY_MAP = {
+    "high-output-management": ["book_mx43tgo1_eap2", "book_mx43ueti_7cc0"],
+    "inference-engineering": ["book_mwy5oppp_jdw6"],
+    "datacenters-2027": ["book_mwy3rps2_3m7s"],
+    "holy-shit": ["book_mwx3vid0_0fi5"],
+  };
+
+  function slugifyTitleBrowser(rawTitle) {
+    const words = String(rawTitle || "")
+      .replace(/([a-z])([A-Z])/g, "$1 $2")
+      .split(":")[0]
+      .replace(/['’]/g, "")
+      .toLowerCase()
+      .replace(/[^a-z0-9]+/g, " ")
+      .trim()
+      .split(/\s+/)
+      .filter(Boolean);
+    const deduped = [];
+    for (const w of words) {
+      if (deduped.length >= 2 && deduped[0] === w && words.length >= 4) break;
+      if (deduped[deduped.length - 1] !== w) deduped.push(w);
+      if (deduped.length >= 5) break;
+    }
+    const base = deduped.join("-").slice(0, 42).replace(/-+$/g, "");
+    return base.length >= 2 ? base : `edition-${Date.now().toString(36).slice(-5)}`;
+  }
   const STATIC_DB_NAME = "ImprintStaticServerDB";
   const STATIC_DB_VER = 1;
   const DEFAULT_GH_REPO = "Rajlaxmi/imprint";
@@ -312,8 +345,16 @@
           const seedBook = await bRes.json();
           const seedState = sRes && sRes.ok ? await sRes.json() : { chapters: {} };
 
-          // Check if browser has an un-enriched duplicate of the exact same sourceUrl (0 comics)
+          // Migrate any legacy random book_* cached entry for this seed into the clean slug ID
           let migratedState = { chapters: {} };
+          for (const oldLegacyId of REVERSE_LEGACY_MAP[seedId] || []) {
+            if (existingBooks.some((eb) => eb.id === oldLegacyId)) {
+              const legacyState = await dbGetState(oldLegacyId);
+              migratedState = mergeChapterStates(migratedState, legacyState, seedId);
+              await dbDeleteBook(oldLegacyId);
+              await deleteFromAppCacheDB(oldLegacyId);
+            }
+          }
           if (seedBook.sourceUrl) {
             const normSeedUrl = seedBook.sourceUrl.trim().replace(/\/+$/, "");
             for (const other of existingBooks) {
@@ -1930,7 +1971,14 @@
   }
 
   async function createBookFromExtracted(extracted, extra = {}, comicMode = "all") {
-    const id = `book_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 6)}`;
+    const existingAll = await dbGetAllBooks();
+    const taken = new Set(existingAll.map((b) => b.id));
+    const baseSlug = slugifyTitleBrowser(extracted.title || extra.originalFilename || "edition");
+    let id = baseSlug;
+    let suffix = 2;
+    while (taken.has(id)) {
+      id = `${baseSlug}-${suffix++}`;
+    }
     const now = Date.now();
     const book = {
       id,
@@ -2050,9 +2098,11 @@
       }
     }
 
-    const m = pathname.match(/^\/api\/books\/(book_[a-z0-9_]+)(?:\/(.*))?$/);
-    if (m) {
-      const bookId = m[1];
+    const RESERVED_STATIC = new Set(["upload", "import-url", "status", "model", "publish-github"]);
+    const m = pathname.match(/^\/api\/books\/([a-z0-9][a-z0-9_-]{1,63})(?:\/(.*))?$/i);
+    if (m && !RESERVED_STATIC.has(m[1].toLowerCase())) {
+      const rawId = m[1].toLowerCase();
+      const bookId = LEGACY_BOOK_ID_MAP[rawId] || rawId;
       const sub = m[2] || "";
 
       if (!sub && method === "GET") {

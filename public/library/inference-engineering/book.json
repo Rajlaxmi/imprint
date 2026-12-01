@@ -1,5 +1,5 @@
 {
-  "id": "book_mwy5oppp_jdw6",
+  "id": "inference-engineering",
   "title": "Inference Engineering",
   "subtitle": "",
   "author": "Philip Kiely",
@@ -12,7 +12,7 @@
   "totalPages": 255,
   "wordCount": 45152,
   "createdAt": 1795734046010,
-  "updatedAt": 1796096374840,
+  "updatedAt": 1796097432175,
   "job": {
     "status": "ready",
     "readable": true,
@@ -88,7 +88,7 @@
             "3. Hugging Face Wave",
             "4. Custom Finetunes"
           ],
-          "comicUrl": "library/book_mwy5oppp_jdw6/comics/ch1_sec1.jpg?v=1795734521393",
+          "comicUrl": "library/inference-engineering/comics/ch1_sec1.jpg?v=1795734521393",
           "comicStatus": "ready",
           "enriched": true
         },
@@ -137,7 +137,7 @@
             "3. Hypergrowth Scale",
             "4. You Are Early"
           ],
-          "comicUrl": "library/book_mwy5oppp_jdw6/comics/ch1_sec2.jpg?v=1795734530418",
+          "comicUrl": "library/inference-engineering/comics/ch1_sec2.jpg?v=1795734530418",
           "comicStatus": "ready",
           "enriched": true
         }
@@ -175,7 +175,7 @@
         },
         {
           "type": "figure",
-          "src": "library/book_mwy5oppp_jdw6/figures/fig_1.jpg",
+          "src": "library/inference-engineering/figures/fig_1.jpg",
           "caption": "Figure P.1: There are well over two million open models on Hugging Face, 25 times more models than five years ago.",
           "html": "Figure P.1: There are well over two million open models on Hugging Face, 25 times more models than five years ago.",
           "page": 10
@@ -211,7 +211,7 @@
         },
         {
           "type": "figure",
-          "src": "library/book_mwy5oppp_jdw6/figures/fig_2.jpg",
+          "src": "library/inference-engineering/figures/fig_2.jpg",
           "caption": "Figure P.2: Open and closed models are both improving rapidly, unlocking and expanding access to new capabilities.",
           "html": "Figure P.2: Open and closed models are both improving rapidly, unlocking and expanding access to new capabilities.",
           "page": 11
@@ -233,7 +233,7 @@
         },
         {
           "type": "figure",
-          "src": "library/book_mwy5oppp_jdw6/figures/fig_3.jpg",
+          "src": "library/inference-engineering/figures/fig_3.jpg",
           "caption": "Figure P.3: Customizing open models unlocks new capabilities while retaining control over latency, reliability, and economics.",
           "html": "Figure P.3: Customizing open models unlocks new capabilities while retaining control over latency, reliability, and economics.",
           "page": 12
@@ -373,7 +373,7 @@
             "3. Multi-Cloud Capacity",
             "4. Balanced Tooling"
           ],
-          "comicUrl": "library/book_mwy5oppp_jdw6/comics/ch2_sec1.jpg?v=1795734538903",
+          "comicUrl": "library/inference-engineering/comics/ch2_sec1.jpg?v=1795734538903",
           "comicStatus": "ready",
           "enriched": true
         },
@@ -422,7 +422,7 @@
             "3. Global Resilience",
             "4. Engineering Roadmap"
           ],
-          "comicUrl": "library/book_mwy5oppp_jdw6/comics/ch2_sec2.jpg?v=1795734548097",
+          "comicUrl": "library/inference-engineering/comics/ch2_sec2.jpg?v=1795734548097",
           "comicStatus": "ready",
           "enriched": true
         }
@@ -474,7 +474,7 @@
         },
         {
           "type": "figure",
-          "src": "library/book_mwy5oppp_jdw6/figures/fig_4.jpg",
+          "src": "library/inference-engineering/figures/fig_4.jpg",
           "caption": "Figure 0.1: A complete inference stack includes both runtime and infrastructure optimizations.",
           "html": "Figure 0.1: A complete inference stack includes both runtime and infrastructure optimizations.",
           "page": 18
@@ -539,7 +539,7 @@
         },
         {
           "type": "figure",
-          "src": "library/book_mwy5oppp_jdw6/figures/fig_5.jpg",
+          "src": "library/inference-engineering/figures/fig_5.jpg",
           "caption": "Figure 0.2: Runtime performance optimizations like speculation, diagrammed here, improve inference latency.",
           "html": "Figure 0.2: Runtime performance optimizations like speculation, diagrammed here, improve inference latency.",
           "page": 20
@@ -551,7 +551,7 @@
         },
         {
           "type": "figure",
-          "src": "library/book_mwy5oppp_jdw6/figures/fig_6.jpg",
+          "src": "library/inference-engineering/figures/fig_6.jpg",
           "caption": "Figure 0.3: Serving model inference at scale requires unifying capacity across multiple cloud service providers.",
           "html": "Figure 0.3: Serving model inference at scale requires unifying capacity across multiple cloud service providers.",
           "page": 21
@@ -691,7 +691,7 @@
             "3. API Bottlenecks",
             "4. Dedicated Scale"
           ],
-          "comicUrl": "library/book_mwy5oppp_jdw6/comics/ch3_sec1.jpg?v=1795734557223",
+          "comicUrl": "library/inference-engineering/comics/ch3_sec1.jpg?v=1795734557223",
           "comicStatus": "ready",
           "enriched": true
         },
@@ -740,7 +740,7 @@
             "3. Model Distill",
             "4. Task Execution"
           ],
-          "comicUrl": "library/book_mwy5oppp_jdw6/comics/ch3_sec2.jpg?v=1795734566361",
+          "comicUrl": "library/inference-engineering/comics/ch3_sec2.jpg?v=1795734566361",
           "comicStatus": "ready",
           "enriched": true
         },
@@ -789,7 +789,7 @@
             "3. Perceived TPS",
             "4. Audit Outliers"
           ],
-          "comicUrl": "library/book_mwy5oppp_jdw6/comics/ch3_sec3.jpg?v=1795734574157",
+          "comicUrl": "library/inference-engineering/comics/ch3_sec3.jpg?v=1795734574157",
           "comicStatus": "ready",
           "enriched": true
         }
@@ -817,7 +817,7 @@
         },
         {
           "type": "figure",
-          "src": "library/book_mwy5oppp_jdw6/figures/fig_7.jpg",
+          "src": "library/inference-engineering/figures/fig_7.jpg",
           "caption": "Figure 1.1: Just like elite athletes, inference services must be specialized for the demands of their workloads.",
           "html": "Figure 1.1: Just like elite athletes, inference services must be specialized for the demands of their workloads.",
           "page": 24
@@ -1257,7 +1257,7 @@
         },
         {
           "type": "figure",
-          "src": "library/book_mwy5oppp_jdw6/figures/fig_8.jpg",
+          "src": "library/inference-engineering/figures/fig_8.jpg",
           "caption": "Figure 1.2: Fine-tuning a model changes the values of the model weights while keeping the same overall architecture.",
           "html": "Figure 1.2: Fine-tuning a model changes the values of the model weights while keeping the same overall architecture.",
           "page": 33
@@ -1294,7 +1294,7 @@
         },
         {
           "type": "figure",
-          "src": "library/book_mwy5oppp_jdw6/figures/fig_9.jpg",
+          "src": "library/inference-engineering/figures/fig_9.jpg",
           "caption": "Figure 1.3: Distillation preserves the behavior of a large model in a smaller, more efficient model.",
           "html": "Figure 1.3: Distillation preserves the behavior of a large model in a smaller, more efficient model.",
           "page": 34
@@ -1401,7 +1401,7 @@
         },
         {
           "type": "figure",
-          "src": "library/book_mwy5oppp_jdw6/figures/fig_10.jpg",
+          "src": "library/inference-engineering/figures/fig_10.jpg",
           "caption": "Figure 1.4: TTFT is the time it takes to generate the first token, while TPS measures how quickly subsequent tokens are generated.",
           "html": "Figure 1.4: TTFT is the time it takes to generate the first token, while TPS measures how quickly subsequent tokens are generated.",
           "page": 36
@@ -1423,7 +1423,7 @@
         },
         {
           "type": "figure",
-          "src": "library/book_mwy5oppp_jdw6/figures/fig_11.jpg",
+          "src": "library/inference-engineering/figures/fig_11.jpg",
           "caption": "Figure 1.5: Mean latency is generally higher than P50 latency due to outliers in the right-skewed distribution of inference times.",
           "html": "Figure 1.5: Mean latency is generally higher than P50 latency due to outliers in the right-skewed distribution of inference times.",
           "page": 36
@@ -1573,7 +1573,7 @@
             "3. Logit Tuning",
             "4. Token Emit"
           ],
-          "comicUrl": "library/book_mwy5oppp_jdw6/comics/ch4_sec1.jpg?v=1795734582561",
+          "comicUrl": "library/inference-engineering/comics/ch4_sec1.jpg?v=1795734582561",
           "comicStatus": "ready",
           "enriched": true
         },
@@ -1622,7 +1622,7 @@
             "3. MoE Dispatch",
             "4. Residual Pass"
           ],
-          "comicUrl": "library/book_mwy5oppp_jdw6/comics/ch4_sec2.jpg?v=1795734591661",
+          "comicUrl": "library/inference-engineering/comics/ch4_sec2.jpg?v=1795734591661",
           "comicStatus": "ready",
           "enriched": true
         },
@@ -1671,7 +1671,7 @@
             "3. Step Distill",
             "4. Video Latent"
           ],
-          "comicUrl": "library/book_mwy5oppp_jdw6/comics/ch4_sec3.jpg?v=1795734600651",
+          "comicUrl": "library/inference-engineering/comics/ch4_sec3.jpg?v=1795734600651",
           "comicStatus": "ready",
           "enriched": true
         },
@@ -1720,7 +1720,7 @@
             "3. SRAM Kernel",
             "4. Sliding Window"
           ],
-          "comicUrl": "library/book_mwy5oppp_jdw6/comics/ch4_sec4.jpg?v=1795734609529",
+          "comicUrl": "library/inference-engineering/comics/ch4_sec4.jpg?v=1795734609529",
           "comicStatus": "ready",
           "enriched": true
         }
@@ -1827,7 +1827,7 @@
         },
         {
           "type": "figure",
-          "src": "library/book_mwy5oppp_jdw6/figures/fig_12.jpg",
+          "src": "library/inference-engineering/figures/fig_12.jpg",
           "caption": "Figure 2.1: Multi-layer neural networks have one input layer, many hidden layers, and one output layer.",
           "html": "Figure 2.1: Multi-layer neural networks have one input layer, many hidden layers, and one output layer.",
           "page": 43
@@ -1883,7 +1883,7 @@
         },
         {
           "type": "figure",
-          "src": "library/book_mwy5oppp_jdw6/figures/fig_13.jpg",
+          "src": "library/inference-engineering/figures/fig_13.jpg",
           "caption": "Figure 2.2: In a matmul, the output vector y is the product of an input vector x and a weights matrix W plus a bias vector b.",
           "html": "Figure 2.2: In a matmul, the output vector y is the product of an input vector x and a weights matrix W plus a bias vector b.",
           "page": 44
@@ -1905,7 +1905,7 @@
         },
         {
           "type": "figure",
-          "src": "library/book_mwy5oppp_jdw6/figures/fig_14.jpg",
+          "src": "library/inference-engineering/figures/fig_14.jpg",
           "caption": "Figure 2.3: Two matmul equations representing separate layers collapse due to composition of linearity.",
           "html": "Figure 2.3: Two matmul equations representing separate layers collapse due to composition of linearity.",
           "page": 45
@@ -1937,7 +1937,7 @@
         },
         {
           "type": "figure",
-          "src": "library/book_mwy5oppp_jdw6/figures/fig_15.jpg",
+          "src": "library/inference-engineering/figures/fig_15.jpg",
           "caption": "Figure 2.4: Activation functions like ReLU are used to break linearity in multi-layer neural networks.",
           "html": "Figure 2.4: Activation functions like ReLU are used to break linearity in multi-layer neural networks.",
           "page": 46
@@ -1959,7 +1959,7 @@
         },
         {
           "type": "figure",
-          "src": "library/book_mwy5oppp_jdw6/figures/fig_16.jpg",
+          "src": "library/inference-engineering/figures/fig_16.jpg",
           "caption": "Figure 2.5: Subword tokenization uses one token per common word and punctuation mark, but it splits less common words into multiple tokens.",
           "html": "Figure 2.5: Subword tokenization uses one token per common word and punctuation mark, but it splits less common words into multiple tokens.",
           "page": 46
@@ -2030,7 +2030,7 @@
         },
         {
           "type": "figure",
-          "src": "library/book_mwy5oppp_jdw6/figures/fig_17.jpg",
+          "src": "library/inference-engineering/figures/fig_17.jpg",
           "caption": "Figure 2.6: A decode pass generates a logit for each token in the model’s vocabulary, then normalizes logits to percentages.",
           "html": "Figure 2.6: A decode pass generates a logit for each token in the model’s vocabulary, then normalizes logits to percentages.",
           "page": 48
@@ -2153,7 +2153,7 @@
         },
         {
           "type": "figure",
-          "src": "library/book_mwy5oppp_jdw6/figures/fig_18.jpg",
+          "src": "library/inference-engineering/figures/fig_18.jpg",
           "caption": "Figure 2.7: Transformer block diagram, adapted from “Attention Is All You Need” (Vaswani et al., 2017).",
           "html": "Figure 2.7: Transformer block diagram, adapted from “Attention Is All You Need” (Vaswani et al., 2017).",
           "page": 51
@@ -2190,7 +2190,7 @@
         },
         {
           "type": "figure",
-          "src": "library/book_mwy5oppp_jdw6/figures/fig_19.jpg",
+          "src": "library/inference-engineering/figures/fig_19.jpg",
           "caption": "Figure 2.8: The attention equation, adapted from “FlashAttention: Fast and Memory-Efficient Exact Attention with IO-Awareness” (Dao et al., 2022).",
           "html": "Figure 2.8: The attention equation, adapted from “FlashAttention: Fast and Memory-Efficient Exact Attention with IO-Awareness” (Dao et al., 2022).",
           "page": 53
@@ -2281,7 +2281,7 @@
         },
         {
           "type": "figure",
-          "src": "library/book_mwy5oppp_jdw6/figures/fig_20.jpg",
+          "src": "library/inference-engineering/figures/fig_20.jpg",
           "caption": "Figure 2.9: Mixture of Experts architecture includes both sharding and replicating to take advantage of multi-GPU inference.",
           "html": "Figure 2.9: Mixture of Experts architecture includes both sharding and replicating to take advantage of multi-GPU inference.",
           "page": 54
@@ -2352,7 +2352,7 @@
         },
         {
           "type": "figure",
-          "src": "library/book_mwy5oppp_jdw6/figures/fig_21.jpg",
+          "src": "library/inference-engineering/figures/fig_21.jpg",
           "caption": "Figure 2.10: Diffusion-based models iteratively generate an image from noise, generally over 30 to 50 steps.",
           "html": "Figure 2.10: Diffusion-based models iteratively generate an image from noise, generally over 30 to 50 steps.",
           "page": 56
@@ -2406,7 +2406,7 @@
         },
         {
           "type": "figure",
-          "src": "library/book_mwy5oppp_jdw6/figures/fig_22.jpg",
+          "src": "library/inference-engineering/figures/fig_22.jpg",
           "caption": "Figure 2.11: SDXL architecture pipeline, adapted from “SDXL: Improving Latent Diffusion Models for High-Resolution Image Synthesis” (Podell et al., 2023).",
           "html": "Figure 2.11: SDXL architecture pipeline, adapted from “SDXL: Improving Latent Diffusion Models for High-Resolution Image Synthesis” (Podell et al., 2023).",
           "page": 58
@@ -2712,7 +2712,7 @@
         },
         {
           "type": "figure",
-          "src": "library/book_mwy5oppp_jdw6/figures/fig_23.jpg",
+          "src": "library/inference-engineering/figures/fig_23.jpg",
           "caption": "Figure 2.12: The equation for arithmetic intensity.",
           "html": "Figure 2.12: The equation for arithmetic intensity.",
           "page": 63
@@ -2729,7 +2729,7 @@
         },
         {
           "type": "figure",
-          "src": "library/book_mwy5oppp_jdw6/figures/fig_24.jpg",
+          "src": "library/inference-engineering/figures/fig_24.jpg",
           "caption": "Figure 2.13: A roofline chart shows the switch from memory to compute bottleneck based on arithmetic intensity.",
           "html": "Figure 2.13: A roofline chart shows the switch from memory to compute bottleneck based on arithmetic intensity.",
           "page": 63
@@ -2804,7 +2804,7 @@
         },
         {
           "type": "figure",
-          "src": "library/book_mwy5oppp_jdw6/figures/fig_25.jpg",
+          "src": "library/inference-engineering/figures/fig_25.jpg",
           "caption": "Figure 2.14: Standard attention implementation, adapted from “FlashAttention: Fast and Memory-Efficient Exact Attention with IO-Awareness” (Dao et al., 2022).",
           "html": "Figure 2.14: Standard attention implementation, adapted from “FlashAttention: Fast and Memory-Efficient Exact Attention with IO-Awareness” (Dao et al., 2022).",
           "page": 65
@@ -2838,7 +2838,7 @@
         },
         {
           "type": "figure",
-          "src": "library/book_mwy5oppp_jdw6/figures/fig_26.jpg",
+          "src": "library/inference-engineering/figures/fig_26.jpg",
           "caption": "Figure 2.15: Memory movement (reads and writes) and compute work for the attention implementation in Figure 2.14.",
           "html": "Figure 2.15: Memory movement (reads and writes) and compute work for the attention implementation in Figure 2.14.",
           "page": 65
@@ -2850,7 +2850,7 @@
         },
         {
           "type": "figure",
-          "src": "library/book_mwy5oppp_jdw6/figures/fig_27.jpg",
+          "src": "library/inference-engineering/figures/fig_27.jpg",
           "caption": "Figure 2.16: The total memory movement for a kernel is the sum of all reads and writes across the three steps.",
           "html": "Figure 2.16: The total memory movement for a kernel is the sum of all reads and writes across the three steps.",
           "page": 65
@@ -2862,7 +2862,7 @@
         },
         {
           "type": "figure",
-          "src": "library/book_mwy5oppp_jdw6/figures/fig_28.jpg",
+          "src": "library/inference-engineering/figures/fig_28.jpg",
           "caption": "Figure 2.17: The total compute for the kernel is the sum of operations across the three steps.",
           "html": "Figure 2.17: The total compute for the kernel is the sum of operations across the three steps.",
           "page": 66
@@ -2874,7 +2874,7 @@
         },
         {
           "type": "figure",
-          "src": "library/book_mwy5oppp_jdw6/figures/fig_29.jpg",
+          "src": "library/inference-engineering/figures/fig_29.jpg",
           "caption": "Figure 2.18: The arithmetic intensity of a kernel is the total work (number of compute operations) divided by the memory movement",
           "html": "Figure 2.18: The arithmetic intensity of a kernel is the total work (number of compute operations) divided by the memory movement",
           "page": 66
@@ -3077,7 +3077,7 @@
             "3. Memory Funnel",
             "4. KV Cache Margin"
           ],
-          "comicUrl": "library/book_mwy5oppp_jdw6/comics/ch5_sec1.jpg?v=1795734618266",
+          "comicUrl": "library/inference-engineering/comics/ch5_sec1.jpg?v=1795734618266",
           "comicStatus": "ready",
           "enriched": true
         },
@@ -3126,7 +3126,7 @@
             "3. Blackwell Dual-Die",
             "4. Rubin Horizon"
           ],
-          "comicUrl": "library/book_mwy5oppp_jdw6/comics/ch5_sec2.jpg?v=1795734627617",
+          "comicUrl": "library/inference-engineering/comics/ch5_sec2.jpg?v=1795734627617",
           "comicStatus": "ready",
           "enriched": true
         },
@@ -3175,7 +3175,7 @@
             "3. NVL72 Super-Rack",
             "4. MIG Partitioning"
           ],
-          "comicUrl": "library/book_mwy5oppp_jdw6/comics/ch5_sec3.jpg?v=1795734637268",
+          "comicUrl": "library/inference-engineering/comics/ch5_sec3.jpg?v=1795734637268",
           "comicStatus": "ready",
           "enriched": true
         },
@@ -3224,7 +3224,7 @@
             "3. Mobile NPU Edge",
             "4. Open-Source Local"
           ],
-          "comicUrl": "library/book_mwy5oppp_jdw6/comics/ch5_sec4.jpg?v=1795734646786",
+          "comicUrl": "library/inference-engineering/comics/ch5_sec4.jpg?v=1795734646786",
           "comicStatus": "ready",
           "enriched": true
         }
@@ -3352,7 +3352,7 @@
         },
         {
           "type": "figure",
-          "src": "library/book_mwy5oppp_jdw6/figures/fig_30.jpg",
+          "src": "library/inference-engineering/figures/fig_30.jpg",
           "caption": "Figure 3.1: Matrix Multiply and Accumulate (MMA) multiples matrix A by matrix B, adds matrix C, and stores the result as matrix D.",
           "html": "Figure 3.1: Matrix Multiply and Accumulate (MMA) multiples matrix A by matrix B, adds matrix C, and stores the result as matrix D.",
           "page": 75
@@ -3447,7 +3447,7 @@
         },
         {
           "type": "figure",
-          "src": "library/book_mwy5oppp_jdw6/figures/fig_31.jpg",
+          "src": "library/inference-engineering/figures/fig_31.jpg",
           "caption": "Figure 3.2: A GPU has multiple SMs, each of which has multiple Tensor Cores. L1 cache sits within SMs and L2 cache is shared.",
           "html": "Figure 3.2: A GPU has multiple SMs, each of which has multiple Tensor Cores. L1 cache sits within SMs and L2 cache is shared.",
           "page": 77
@@ -3523,7 +3523,7 @@
         },
         {
           "type": "figure",
-          "src": "library/book_mwy5oppp_jdw6/figures/fig_32.jpg",
+          "src": "library/inference-engineering/figures/fig_32.jpg",
           "caption": "Figure 3.1: NVIDIA GPU architecture names from 2017 through all announced future architectures.",
           "html": "Figure 3.1: NVIDIA GPU architecture names from 2017 through all announced future architectures.",
           "page": 79
@@ -3777,7 +3777,7 @@
         },
         {
           "type": "figure",
-          "src": "library/book_mwy5oppp_jdw6/figures/fig_33.jpg",
+          "src": "library/inference-engineering/figures/fig_33.jpg",
           "caption": "Figure 3.3: Grace CPUs have a higher-bandwidth interconnect to the GPU than standard CPUs do.",
           "html": "Figure 3.3: Grace CPUs have a higher-bandwidth interconnect to the GPU than standard CPUs do.",
           "page": 83
@@ -3886,7 +3886,7 @@
         },
         {
           "type": "figure",
-          "src": "library/book_mwy5oppp_jdw6/figures/fig_34.jpg",
+          "src": "library/inference-engineering/figures/fig_34.jpg",
           "caption": "Figure 3.4: NVLink, NVSwitch, and Infiniband work together to enable GPU-to-GPU communication.",
           "html": "Figure 3.4: NVLink, NVSwitch, and Infiniband work together to enable GPU-to-GPU communication.",
           "page": 85
@@ -3938,7 +3938,7 @@
         },
         {
           "type": "figure",
-          "src": "library/book_mwy5oppp_jdw6/figures/fig_35.jpg",
+          "src": "library/inference-engineering/figures/fig_35.jpg",
           "caption": "Figure 3.5: An H100 has eight memory slices and seven compute slices for assembling multi-instance GPU instances.",
           "html": "Figure 3.5: An H100 has eight memory slices and seven compute slices for assembling multi-instance GPU instances.",
           "page": 87
@@ -4342,7 +4342,7 @@
             "3. Memory Stall",
             "4. Fused Execution"
           ],
-          "comicUrl": "library/book_mwy5oppp_jdw6/comics/ch6_sec1.jpg?v=1795734656738",
+          "comicUrl": "library/inference-engineering/comics/ch6_sec1.jpg?v=1795734656738",
           "comicStatus": "ready",
           "enriched": true
         },
@@ -4391,7 +4391,7 @@
             "3. Static Tracing",
             "4. Engine Export"
           ],
-          "comicUrl": "library/book_mwy5oppp_jdw6/comics/ch6_sec2.jpg?v=1795734665816",
+          "comicUrl": "library/inference-engineering/comics/ch6_sec2.jpg?v=1795734665816",
           "comicStatus": "ready",
           "enriched": true
         },
@@ -4440,7 +4440,7 @@
             "3. Bare-Metal Speed",
             "4. MoE Routing"
           ],
-          "comicUrl": "library/book_mwy5oppp_jdw6/comics/ch6_sec3.jpg?v=1795734675630",
+          "comicUrl": "library/inference-engineering/comics/ch6_sec3.jpg?v=1795734675630",
           "comicStatus": "ready",
           "enriched": true
         },
@@ -4489,7 +4489,7 @@
             "3. GenAI-Perf Load",
             "4. Kernel Profiling"
           ],
-          "comicUrl": "library/book_mwy5oppp_jdw6/comics/ch6_sec4.jpg?v=1795734684368",
+          "comicUrl": "library/inference-engineering/comics/ch6_sec4.jpg?v=1795734684368",
           "comicStatus": "ready",
           "enriched": true
         }
@@ -4610,7 +4610,7 @@
         },
         {
           "type": "figure",
-          "src": "library/book_mwy5oppp_jdw6/figures/fig_36.jpg",
+          "src": "library/inference-engineering/figures/fig_36.jpg",
           "caption": "Figure 4.1: Example CUDA kernel doubles each value in an array.",
           "html": "Figure 4.1: Example CUDA kernel doubles each value in an array.",
           "page": 97
@@ -4765,7 +4765,7 @@
         },
         {
           "type": "figure",
-          "src": "library/book_mwy5oppp_jdw6/figures/fig_37.jpg",
+          "src": "library/inference-engineering/figures/fig_37.jpg",
           "caption": "Figure 4.2: Kernel fusion reduces reads and writes between memory and compute within a GPU.",
           "html": "Figure 4.2: Kernel fusion reduces reads and writes between memory and compute within a GPU.",
           "page": 101
@@ -4826,7 +4826,7 @@
         },
         {
           "type": "figure",
-          "src": "library/book_mwy5oppp_jdw6/figures/fig_38.jpg",
+          "src": "library/inference-engineering/figures/fig_38.jpg",
           "caption": "Figure 4.3: A basic neural network in PyTorch, adapted from the PyTorch documentation.",
           "html": "Figure 4.3: A basic neural network in PyTorch, adapted from the PyTorch documentation.",
           "page": 103
@@ -5109,7 +5109,7 @@
         },
         {
           "type": "figure",
-          "src": "library/book_mwy5oppp_jdw6/figures/fig_39.jpg",
+          "src": "library/inference-engineering/figures/fig_39.jpg",
           "caption": "Figure 4.4: vLLM inference example on eight GPUs.",
           "html": "Figure 4.4: vLLM inference example on eight GPUs.",
           "page": 107
@@ -5166,7 +5166,7 @@
         },
         {
           "type": "figure",
-          "src": "library/book_mwy5oppp_jdw6/figures/fig_40.jpg",
+          "src": "library/inference-engineering/figures/fig_40.jpg",
           "caption": "Figure 4.5: SGLang inference example on eight GPUs.",
           "html": "Figure 4.5: SGLang inference example on eight GPUs.",
           "page": 109
@@ -5247,7 +5247,7 @@
         },
         {
           "type": "figure",
-          "src": "library/book_mwy5oppp_jdw6/figures/fig_41.jpg",
+          "src": "library/inference-engineering/figures/fig_41.jpg",
           "caption": "Figure 4.6: TensorRT-LLM inference example on eight GPUs.",
           "html": "Figure 4.6: TensorRT-LLM inference example on eight GPUs.",
           "page": 110
@@ -5440,7 +5440,7 @@
         },
         {
           "type": "figure",
-          "src": "library/book_mwy5oppp_jdw6/figures/fig_42.jpg",
+          "src": "library/inference-engineering/figures/fig_42.jpg",
           "caption": "Figure 4.7: A kernel profiler shows you how long each operation within a kernel takes to execute, revealing bottlenecks.",
           "html": "Figure 4.7: A kernel profiler shows you how long each operation within a kernel takes to execute, revealing bottlenecks.",
           "page": 114
@@ -5562,7 +5562,7 @@
             "3. Weight Scaling",
             "4. Attention Risk"
           ],
-          "comicUrl": "library/book_mwy5oppp_jdw6/comics/ch7_sec1.jpg?v=1795734693371",
+          "comicUrl": "library/inference-engineering/comics/ch7_sec1.jpg?v=1795734693371",
           "comicStatus": "ready",
           "enriched": true
         },
@@ -5611,7 +5611,7 @@
             "3. Parallel Check",
             "4. Speculation Tree"
           ],
-          "comicUrl": "library/book_mwy5oppp_jdw6/comics/ch7_sec2.jpg?v=1795734702211",
+          "comicUrl": "library/inference-engineering/comics/ch7_sec2.jpg?v=1795734702211",
           "comicStatus": "ready",
           "enriched": true
         },
@@ -5660,7 +5660,7 @@
             "3. Cache Offload",
             "4. Aware Routing"
           ],
-          "comicUrl": "library/book_mwy5oppp_jdw6/comics/ch7_sec3.jpg?v=1795734711556",
+          "comicUrl": "library/inference-engineering/comics/ch7_sec3.jpg?v=1795734711556",
           "comicStatus": "ready",
           "enriched": true
         },
@@ -5709,7 +5709,7 @@
             "3. Expert Route",
             "4. Disaggregation"
           ],
-          "comicUrl": "library/book_mwy5oppp_jdw6/comics/ch7_sec4.jpg?v=1795734718582",
+          "comicUrl": "library/inference-engineering/comics/ch7_sec4.jpg?v=1795734718582",
           "comicStatus": "ready",
           "enriched": true
         }
@@ -6025,7 +6025,7 @@
         },
         {
           "type": "figure",
-          "src": "library/book_mwy5oppp_jdw6/figures/fig_43.jpg",
+          "src": "library/inference-engineering/figures/fig_43.jpg",
           "caption": "Figure 5.1: Floating-point number formats have both exponent and mantissa bits along with the sign bit.",
           "html": "Figure 5.1: Floating-point number formats have both exponent and mantissa bits along with the sign bit.",
           "page": 123
@@ -6196,7 +6196,7 @@
         },
         {
           "type": "figure",
-          "src": "library/book_mwy5oppp_jdw6/figures/fig_44.jpg",
+          "src": "library/inference-engineering/figures/fig_44.jpg",
           "caption": "Figure 5.2: Quantization risk is low for weights and activations, moderate for KV cache, and high for attention.",
           "html": "Figure 5.2: Quantization risk is low for weights and activations, moderate for KV cache, and high for attention.",
           "page": 127
@@ -6328,7 +6328,7 @@
         },
         {
           "type": "figure",
-          "src": "library/book_mwy5oppp_jdw6/figures/fig_45.jpg",
+          "src": "library/inference-engineering/figures/fig_45.jpg",
           "caption": "Figure 5.3: Speculative decoding from draft token generation and validation to prefix acceptance with subsequent token generation.",
           "html": "Figure 5.3: Speculative decoding from draft token generation and validation to prefix acceptance with subsequent token generation.",
           "page": 131
@@ -6419,7 +6419,7 @@
         },
         {
           "type": "figure",
-          "src": "library/book_mwy5oppp_jdw6/figures/fig_46.jpg",
+          "src": "library/inference-engineering/figures/fig_46.jpg",
           "caption": "Figure 5.4: Medusa heads each generate a draft token on top of the token generated by the target model.",
           "html": "Figure 5.4: Medusa heads each generate a draft token on top of the token generated by the target model.",
           "page": 133
@@ -6451,7 +6451,7 @@
         },
         {
           "type": "figure",
-          "src": "library/book_mwy5oppp_jdw6/figures/fig_47.jpg",
+          "src": "library/inference-engineering/figures/fig_47.jpg",
           "caption": "Figure 5.5: EAGLE speculative models take hidden states as input and produce draft tokens as output.",
           "html": "Figure 5.5: EAGLE speculative models take hidden states as input and produce draft tokens as output.",
           "page": 134
@@ -6488,7 +6488,7 @@
         },
         {
           "type": "figure",
-          "src": "library/book_mwy5oppp_jdw6/figures/fig_48.jpg",
+          "src": "library/inference-engineering/figures/fig_48.jpg",
           "caption": "Figure 5.6: An n-gram dictionary matches prefixes to likely suffixes and is especially useful for constrained languages like code.",
           "html": "Figure 5.6: An n-gram dictionary matches prefixes to likely suffixes and is especially useful for constrained languages like code.",
           "page": 135
@@ -6550,7 +6550,7 @@
         },
         {
           "type": "figure",
-          "src": "library/book_mwy5oppp_jdw6/figures/fig_49.jpg",
+          "src": "library/inference-engineering/figures/fig_49.jpg",
           "caption": "Figure 5.7: A pair of four-token sequences with two-token matching prefixes.",
           "html": "Figure 5.7: A pair of four-token sequences with two-token matching prefixes.",
           "page": 137
@@ -6598,7 +6598,7 @@
         },
         {
           "type": "figure",
-          "src": "library/book_mwy5oppp_jdw6/figures/fig_50.jpg",
+          "src": "library/inference-engineering/figures/fig_50.jpg",
           "caption": "Figure 5.8: A pair of four-token sequences with no prefix match, the first tokens are different so it doesn’t matter that the next three are the same.",
           "html": "Figure 5.8: A pair of four-token sequences with no prefix match, the first tokens are different so it doesn’t matter that the next three are the same.",
           "page": 138
@@ -6640,7 +6640,7 @@
         },
         {
           "type": "figure",
-          "src": "library/book_mwy5oppp_jdw6/figures/fig_51.jpg",
+          "src": "library/inference-engineering/figures/fig_51.jpg",
           "caption": "Figure 5.9: Allocating free GPU memory to the KV cache is an essential configuration decision when running inference engines.",
           "html": "Figure 5.9: Allocating free GPU memory to the KV cache is an essential configuration decision when running inference engines.",
           "page": 139
@@ -6739,7 +6739,7 @@
         },
         {
           "type": "figure",
-          "src": "library/book_mwy5oppp_jdw6/figures/fig_52.jpg",
+          "src": "library/inference-engineering/figures/fig_52.jpg",
           "caption": "Figure 5.10: Cache-aware routing allocates traffic based on KV cache rather than simply dividing requests evenly across replicas.",
           "html": "Figure 5.10: Cache-aware routing allocates traffic based on KV cache rather than simply dividing requests evenly across replicas.",
           "page": 141
@@ -6821,7 +6821,7 @@
         },
         {
           "type": "figure",
-          "src": "library/book_mwy5oppp_jdw6/figures/fig_53.jpg",
+          "src": "library/inference-engineering/figures/fig_53.jpg",
           "caption": "Figure 5.11: After figuring out how much VRAM inference requires, round up to the next available instance size to determine minimum GPU count.",
           "html": "Figure 5.11: After figuring out how much VRAM inference requires, round up to the next available instance size to determine minimum GPU count.",
           "page": 143
@@ -6927,7 +6927,7 @@
         },
         {
           "type": "figure",
-          "src": "library/book_mwy5oppp_jdw6/figures/fig_54.jpg",
+          "src": "library/inference-engineering/figures/fig_54.jpg",
           "caption": "Figure 5.12: Tensor Parallelism splits weights across GPUs, effectively sharing VRAM resources to run large models fast.",
           "html": "Figure 5.12: Tensor Parallelism splits weights across GPUs, effectively sharing VRAM resources to run large models fast.",
           "page": 144
@@ -6939,7 +6939,7 @@
         },
         {
           "type": "figure",
-          "src": "library/book_mwy5oppp_jdw6/figures/fig_55.jpg",
+          "src": "library/inference-engineering/figures/fig_55.jpg",
           "caption": "Figure 5.13: For Mixture of Experts models, each expert runs across multiple GPUs with Tensor Parallelism.",
           "html": "Figure 5.13: For Mixture of Experts models, each expert runs across multiple GPUs with Tensor Parallelism.",
           "page": 144
@@ -6966,7 +6966,7 @@
         },
         {
           "type": "figure",
-          "src": "library/book_mwy5oppp_jdw6/figures/fig_56.jpg",
+          "src": "library/inference-engineering/figures/fig_56.jpg",
           "caption": "Figure 5.14: Expert Parallelism runs each expert within a single GPU, with GPUs each hosting multiple experts.",
           "html": "Figure 5.14: Expert Parallelism runs each expert within a single GPU, with GPUs each hosting multiple experts.",
           "page": 145
@@ -6983,7 +6983,7 @@
         },
         {
           "type": "figure",
-          "src": "library/book_mwy5oppp_jdw6/figures/fig_57.jpg",
+          "src": "library/inference-engineering/figures/fig_57.jpg",
           "caption": "Figure 5.15: This deployment uses TP for attention and EP for the sparse MoE layer.",
           "html": "Figure 5.15: This deployment uses TP for attention and EP for the sparse MoE layer.",
           "page": 146
@@ -7024,7 +7024,7 @@
         },
         {
           "type": "figure",
-          "src": "library/book_mwy5oppp_jdw6/figures/fig_58.jpg",
+          "src": "library/inference-engineering/figures/fig_58.jpg",
           "caption": "Figure 5.16: InfiniBand enables multi-node inference across more than eight GPUs via high-bandwidth node-to-node interconnect.",
           "html": "Figure 5.16: InfiniBand enables multi-node inference across more than eight GPUs via high-bandwidth node-to-node interconnect.",
           "page": 147
@@ -7110,7 +7110,7 @@
         },
         {
           "type": "figure",
-          "src": "library/book_mwy5oppp_jdw6/figures/fig_59.jpg",
+          "src": "library/inference-engineering/figures/fig_59.jpg",
           "caption": "Figure 5.17: Disaggregation assigns prefill workers to generate the first token and decode workers to generate subsequent tokens.",
           "html": "Figure 5.17: Disaggregation assigns prefill workers to generate the first token and decode workers to generate subsequent tokens.",
           "page": 149
@@ -7286,7 +7286,7 @@
             "3. Frame Sampling",
             "4. Fast Speculation"
           ],
-          "comicUrl": "library/book_mwy5oppp_jdw6/comics/ch8_sec1.jpg?v=1795734727584",
+          "comicUrl": "library/inference-engineering/comics/ch8_sec1.jpg?v=1795734727584",
           "comicStatus": "ready",
           "enriched": true
         },
@@ -7335,7 +7335,7 @@
             "3. Cosine Check",
             "4. Batch Processing"
           ],
-          "comicUrl": "library/book_mwy5oppp_jdw6/comics/ch8_sec2.jpg?v=1795734735917",
+          "comicUrl": "library/inference-engineering/comics/ch8_sec2.jpg?v=1795734735917",
           "comicStatus": "ready",
           "enriched": true
         },
@@ -7384,7 +7384,7 @@
             "3. Speaker Sorting",
             "4. Low-TTFB Stream"
           ],
-          "comicUrl": "library/book_mwy5oppp_jdw6/comics/ch8_sec3.jpg?v=1795734745720",
+          "comicUrl": "library/inference-engineering/comics/ch8_sec3.jpg?v=1795734745720",
           "comicStatus": "ready",
           "enriched": true
         },
@@ -7433,7 +7433,7 @@
             "3. Dynamic CFG",
             "4. Step Quantize"
           ],
-          "comicUrl": "library/book_mwy5oppp_jdw6/comics/ch8_sec4.jpg?v=1795734753417",
+          "comicUrl": "library/inference-engineering/comics/ch8_sec4.jpg?v=1795734753417",
           "comicStatus": "ready",
           "enriched": true
         }
@@ -7603,7 +7603,7 @@
         },
         {
           "type": "figure",
-          "src": "library/book_mwy5oppp_jdw6/figures/fig_60.jpg",
+          "src": "library/inference-engineering/figures/fig_60.jpg",
           "caption": "Figure 6.1: VLMs add image and video understanding to LLMs.",
           "html": "Figure 6.1: VLMs add image and video understanding to LLMs.",
           "page": 157
@@ -7745,7 +7745,7 @@
         },
         {
           "type": "figure",
-          "src": "library/book_mwy5oppp_jdw6/figures/fig_61.jpg",
+          "src": "library/inference-engineering/figures/fig_61.jpg",
           "caption": "Figure 6.2: Embedding models convert unstructured input data into vectors that encode semantic meaning.",
           "html": "Figure 6.2: Embedding models convert unstructured input data into vectors that encode semantic meaning.",
           "page": 159
@@ -7830,7 +7830,7 @@
         },
         {
           "type": "figure",
-          "src": "library/book_mwy5oppp_jdw6/figures/fig_62.jpg",
+          "src": "library/inference-engineering/figures/fig_62.jpg",
           "caption": "Figure 6.3: A high-performance embedding inference pipeline adds parallel tokenization and batch management in front of an optimized inference engine.",
           "html": "Figure 6.3: A high-performance embedding inference pipeline adds parallel tokenization and batch management in front of an optimized inference engine.",
           "page": 161
@@ -7877,7 +7877,7 @@
         },
         {
           "type": "figure",
-          "src": "library/book_mwy5oppp_jdw6/figures/fig_63.jpg",
+          "src": "library/inference-engineering/figures/fig_63.jpg",
           "caption": "Figure 6.4: ASR models transcribe input audio into text.",
           "html": "Figure 6.4: ASR models transcribe input audio into text.",
           "page": 162
@@ -7978,7 +7978,7 @@
         },
         {
           "type": "figure",
-          "src": "library/book_mwy5oppp_jdw6/figures/fig_64.jpg",
+          "src": "library/inference-engineering/figures/fig_64.jpg",
           "caption": "Figure 6.5: A two-stage pipeline for long audio file transcription parallelizes chunk transcription to improve end-to-end request time.",
           "html": "Figure 6.5: A two-stage pipeline for long audio file transcription parallelizes chunk transcription to improve end-to-end request time.",
           "page": 165
@@ -8044,7 +8044,7 @@
         },
         {
           "type": "figure",
-          "src": "library/book_mwy5oppp_jdw6/figures/fig_65.jpg",
+          "src": "library/inference-engineering/figures/fig_65.jpg",
           "caption": "Figure 6.6: Text to speech models synthesize input text into audio.",
           "html": "Figure 6.6: Text to speech models synthesize input text into audio.",
           "page": 166
@@ -8141,7 +8141,7 @@
         },
         {
           "type": "figure",
-          "src": "library/book_mwy5oppp_jdw6/figures/fig_66.jpg",
+          "src": "library/inference-engineering/figures/fig_66.jpg",
           "caption": "Figure 6.7: Most voice-based applications use a cascading approach with a multi-model pipeline.",
           "html": "Figure 6.7: Most voice-based applications use a cascading approach with a multi-model pipeline.",
           "page": 169
@@ -8163,7 +8163,7 @@
         },
         {
           "type": "figure",
-          "src": "library/book_mwy5oppp_jdw6/figures/fig_67.jpg",
+          "src": "library/inference-engineering/figures/fig_67.jpg",
           "caption": "Figure 6.8: Image generation models may accept both text and reference images to create new output images.",
           "html": "Figure 6.8: Image generation models may accept both text and reference images to create new output images.",
           "page": 170
@@ -8270,7 +8270,7 @@
         },
         {
           "type": "figure",
-          "src": "library/book_mwy5oppp_jdw6/figures/fig_68.jpg",
+          "src": "library/inference-engineering/figures/fig_68.jpg",
           "caption": "Figure 6.9: Recall that diffusion is a step-by-step process and that the general outline of the image is established in early steps.",
           "html": "Figure 6.9: Recall that diffusion is a step-by-step process and that the general outline of the image is established in early steps.",
           "page": 172
@@ -8307,7 +8307,7 @@
         },
         {
           "type": "figure",
-          "src": "library/book_mwy5oppp_jdw6/figures/fig_69.jpg",
+          "src": "library/inference-engineering/figures/fig_69.jpg",
           "caption": "Figure 6.10: Video generation models take text prompts and may take keyframes or other image, audio, and video input.",
           "html": "Figure 6.10: Video generation models take text prompts and may take keyframes or other image, audio, and video input.",
           "page": 173
@@ -8457,7 +8457,7 @@
         },
         {
           "type": "figure",
-          "src": "library/book_mwy5oppp_jdw6/figures/fig_70.jpg",
+          "src": "library/inference-engineering/figures/fig_70.jpg",
           "caption": "Figure 6.11: Context Parallelism replicates model weights but shares latent space to compute attention during video model inference.",
           "html": "Figure 6.11: Context Parallelism replicates model weights but shares latent space to compute attention during video model inference.",
           "page": 176
@@ -8549,7 +8549,7 @@
             "3. Slim Images",
             "4. Fast Boot"
           ],
-          "comicUrl": "library/book_mwy5oppp_jdw6/comics/ch9_sec1.jpg?v=1795734762500",
+          "comicUrl": "library/inference-engineering/comics/ch9_sec1.jpg?v=1795734762500",
           "comicStatus": "ready",
           "enriched": true
         },
@@ -8598,7 +8598,7 @@
             "3. Smart Routing",
             "4. Scale to Zero"
           ],
-          "comicUrl": "library/book_mwy5oppp_jdw6/comics/ch9_sec2.jpg?v=1795734772424",
+          "comicUrl": "library/inference-engineering/comics/ch9_sec2.jpg?v=1795734772424",
           "comicStatus": "ready",
           "enriched": true
         },
@@ -8647,7 +8647,7 @@
             "3. Cordoning Nodes",
             "4. Edge Proximity"
           ],
-          "comicUrl": "library/book_mwy5oppp_jdw6/comics/ch9_sec3.jpg?v=1795734781512",
+          "comicUrl": "library/inference-engineering/comics/ch9_sec3.jpg?v=1795734781512",
           "comicStatus": "ready",
           "enriched": true
         },
@@ -8696,7 +8696,7 @@
             "3. Unit Economics",
             "4. Live Streaming"
           ],
-          "comicUrl": "library/book_mwy5oppp_jdw6/comics/ch9_sec4.jpg?v=1795734789007",
+          "comicUrl": "library/inference-engineering/comics/ch9_sec4.jpg?v=1795734789007",
           "comicStatus": "ready",
           "enriched": true
         }
@@ -8795,7 +8795,7 @@
         },
         {
           "type": "figure",
-          "src": "library/book_mwy5oppp_jdw6/figures/fig_71.jpg",
+          "src": "library/inference-engineering/figures/fig_71.jpg",
           "caption": "Figure 7.1: Docker containers are composed of layers, from a base image up to an ephemeral, writable top layer.",
           "html": "Figure 7.1: Docker containers are composed of layers, from a base image up to an ephemeral, writable top layer.",
           "page": 181
@@ -8843,7 +8843,7 @@
         },
         {
           "type": "figure",
-          "src": "library/book_mwy5oppp_jdw6/figures/fig_72.jpg",
+          "src": "library/inference-engineering/figures/fig_72.jpg",
           "caption": "Figure 7.2: Requirements should be pinned to exact versions to prevent future changes from breaking inference containers.",
           "html": "Figure 7.2: Requirements should be pinned to exact versions to prevent future changes from breaking inference containers.",
           "page": 183
@@ -8914,14 +8914,14 @@
         },
         {
           "type": "figure",
-          "src": "library/book_mwy5oppp_jdw6/figures/fig_73.jpg",
+          "src": "library/inference-engineering/figures/fig_73.jpg",
           "caption": "Figure 7.3: Without autoscaling, inference systems waste resources during traffic lulls and miss SLAs during traffic spikes.",
           "html": "Figure 7.3: Without autoscaling, inference systems waste resources during traffic lulls and miss SLAs during traffic spikes.",
           "page": 184
         },
         {
           "type": "figure",
-          "src": "library/book_mwy5oppp_jdw6/figures/fig_74.jpg",
+          "src": "library/inference-engineering/figures/fig_74.jpg",
           "caption": "Figure 7.4: A strong autoscaling system for inference matches resources to demand.",
           "html": "Figure 7.4: A strong autoscaling system for inference matches resources to demand.",
           "page": 184
@@ -8947,7 +8947,7 @@
         },
         {
           "type": "figure",
-          "src": "library/book_mwy5oppp_jdw6/figures/fig_75.jpg",
+          "src": "library/inference-engineering/figures/fig_75.jpg",
           "caption": "Figure 7.5: Kubernetes clusters have a single control plane that orchestrates multiple workers.",
           "html": "Figure 7.5: Kubernetes clusters have a single control plane that orchestrates multiple workers.",
           "page": 185
@@ -9035,21 +9035,21 @@
         },
         {
           "type": "figure",
-          "src": "library/book_mwy5oppp_jdw6/figures/fig_76.jpg",
+          "src": "library/inference-engineering/figures/fig_76.jpg",
           "caption": "Figure 7.6: Static batching sets a fixed batch size and waits for the batch to fill before beginning inference, leading to long wait times for early requests.",
           "html": "Figure 7.6: Static batching sets a fixed batch size and waits for the batch to fill before beginning inference, leading to long wait times for early requests.",
           "page": 187
         },
         {
           "type": "figure",
-          "src": "library/book_mwy5oppp_jdw6/figures/fig_77.jpg",
+          "src": "library/inference-engineering/figures/fig_77.jpg",
           "caption": "Figure 7.7: Dynamic batching adds a cutoff time after which a batch is run whether or not it is full.",
           "html": "Figure 7.7: Dynamic batching adds a cutoff time after which a batch is run whether or not it is full.",
           "page": 187
         },
         {
           "type": "figure",
-          "src": "library/book_mwy5oppp_jdw6/figures/fig_78.jpg",
+          "src": "library/inference-engineering/figures/fig_78.jpg",
           "caption": "Figure 7.8: Continuous batching operates at the token level, switching in new requests as old requests finish.",
           "html": "Figure 7.8: Continuous batching operates at the token level, switching in new requests as old requests finish.",
           "page": 188
@@ -9107,7 +9107,7 @@
         },
         {
           "type": "figure",
-          "src": "library/book_mwy5oppp_jdw6/figures/fig_79.jpg",
+          "src": "library/inference-engineering/figures/fig_79.jpg",
           "caption": "Figure 7.9: Each step in the cold start process adds to the overall timeline.",
           "html": "Figure 7.9: Each step in the cold start process adds to the overall timeline.",
           "page": 189
@@ -9276,7 +9276,7 @@
         },
         {
           "type": "figure",
-          "src": "library/book_mwy5oppp_jdw6/figures/fig_80.jpg",
+          "src": "library/inference-engineering/figures/fig_80.jpg",
           "caption": "Figure 7.10: Independent component scaling gives each model access to appropriate resources and individual scaling.",
           "html": "Figure 7.10: Independent component scaling gives each model access to appropriate resources and individual scaling.",
           "page": 193
@@ -9313,7 +9313,7 @@
         },
         {
           "type": "figure",
-          "src": "library/book_mwy5oppp_jdw6/figures/fig_81.jpg",
+          "src": "library/inference-engineering/figures/fig_81.jpg",
           "caption": "Figure 7.11: A multi-cloud approach extends the idea of control and workload planes to a multi-cluster, multi-region system.",
           "html": "Figure 7.11: A multi-cloud approach extends the idea of control and workload planes to a multi-cluster, multi-region system.",
           "page": 194
@@ -9450,7 +9450,7 @@
         },
         {
           "type": "figure",
-          "src": "library/book_mwy5oppp_jdw6/figures/fig_82.jpg",
+          "src": "library/inference-engineering/figures/fig_82.jpg",
           "caption": "Figure 7.12: Root cause of failures when training Llama 3, adapted from “The Llama 3 Herd of Models” (Grattafiori et al., 2024).",
           "html": "Figure 7.12: Root cause of failures when training Llama 3, adapted from “The Llama 3 Herd of Models” (Grattafiori et al., 2024).",
           "page": 197
@@ -9601,7 +9601,7 @@
         },
         {
           "type": "figure",
-          "src": "library/book_mwy5oppp_jdw6/figures/fig_83.jpg",
+          "src": "library/inference-engineering/figures/fig_83.jpg",
           "caption": "Figure 7.13: Iteratively shifting traffic over to the new deployment prevents multiple issues during inference service updates.",
           "html": "Figure 7.13: Iteratively shifting traffic over to the new deployment prevents multiple issues during inference service updates.",
           "page": 201
@@ -9674,14 +9674,14 @@
         },
         {
           "type": "figure",
-          "src": "library/book_mwy5oppp_jdw6/figures/fig_84.jpg",
+          "src": "library/inference-engineering/figures/fig_84.jpg",
           "caption": "Figure 7.14: An equation for estimating the total cost of using per-token APIs in a product.",
           "html": "Figure 7.14: An equation for estimating the total cost of using per-token APIs in a product.",
           "page": 202
         },
         {
           "type": "figure",
-          "src": "library/book_mwy5oppp_jdw6/figures/fig_85.jpg",
+          "src": "library/inference-engineering/figures/fig_85.jpg",
           "caption": "Figure 7.15: An equation for estimating the total cost of using dedicated deployments in a product.",
           "html": "Figure 7.15: An equation for estimating the total cost of using dedicated deployments in a product.",
           "page": 202
@@ -9776,7 +9776,7 @@
         },
         {
           "type": "figure",
-          "src": "library/book_mwy5oppp_jdw6/figures/fig_86.jpg",
+          "src": "library/inference-engineering/figures/fig_86.jpg",
           "caption": "Figure 7.16: On-server inference time is just a fraction of the end-to-end latency for a given request.",
           "html": "Figure 7.16: On-server inference time is just a fraction of the end-to-end latency for a given request.",
           "page": 205
@@ -9838,7 +9838,7 @@
         },
         {
           "type": "figure",
-          "src": "library/book_mwy5oppp_jdw6/figures/fig_87.jpg",
+          "src": "library/inference-engineering/figures/fig_87.jpg",
           "caption": "Figure 7.17: One-time HTTP requests and responses are a good fit for use cases like text chat, but not for continuous streaming.",
           "html": "Figure 7.17: One-time HTTP requests and responses are a good fit for use cases like text chat, but not for continuous streaming.",
           "page": 206
@@ -9864,7 +9864,7 @@
         },
         {
           "type": "figure",
-          "src": "library/book_mwy5oppp_jdw6/figures/fig_88.jpg",
+          "src": "library/inference-engineering/figures/fig_88.jpg",
           "caption": "Figure 7.18: WebSockets establish a continuous connection for unstructured data like audio streams.",
           "html": "Figure 7.18: WebSockets establish a continuous connection for unstructured data like audio streams.",
           "page": 207
@@ -9876,7 +9876,7 @@
         },
         {
           "type": "figure",
-          "src": "library/book_mwy5oppp_jdw6/figures/fig_89.jpg",
+          "src": "library/inference-engineering/figures/fig_89.jpg",
           "caption": "Figure 7.19: gRPC establishes a continuous connection for well-defined service-to-service communication.",
           "html": "Figure 7.19: gRPC establishes a continuous connection for well-defined service-to-service communication.",
           "page": 207
@@ -9999,7 +9999,7 @@
             "3. Vector Embeddings",
             "4. Next-Token Output"
           ],
-          "comicUrl": "library/book_mwy5oppp_jdw6/comics/ch11_sec1.jpg?v=1795734805118",
+          "comicUrl": "library/inference-engineering/comics/ch11_sec1.jpg?v=1795734805118",
           "comicStatus": "ready",
           "enriched": true
         },
@@ -10048,7 +10048,7 @@
             "3. Fabric Networking",
             "4. Architecture Roadmap"
           ],
-          "comicUrl": "library/book_mwy5oppp_jdw6/comics/ch11_sec2.jpg?v=1795734812542",
+          "comicUrl": "library/inference-engineering/comics/ch11_sec2.jpg?v=1795734812542",
           "comicStatus": "ready",
           "enriched": true
         },
@@ -10097,7 +10097,7 @@
             "3. Speculative Drafts",
             "4. Out of Memory Alert"
           ],
-          "comicUrl": "library/book_mwy5oppp_jdw6/comics/ch11_sec3.jpg?v=1795734820204",
+          "comicUrl": "library/inference-engineering/comics/ch11_sec3.jpg?v=1795734820204",
           "comicStatus": "ready",
           "enriched": true
         },
@@ -10146,7 +10146,7 @@
             "3. Schema Masking",
             "4. VRAM Headroom"
           ],
-          "comicUrl": "library/book_mwy5oppp_jdw6/comics/ch11_sec4.jpg?v=1795734828953",
+          "comicUrl": "library/inference-engineering/comics/ch11_sec4.jpg?v=1795734828953",
           "comicStatus": "ready",
           "enriched": true
         }
@@ -11289,7 +11289,7 @@
             "3. Low-Level Tuning",
             "4. Active Research"
           ],
-          "comicUrl": "library/book_mwy5oppp_jdw6/comics/ch13_sec1.jpg?v=1795734846577",
+          "comicUrl": "library/inference-engineering/comics/ch13_sec1.jpg?v=1795734846577",
           "comicStatus": "ready",
           "enriched": true
         },
@@ -11338,7 +11338,7 @@
             "3. Diffusion Scale",
             "4. Multimodal Edge"
           ],
-          "comicUrl": "library/book_mwy5oppp_jdw6/comics/ch14_sec1.jpg?v=1795734855521",
+          "comicUrl": "library/inference-engineering/comics/ch14_sec1.jpg?v=1795734855521",
           "comicStatus": "ready",
           "enriched": true
         },
@@ -11387,7 +11387,7 @@
             "3. Modality Choice",
             "4. Local Serving"
           ],
-          "comicUrl": "library/book_mwy5oppp_jdw6/comics/ch16_sec1.jpg?v=1795734872183",
+          "comicUrl": "library/inference-engineering/comics/ch16_sec1.jpg?v=1795734872183",
           "comicStatus": "ready",
           "enriched": true
         },
@@ -11436,7 +11436,7 @@
             "3. Paged Memory",
             "4. Speculation"
           ],
-          "comicUrl": "library/book_mwy5oppp_jdw6/comics/ch18_sec1.jpg?v=1795734889675",
+          "comicUrl": "library/inference-engineering/comics/ch18_sec1.jpg?v=1795734889675",
           "comicStatus": "ready",
           "enriched": true
         }
@@ -12231,6 +12231,6 @@
     "domVerified": false,
     "domReport": null,
     "warnings": [],
-    "checkedAt": 1796096374840
+    "checkedAt": 1796097432174
   }
 }

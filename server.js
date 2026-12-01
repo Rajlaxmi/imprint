@@ -93,9 +93,60 @@ function getModelLabel(modelId) {
   return found ? found.label : modelId;
 }
 
+const RESERVED_BOOK_ROUTES = new Set(["upload", "import-url", "status", "model", "publish-github"]);
+const LEGACY_BOOK_ID_MAP = {
+  book_mx43tgo1_eap2: "high-output-management",
+  book_mx43ueti_7cc0: "high-output-management",
+  book_mwy5oppp_jdw6: "inference-engineering",
+  book_mwy3rps2_3m7s: "datacenters-2027",
+  book_mwx3vid0_0fi5: "holy-shit",
+};
+
 function sanitizeBookId(id) {
-  const s = String(id || "").trim().toLowerCase();
-  return /^book_[a-z0-9_]+$/.test(s) ? s : null;
+  const raw = String(id || "").trim().toLowerCase();
+  const mapped = LEGACY_BOOK_ID_MAP[raw] || raw;
+  if (!mapped || RESERVED_BOOK_ROUTES.has(mapped)) return null;
+  return /^[a-z0-9][a-z0-9_-]{1,63}$/.test(mapped) ? mapped : null;
+}
+
+function slugifyBookTitle(rawTitle) {
+  const withSpaces = String(rawTitle || "")
+    .replace(/([a-z])([A-Z])/g, "$1 $2")
+    .split(":")[0]
+    .replace(/['’]/g, "")
+    .toLowerCase();
+  const rawWords = withSpaces
+    .replace(/[^a-z0-9]+/g, " ")
+    .trim()
+    .split(/\s+/)
+    .filter(Boolean);
+
+  // Collapse repeated phrase/word runs (e.g. "holy shit holy shit...") and take up to 5 words
+  const deduped = [];
+  for (const w of rawWords) {
+    if (deduped.length >= 2 && deduped[0] === w && rawWords.length >= 4) break;
+    if (deduped[deduped.length - 1] !== w) deduped.push(w);
+    if (deduped.length >= 5) break;
+  }
+  let base = deduped.join("-").slice(0, 42).replace(/-+$/g, "");
+  if (!base || base.length < 2 || RESERVED_BOOK_ROUTES.has(base)) {
+    base = `edition-${Date.now().toString(36).slice(-5)}`;
+  }
+  return base;
+}
+
+function generateUniqueBookId(rawTitle) {
+  const base = slugifyBookTitle(rawTitle);
+  const lib = readLibrary();
+  const existing = new Set((lib.books || []).map((b) => b.id));
+  if (!existing.has(base) && !fs.existsSync(bookDir(base))) {
+    return base;
+  }
+  let n = 2;
+  while (existing.has(`${base}-${n}`) || fs.existsSync(bookDir(`${base}-${n}`))) {
+    n += 1;
+  }
+  return `${base}-${n}`;
 }
 
 function normalizeChapterSlug(slug) {
@@ -222,7 +273,7 @@ function writeBookState(bookId, state) {
 function rewriteComicUrlForStatic(urlStr, bookId) {
   const raw = String(urlStr || "");
   if (!raw) return "";
-  const m = raw.match(/^\/?api\/books\/(book_[a-z0-9_]+)\/(comics|figures)\/([^?#]+)(\?.*)?$/i);
+  const m = raw.match(/^\/?api\/books\/([a-z0-9][a-z0-9_-]{1,63})\/(comics|figures)\/([^?#]+)(\?.*)?$/i);
   if (m) {
     return `library/${m[1]}/${m[2].toLowerCase()}/${m[3]}${m[4] || ""}`;
   }
@@ -880,11 +931,11 @@ function buildInitialSummaryBullets(ch, sections = []) {
 
 function resolveLocalBookAssetPath(bookId, urlStr) {
   const clean = String(urlStr || "").split("?")[0].trim();
-  const mApi = clean.match(/^\/?api\/books\/(book_[a-z0-9_]+)\/(figures|comics)\/([^/]+)$/i);
+  const mApi = clean.match(/^\/?api\/books\/([a-z0-9][a-z0-9_-]{1,63})\/(figures|comics)\/([^/]+)$/i);
   if (mApi) {
     return path.join(bookDir(mApi[1]), mApi[2].toLowerCase(), mApi[3]);
   }
-  const mStatic = clean.match(/^\/?library\/(book_[a-z0-9_]+)\/(figures|comics)\/([^/]+)$/i);
+  const mStatic = clean.match(/^\/?library\/([a-z0-9][a-z0-9_-]{1,63})\/(figures|comics)\/([^/]+)$/i);
   if (mStatic) {
     return path.join(bookDir(mStatic[1]), mStatic[2].toLowerCase(), mStatic[3]);
   }
@@ -2101,7 +2152,13 @@ const server = http.createServer(async (req, res) => {
         req.headers["x-comic-mode"] || parsedUrl.searchParams.get("comicMode") || "all"
       );
 
-      const bookId = `book_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 6)}`;
+      const guessTitle = path
+        .basename(rawName, ext)
+        .replace(/[_-]+/g, " ")
+        .replace(/\s+/g, " ")
+        .trim();
+
+      const bookId = generateUniqueBookId(guessTitle || "book");
       const dir = bookDir(bookId);
       const sourcePath = path.join(dir, `source${ext}`);
       const sizeBytes = await streamUploadToFile(req, sourcePath);
@@ -2110,12 +2167,6 @@ const server = http.createServer(async (req, res) => {
         fs.rmSync(dir, { recursive: true, force: true });
         return sendJSON(res, 400, { error: "Uploaded file is empty." });
       }
-
-      const guessTitle = path
-        .basename(rawName, ext)
-        .replace(/[_-]+/g, " ")
-        .replace(/\s+/g, " ")
-        .trim();
 
       const now = Date.now();
       const initialBook = {
@@ -2168,11 +2219,14 @@ const server = http.createServer(async (req, res) => {
         return sendJSON(res, 400, { error: "Please paste a valid http:// or https:// link." });
       }
 
-      const bookId = `book_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 6)}`;
-      const dir = bookDir(bookId);
+      const stagingDir = path.join(BOOKS_DIR, `.tmp_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 6)}`);
 
       try {
-        const dl = await downloadRemoteBook(rawUrl, dir);
+        const dl = await downloadRemoteBook(rawUrl, stagingDir);
+        const bookId = generateUniqueBookId(dl.guessTitle && dl.guessTitle !== "Imported Link Edition" ? dl.guessTitle : rawUrl);
+        const dir = bookDir(bookId);
+        fs.renameSync(stagingDir, dir);
+        const finalSourcePath = path.join(dir, path.basename(dl.sourcePath));
         const fmtLabel = dl.ext === ".html" ? "web" : dl.ext.slice(1);
         const now = Date.now();
         const initialBook = {
@@ -2187,7 +2241,7 @@ const server = http.createServer(async (req, res) => {
           sourceFormat: fmtLabel,
           sourceUrl: rawUrl,
           originalFilename: dl.originalFilename,
-          sourcePath: dl.sourcePath,
+          sourcePath: finalSourcePath,
           totalPages: 0,
           wordCount: 0,
           createdAt: now,
@@ -2215,14 +2269,14 @@ const server = http.createServer(async (req, res) => {
           book: initialBook,
         });
       } catch (dlErr) {
-        fs.rmSync(dir, { recursive: true, force: true });
+        fs.rmSync(stagingDir, { recursive: true, force: true });
         return sendJSON(res, 400, { error: dlErr.message || "Failed to fetch book from URL." });
       }
     }
 
     // 4. Book-Scoped Endpoints: /api/books/:bookId/...
-    const bookMatch = pathname.match(/^\/api\/books\/(book_[a-z0-9_]+)(?:\/(.*))?$/);
-    if (bookMatch) {
+    const bookMatch = pathname.match(/^\/api\/books\/([a-z0-9][a-z0-9_-]{1,63})(?:\/(.*))?$/i);
+    if (bookMatch && !RESERVED_BOOK_ROUTES.has(bookMatch[1].toLowerCase())) {
       const bookId = sanitizeBookId(bookMatch[1]);
       const subroute = bookMatch[2] || "";
       if (!bookId) return sendJSON(res, 400, { error: "Invalid book ID" });

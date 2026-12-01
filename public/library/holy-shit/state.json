@@ -15,7 +15,7 @@
           "promptQuestion": "who is this?",
           "linkedHighlightId": null,
           "createdAt": 1795673283914,
-          "bookId": "book_mwx3vid0_0fi5"
+          "bookId": "holy-shit"
         }
       ],
       "chatMessages": [
@@ -27,7 +27,7 @@
           "highlightLoc": "I · p. 1",
           "notesCount": 0,
           "createdAt": 1795671498901,
-          "bookId": "book_mwx3vid0_0fi5"
+          "bookId": "holy-shit"
         },
         {
           "id": "msg_a_1795671535148_sfdr",
@@ -70,7 +70,7 @@
             "site:github.com/openai/math \"Paths-trees-and-grids-separate-Valiants-hierarchy\" OR \"Paths, trees and grids separate Valiant\""
           ],
           "createdAt": 1795671535148,
-          "bookId": "book_mwx3vid0_0fi5"
+          "bookId": "holy-shit"
         },
         {
           "id": "msg_u_1795672086266_myda",
@@ -80,7 +80,7 @@
           "highlightLoc": "I · p. 1",
           "notesCount": 1,
           "createdAt": 1795672086266,
-          "bookId": "book_mwx3vid0_0fi5"
+          "bookId": "holy-shit"
         },
         {
           "id": "msg_a_1795672120845_hh84",
@@ -121,7 +121,7 @@
             "\"matrix multiplication\" practical implementation complexity strassen cublas galactic algorithm"
           ],
           "createdAt": 1795672120845,
-          "bookId": "book_mwx3vid0_0fi5"
+          "bookId": "holy-shit"
         },
         {
           "id": "msg_u_1795673079400_1u7g",
@@ -131,7 +131,7 @@
           "highlightLoc": "I · p. 2",
           "notesCount": 1,
           "createdAt": 1795673079400,
-          "bookId": "book_mwx3vid0_0fi5"
+          "bookId": "holy-shit"
         },
         {
           "id": "msg_a_1795673093886_laao",
@@ -143,7 +143,7 @@
           "sources": [],
           "searchQueries": [],
           "createdAt": 1795673093886,
-          "bookId": "book_mwx3vid0_0fi5"
+          "bookId": "holy-shit"
         },
         {
           "id": "msg_u_1795673330636_ybp5",
@@ -153,7 +153,7 @@
           "highlightLoc": "",
           "notesCount": 1,
           "createdAt": 1795673330636,
-          "bookId": "book_mwx3vid0_0fi5"
+          "bookId": "holy-shit"
         },
         {
           "id": "msg_a_1795673381688_deth",
@@ -196,7 +196,7 @@
             "van Leeuwenhoek quotes curiosity Royal Society letters"
           ],
           "createdAt": 1795673381688,
-          "bookId": "book_mwx3vid0_0fi5"
+          "bookId": "holy-shit"
         }
       ]
     }

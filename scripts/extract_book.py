@@ -708,8 +708,9 @@ def parse_epub_toc_data(zf: zipfile.ZipFile, opf_dir: str, manifest: dict, opf_r
 
 def extract_epub_native(epub_path: str, out_dir: str = None) -> dict:
     book_id = os.path.basename(os.path.abspath(out_dir)) if out_dir else ""
+    parent_dir = os.path.basename(os.path.dirname(os.path.abspath(out_dir))) if out_dir else ""
     figures_dir = os.path.join(out_dir, "figures") if out_dir else ""
-    fig_url_prefix = f"/api/books/{book_id}/figures" if book_id.startswith("book_") else "figures"
+    fig_url_prefix = f"/api/books/{book_id}/figures" if (parent_dir == "books" or book_id.startswith("book_")) else "figures"
 
     with zipfile.ZipFile(epub_path, "r") as zf:
         namelist_set = set(zf.namelist())
@@ -1401,8 +1402,9 @@ def extract_pdf_with_fitz(pdf_path: str, out_dir: str = None) -> dict:
         raise ValueError("Uploaded PDF has 0 pages.")
 
     book_id = os.path.basename(os.path.abspath(out_dir)) if out_dir else ""
+    parent_dir = os.path.basename(os.path.dirname(os.path.abspath(out_dir))) if out_dir else ""
     figures_dir = os.path.join(out_dir, "figures") if out_dir else ""
-    fig_url_prefix = f"/api/books/{book_id}/figures" if book_id.startswith("book_") else "figures"
+    fig_url_prefix = f"/api/books/{book_id}/figures" if (parent_dir == "books" or book_id.startswith("book_")) else "figures"
 
     meta = doc.metadata or {}
     raw_title = clean_whitespace(meta.get("title") or "")
