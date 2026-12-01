@@ -36,7 +36,7 @@ NUMBER_WORDS = [
 ]
 
 SKIP_TOC_PATTERNS = re.compile(
-    r"^(cover|half\s*title|title\s*page|copyright|dedication|contents|table\s+of\s+contents|"
+    r"^((front|back)\s+)?cover\b|^(half[-\s]*title|title\s*page|copyright|dedication|contents|table\s+of\s+contents|"
     r"illustrations|list\s+of\s+figures|acknowledg(e)?ments|about\s+the\s+author|"
     r"also\s+by|index|colophon|frontispiece|praise\s+for|document\s+outline)\b",
     re.IGNORECASE,
@@ -2535,31 +2535,50 @@ def verify_extraction_against_source(in_path: str, ext: str, result: dict, out_d
             doc = fitz.open(in_path)
             max_pg = min(len(doc), int(result.get("totalPages") or len(doc)))
             toc = doc.get_toc() or []
+            body_end_pg = max_pg
             if toc:
                 valid_toc = [
                     (t[0], clean_whitespace(t[1]), t[2])
                     for t in toc
                     if 1 <= t[2] <= max_pg and clean_whitespace(t[1])
                 ]
+                for lvl, title_t, pg in valid_toc:
+                    if lvl == 1 and pg > max(5, int(max_pg * 0.45)) and (
+                        NOTES_TOC_PATTERNS.search(title_t)
+                        or re.match(r"^(bibliography|references|works\s+cited|index)\b", title_t, re.I)
+                    ):
+                        body_end_pg = min(body_end_pg, pg - 1)
+                        break
+
                 leaf_chapters = []
+                parent_lvl1_is_part = False
+                parent_lvl1_skipped = False
                 for i, (lvl, title_t, pg) in enumerate(valid_toc):
-                    if lvl > 2 or SKIP_TOC_PATTERNS.search(title_t) or NOTES_TOC_PATTERNS.search(title_t):
+                    if pg > body_end_pg or lvl > 2:
                         continue
-                    is_part_parent = (
-                        lvl == 1
-                        and i + 1 < len(valid_toc)
-                        and valid_toc[i + 1][0] == 2
-                        and bool(re.match(r"^(part|book|unit)\b", title_t, re.I))
-                    )
-                    if not is_part_parent:
-                        leaf_chapters.append((title_t, pg))
+                    if lvl == 1:
+                        is_skip = bool(SKIP_TOC_PATTERNS.search(title_t) or NOTES_TOC_PATTERNS.search(title_t))
+                        parent_lvl1_skipped = is_skip
+                        parent_lvl1_is_part = (
+                            not is_skip
+                            and i + 1 < len(valid_toc)
+                            and valid_toc[i + 1][0] == 2
+                            and bool(re.match(r"^(part|book|unit)\b", title_t, re.I))
+                        )
+                        if not is_skip and not parent_lvl1_is_part:
+                            leaf_chapters.append((title_t, pg))
+                    elif lvl == 2:
+                        if parent_lvl1_skipped or not parent_lvl1_is_part:
+                            continue
+                        if not SKIP_TOC_PATTERNS.search(title_t) and not NOTES_TOC_PATTERNS.search(title_t):
+                            leaf_chapters.append((title_t, pg))
                 if leaf_chapters:
                     dedup_pages = sorted({pg for _, pg in leaf_chapters})
                     expected_ch_count = len(dedup_pages)
 
-            # Estimate raw words on body pages
+            # Estimate raw words on narrative body pages (excluding back-matter Notes/Bibliography/Index)
             raw_words = 0
-            for pno in range(max_pg):
+            for pno in range(max(1, body_end_pg)):
                 raw_words += len(doc[pno].get_text("text").split())
             raw_source_words = max(1, raw_words)
             doc.close()

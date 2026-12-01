@@ -100,6 +100,8 @@ const LEGACY_BOOK_ID_MAP = {
   book_mwy5oppp_jdw6: "inference-engineering",
   book_mwy3rps2_3m7s: "datacenters-2027",
   book_mwx3vid0_0fi5: "holy-shit",
+  "debt-the-first-5000-years": "debt-5000-years",
+  debt: "debt-5000-years",
 };
 
 function sanitizeBookId(id) {
@@ -110,11 +112,19 @@ function sanitizeBookId(id) {
 }
 
 function slugifyBookTitle(rawTitle) {
-  const withSpaces = String(rawTitle || "")
-    .replace(/([a-z])([A-Z])/g, "$1 $2")
-    .split(":")[0]
+  const fullNormalized = String(rawTitle || "").replace(/([a-z])([A-Z])/g, "$1 $2");
+  const colonParts = fullNormalized.split(":");
+  const preColonClean = colonParts[0]
     .replace(/['’]/g, "")
-    .toLowerCase();
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, " ")
+    .trim();
+  // If main title before ':' is a single short word (e.g. "Debt: The First 5,000 Years"), include subtitle words
+  const sourceSegment =
+    preColonClean.split(/\s+/).filter(Boolean).length === 1 && preColonClean.length <= 6 && colonParts.length > 1
+      ? fullNormalized
+      : colonParts[0];
+  const withSpaces = sourceSegment.replace(/['’]/g, "").toLowerCase();
   const rawWords = withSpaces
     .replace(/[^a-z0-9]+/g, " ")
     .trim()

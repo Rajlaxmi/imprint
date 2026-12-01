@@ -1804,6 +1804,8 @@
     book_mwy5oppp_jdw6: "inference-engineering",
     book_mwy3rps2_3m7s: "datacenters-2027",
     book_mwx3vid0_0fi5: "holy-shit",
+    "debt-the-first-5000-years": "debt-5000-years",
+    debt: "debt-5000-years",
   };
 
   function resolveCanonicalBookId(rawId) {
@@ -2089,6 +2091,11 @@
                 if (p.type === "subhead3") {
                   return `<h3 class="section-subhead3" data-para-idx="${absParaIdx}">${p.html}</h3>`;
                 }
+                if (p.type === "raw_html") {
+                  return `<div class="${escapeHTML(p.className || "prose-custom-block")}" data-para-idx="${absParaIdx}">${
+                    p.html
+                  }</div>`;
+                }
                 if (p.type === "blockquote") {
                   return `<blockquote class="prose-quote" data-para-idx="${absParaIdx}"><p>${p.html}</p></blockquote>`;
                 }
@@ -2100,6 +2107,9 @@
                     )}</p>`;
                   }
                   return `<p class="section-open" data-para-idx="${absParaIdx}">${p.html}</p>`;
+                }
+                if (p.noIndent) {
+                  return `<p class="no-indent" data-para-idx="${absParaIdx}">${p.html}</p>`;
                 }
                 return `<p data-para-idx="${absParaIdx}">${p.html}</p>`;
               })
@@ -2140,7 +2150,7 @@
                     ${renderComicPlayerInner(ch.slug, sec)}
                   </div>
                   <div class="section-visual__canvas" data-svg-pane ${sec.comicUrl ? "hidden" : ""}>
-                    ${renderDiagramSVG(sec.diagram)}
+                    ${sec.customSvg ? sec.customSvg : renderDiagramSVG(sec.diagram)}
                   </div>
                   <figcaption class="section-visual__caption">
                     <p class="section-visual__takeaway"><strong>${escapeHTML(
@@ -2225,6 +2235,18 @@
             : "";
 
         const chBadge = formatChapterBadge(ch.chapterLabel, ch.num);
+        const epigraphsHtml =
+          Array.isArray(ch.epigraphs) && ch.epigraphs.length > 0
+            ? `<div class="epigraphs" aria-label="Chapter epigraphs">
+                ${ch.epigraphs
+                  .map((ep) => {
+                    const cls = ep.variant === "dictionary" ? "epigraph epigraph--dictionary" : "epigraph";
+                    const attrHtml = ep.attribution ? `<footer>${ep.attribution}</footer>` : "";
+                    return `<blockquote class="${cls}"><p>${ep.html}</p>${attrHtml}</blockquote>`;
+                  })
+                  .join("\n")}
+              </div>`
+            : "";
         const summaryHtml = buildChapterSummarySectionHTML(ch);
 
         return `
@@ -2252,6 +2274,7 @@
               }
               <p class="chapter-number">${escapeHTML(ch.chapterLabel)}</p>
               <h1 class="chapter-title">${escapeHTML(ch.title)}</h1>
+              ${epigraphsHtml}
               ${
                 book.sourceUrl
                   ? `<div class="chapter-source-ref">
@@ -3035,10 +3058,17 @@
     // Resolve inline highlight spans for both offset-based highlights AND quote-based pinned notes
     const textHighlights = annotations
       .map((a) => {
+        const q = String(a.quote || "").trim();
         if (typeof a.start === "number" && typeof a.end === "number" && a.end > a.start) {
+          if (!q || fullText.slice(a.start, a.end) === q) {
+            return a;
+          }
+          const qIdx = fullText.indexOf(q);
+          if (qIdx >= 0) {
+            return { ...a, start: qIdx, end: qIdx + q.length };
+          }
           return a;
         }
-        const q = String(a.quote || "").trim();
         if (q.length >= 2 && fullText) {
           const idx = fullText.indexOf(q);
           if (idx >= 0) {

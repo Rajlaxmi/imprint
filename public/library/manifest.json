@@ -1,7 +1,37 @@
 {
   "version": 1,
-  "updatedAt": 1796097967762,
+  "updatedAt": 1796099769574,
   "books": [
+    {
+      "id": "debt-5000-years",
+      "title": "Debt: The First 5,000 Years",
+      "subtitle": "Updated and Expanded Edition",
+      "author": "David Graeber",
+      "publisherMeta": "MELVILLE HOUSE · BROOKLYN",
+      "pubDate": "2011 / 2014",
+      "tagline": "“SURELY ONE HAS TO PAY ONE’S DEBTS.”",
+      "sourceFormat": "pdf",
+      "sourceUrl": "",
+      "originalFilename": "Debt_The_First_5000_Years_David_Graeber.pdf",
+      "chapterCount": 12,
+      "wordCount": 162986,
+      "totalPages": 542,
+      "createdAt": 1796099658164,
+      "updatedAt": 1796099769533,
+      "job": {
+        "status": "ready",
+        "readable": true,
+        "comicMode": "all",
+        "completedSteps": 63,
+        "totalSteps": 63,
+        "comicsDone": 50,
+        "comicsTotal": 50,
+        "chaptersExtracted": 12,
+        "percent": 100,
+        "phase": "Complete — All 12 chapters, pre-chapter summaries, 50 Story Comics, 50 custom SVGs, 8 figures & 883 endnotes verified."
+      },
+      "previewComicUrl": "library/debt-5000-years/comics/sec1_comic.jpg?v=30"
+    },
     {
       "id": "high-output-management",
       "title": "High Output Management",

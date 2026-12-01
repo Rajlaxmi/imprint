@@ -29,18 +29,30 @@
     book_mwy5oppp_jdw6: "inference-engineering",
     book_mwy3rps2_3m7s: "datacenters-2027",
     book_mwx3vid0_0fi5: "holy-shit",
+    "debt-the-first-5000-years": "debt-5000-years",
+    debt: "debt-5000-years",
   };
   const REVERSE_LEGACY_MAP = {
     "high-output-management": ["book_mx43tgo1_eap2", "book_mx43ueti_7cc0"],
     "inference-engineering": ["book_mwy5oppp_jdw6"],
     "datacenters-2027": ["book_mwy3rps2_3m7s"],
     "holy-shit": ["book_mwx3vid0_0fi5"],
+    "debt-5000-years": ["debt-the-first-5000-years", "debt"],
   };
 
   function slugifyTitleBrowser(rawTitle) {
-    const words = String(rawTitle || "")
-      .replace(/([a-z])([A-Z])/g, "$1 $2")
-      .split(":")[0]
+    const fullNormalized = String(rawTitle || "").replace(/([a-z])([A-Z])/g, "$1 $2");
+    const colonParts = fullNormalized.split(":");
+    const preColonClean = colonParts[0]
+      .replace(/['’]/g, "")
+      .toLowerCase()
+      .replace(/[^a-z0-9]+/g, " ")
+      .trim();
+    const sourceSegment =
+      preColonClean.split(/\s+/).filter(Boolean).length === 1 && preColonClean.length <= 6 && colonParts.length > 1
+        ? fullNormalized
+        : colonParts[0];
+    const words = sourceSegment
       .replace(/['’]/g, "")
       .toLowerCase()
       .replace(/[^a-z0-9]+/g, " ")
