@@ -1663,6 +1663,52 @@
     });
   }
 
+  function parseReaderHash(rawHash) {
+    const h = String(rawHash || "").trim();
+    const mBook = h.match(/^#book\/(book_[a-z0-9_]+)(?:\/([a-z0-9_-]+))?$/i);
+    if (mBook) {
+      const bookId = mBook[1];
+      const subTarget = mBook[2] || "";
+      let chapterSlug = "";
+      let anchorId = "";
+      if (subTarget) {
+        const mChOnly = subTarget.match(/^(?:ch|chapter-)(\d+)$/i);
+        const mChAnchor = subTarget.match(/^ch(\d+)-(.+)$/i);
+        if (mChOnly) {
+          chapterSlug = `chapter-${mChOnly[1]}`;
+        } else if (mChAnchor) {
+          chapterSlug = `chapter-${mChAnchor[1]}`;
+          anchorId = subTarget;
+        } else if (/^(top|chapter-text)$/i.test(subTarget)) {
+          anchorId = subTarget.toLowerCase();
+        }
+      }
+      return { isBookRoute: true, bookId, subTarget, chapterSlug, anchorId };
+    }
+
+    // Legacy bare anchor fallback (e.g. #ch3-section-1 or #ch3)
+    const mBare = h.match(/^#(ch(\d+)(?:-[a-z0-9_-]+)?|chapter-(\d+))$/i);
+    if (mBare) {
+      const num = mBare[2] || mBare[3];
+      const fullSub = mBare[1];
+      const isOnlyCh = /^(?:ch|chapter-)\d+$/i.test(fullSub);
+      return {
+        isBookRoute: false,
+        bookId: "",
+        subTarget: isOnlyCh ? `ch${num}` : fullSub,
+        chapterSlug: `chapter-${num}`,
+        anchorId: isOnlyCh ? "" : fullSub,
+      };
+    }
+
+    return { isBookRoute: false, bookId: "", subTarget: "", chapterSlug: "", anchorId: "" };
+  }
+
+  function buildBookHash(bookId, subTarget = "") {
+    if (!bookId) return "#index";
+    return subTarget ? `#book/${bookId}/${subTarget}` : `#book/${bookId}`;
+  }
+
   function rebuildLeftToc(book) {
     const chapters = book.chapters || [];
     let lastPartLabel = "";
@@ -1681,9 +1727,9 @@
           .map(
             (sec, sIdx) => `
             <li>
-              <a href="#${escapeHTML(sec.id)}" class="toc-link ${sIdx === 0 ? "is-active" : ""}" data-section="${escapeHTML(
-              sec.id
-            )}">
+              <a href="${escapeHTML(buildBookHash(book.id, sec.id))}" class="toc-link ${
+              sIdx === 0 ? "is-active" : ""
+            }" data-section="${escapeHTML(sec.id)}">
                 <span class="toc-link__num">${escapeHTML(sec.roman)}</span>
                 <span class="toc-link__body">
                   <span class="toc-link__title" data-toc-sec-title="${escapeHTML(sec.id)}">${escapeHTML(sec.title)}</span>
@@ -1700,7 +1746,9 @@
           (ch.endnotes || []).length > 0
             ? `
             <li class="toc-list__divider">
-              <a href="#ch${ch.num}-endnotes" class="toc-link" data-section="ch${ch.num}-endnotes">
+              <a href="${escapeHTML(buildBookHash(book.id, `ch${ch.num}-endnotes`))}" class="toc-link" data-section="ch${
+                ch.num
+              }-endnotes">
                 <span class="toc-link__num">※</span>
                 <span class="toc-link__body">
                   <span class="toc-link__title">Notes to ${escapeHTML(ch.chapterLabel)}</span>
@@ -1742,10 +1790,22 @@
     });
 
     leftTocNav.querySelectorAll(".toc-link").forEach((link) => {
-      link.addEventListener("click", () => {
+      link.addEventListener("click", (e) => {
+        e.preventDefault();
+        const secId = link.dataset.section;
         const group = link.closest("[data-toc-group]");
         if (group && group.dataset.tocGroup && group.dataset.tocGroup !== activeChapter) {
           applyChapterView(group.dataset.tocGroup, false);
+        }
+        if (currentBook && secId) {
+          const nextHash = buildBookHash(currentBook.id, secId);
+          if (window.location.hash !== nextHash) {
+            history.pushState(null, "", nextHash);
+          }
+          const targetEl = document.getElementById(secId);
+          if (targetEl) {
+            targetEl.scrollIntoView({ behavior: "smooth", block: "start" });
+          }
         }
         if (!isDesktopRails()) closeMobileDrawers();
       });
@@ -1798,8 +1858,17 @@
     topBarSep.hidden = false;
     stageChapterBar.hidden = false;
 
+    const parsedRoute = parseReaderHash(window.location.hash);
     const savedCh = loadJSON(activeChapterKey(book.id), chapters[0].slug);
-    activeChapter = chapters.some((c) => c.slug === savedCh) ? savedCh : chapters[0].slug;
+    if (
+      (parsedRoute.bookId === book.id || (!parsedRoute.isBookRoute && parsedRoute.chapterSlug)) &&
+      parsedRoute.chapterSlug &&
+      chapters.some((c) => c.slug === parsedRoute.chapterSlug)
+    ) {
+      activeChapter = parsedRoute.chapterSlug;
+    } else {
+      activeChapter = chapters.some((c) => c.slug === savedCh) ? savedCh : chapters[0].slug;
+    }
 
     // Render all chapter <article> elements
     chaptersContainer.innerHTML = chapters
@@ -1988,7 +2057,9 @@
                       const backHtml =
                         n.anchored === false
                           ? `<span class="endnotes__back">p. ${n.page || ch.folioStart}</span>`
-                          : `<a href="#ch${ch.num}-ref-${n.num}" class="endnotes__back">&crarr; p. ${
+                          : `<a href="${escapeHTML(
+                              buildBookHash(book.id, `ch${ch.num}-ref-${n.num}`)
+                            )}" class="endnotes__back" data-return-ref="ch${ch.num}-ref-${n.num}">&crarr; p. ${
                               n.page || ch.folioStart
                             }</a>`;
                       return `<li id="ch${ch.num}-note-${n.num}" data-note-uid="${escapeHTML(
@@ -2128,12 +2199,29 @@
     });
 
     bindNoteRefLinks();
+    chaptersContainer.querySelectorAll("[data-return-ref]").forEach((a) => {
+      a.addEventListener("click", (e) => {
+        e.preventDefault();
+        const refId = a.dataset.returnRef;
+        if (currentBook && refId) {
+          history.pushState(null, "", buildBookHash(currentBook.id, refId));
+          document.getElementById(refId)?.scrollIntoView({ behavior: "smooth", block: "center" });
+        }
+      });
+    });
     chaptersContainer.querySelectorAll(".section-visual").forEach((fig) => bindSectionVisual(fig));
 
     applyChapterView(activeChapter, false);
     hydrateBookAnnotationsFromServer(book.id);
     requestAnimationFrame(() => {
       if (currentBook && currentBook.id === book.id) {
+        const routeNow = parseReaderHash(window.location.hash);
+        if (!routeNow.isBookRoute && routeNow.subTarget) {
+          history.replaceState(null, "", buildBookHash(book.id, routeNow.subTarget));
+        }
+        if ((routeNow.bookId === book.id || !routeNow.isBookRoute) && routeNow.anchorId) {
+          document.getElementById(routeNow.anchorId)?.scrollIntoView({ behavior: "smooth", block: "start" });
+        }
         verifyRenderedBookDOM(currentBook);
       }
     });
@@ -2272,7 +2360,9 @@
         const backLinkHtml =
           n.anchored === false
             ? `<span class="endnotes__back">p. ${n.page || chObj.folioStart || 1}</span>`
-            : `<a href="#${meta.refPrefix}${num}" class="endnotes__back" data-return-ref="${
+            : `<a href="${escapeHTML(
+                buildBookHash(currentBook.id, `${meta.refPrefix}${num}`)
+              )}" class="endnotes__back" data-return-ref="${
                 meta.refPrefix
               }${num}">&crarr; p. ${n.page || chObj.folioStart || 1}</a>`;
 
@@ -2333,7 +2423,13 @@
     });
 
     railEndnotesList.querySelectorAll("[data-return-ref]").forEach((a) => {
-      a.addEventListener("click", () => {
+      a.addEventListener("click", (e) => {
+        e.preventDefault();
+        const refId = a.dataset.returnRef;
+        if (currentBook && refId) {
+          history.pushState(null, "", buildBookHash(currentBook.id, refId));
+          document.getElementById(refId)?.scrollIntoView({ behavior: "smooth", block: "center" });
+        }
         if (!isDesktopRails()) closeMobileDrawers();
       });
     });
@@ -2394,7 +2490,8 @@
 
         const bodySpan = targetLi.querySelector(".endnotes__body");
         notePopoverTitle.textContent = `Endnote ${noteNum}`;
-        notePopoverJump.href = `#${meta.notePrefix}${noteNum}`;
+        notePopoverJump.href = buildBookHash(currentBook.id, `${meta.notePrefix}${noteNum}`);
+        notePopoverJump.dataset.jumpNoteId = `${meta.notePrefix}${noteNum}`;
         notePopoverContent.innerHTML = bodySpan ? bodySpan.innerHTML : targetLi.innerHTML;
         notePopover.hidden = false;
         positionNotePopover(link);
@@ -2403,7 +2500,15 @@
   }
 
   notePopoverClose.addEventListener("click", closeNotePopover);
-  notePopoverJump.addEventListener("click", closeNotePopover);
+  notePopoverJump.addEventListener("click", (e) => {
+    const targetId = notePopoverJump.dataset.jumpNoteId;
+    if (currentBook && targetId) {
+      e.preventDefault();
+      history.pushState(null, "", buildBookHash(currentBook.id, targetId));
+      document.getElementById(targetId)?.scrollIntoView({ behavior: "smooth", block: "center" });
+    }
+    closeNotePopover();
+  });
   notePopover.addEventListener("click", (e) => e.stopPropagation());
 
   let totalMinutes = 10;
@@ -2524,6 +2629,10 @@
     setupScrollSpy();
 
     if (shouldScroll) {
+      const nextChHash = buildBookHash(currentBook.id, `ch${meta.num}`);
+      if (window.location.hash !== nextChHash) {
+        history.pushState(null, "", nextChHash);
+      }
       const stageEl = document.getElementById("chapter-text");
       if (stageEl) stageEl.scrollIntoView({ behavior: "smooth", block: "start" });
       if (!isDesktopRails()) closeMobileDrawers();
@@ -4250,17 +4359,76 @@
     }
   });
 
-  window.addEventListener("popstate", () => {
-    const hash = window.location.hash || "";
-    const bookMatch = hash.match(/^#book\/(book_[a-z0-9_]+)/i);
-    if (bookMatch) {
-      const id = bookMatch[1];
-      if (!currentBook || currentBook.id !== id || activeView !== "reader") {
-        loadAndOpenBook(id, false);
+  // Keep #top / #chapter-text utility links scoped to #book/<bookId> instead of wiping the book hash
+  document.querySelectorAll('a[href="#top"], a[href="#chapter-text"]').forEach((anchor) => {
+    anchor.addEventListener("click", (e) => {
+      if (!currentBook || activeView !== "reader") return;
+      e.preventDefault();
+      const destId = anchor.getAttribute("href").slice(1);
+      const chNum = CHAPTER_META[activeChapter]?.num;
+      const cleanHash = chNum ? buildBookHash(currentBook.id, `ch${chNum}`) : buildBookHash(currentBook.id);
+      if (window.location.hash !== cleanHash) {
+        history.pushState(null, "", cleanHash);
       }
-    } else if (hash === "" || hash === "#" || hash === "#index") {
+      if (destId === "top") {
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      } else {
+        document.getElementById(destId)?.scrollIntoView({ behavior: "smooth", block: "start" });
+      }
+    });
+  });
+
+  async function syncLocationHashToReader() {
+    const hash = window.location.hash || "";
+    if (hash === "" || hash === "#" || hash === "#index") {
       showIndexPage(false);
+      return;
     }
+    const parsed = parseReaderHash(hash);
+    if (parsed.isBookRoute && parsed.bookId) {
+      if (!currentBook || currentBook.id !== parsed.bookId || activeView !== "reader") {
+        await loadAndOpenBook(parsed.bookId, false);
+        return;
+      }
+      if (parsed.chapterSlug && CHAPTER_META[parsed.chapterSlug] && parsed.chapterSlug !== activeChapter) {
+        applyChapterView(parsed.chapterSlug, false);
+      }
+      if (parsed.anchorId) {
+        if (parsed.anchorId === "top") {
+          window.scrollTo({ top: 0, behavior: "smooth" });
+        } else {
+          document.getElementById(parsed.anchorId)?.scrollIntoView({ behavior: "smooth", block: "start" });
+        }
+      } else if (parsed.chapterSlug) {
+        document.getElementById("chapter-text")?.scrollIntoView({ behavior: "smooth", block: "start" });
+      }
+      return;
+    }
+
+    // Upgrade legacy bare #ch3-section-1 hash to #book/<currentBookId>/ch3-section-1
+    if (!parsed.isBookRoute && parsed.subTarget) {
+      const targetBookId = currentBook?.id || loadJSON(ACTIVE_BOOK_KEY, null);
+      if (targetBookId) {
+        history.replaceState(null, "", buildBookHash(targetBookId, parsed.subTarget));
+        if (!currentBook || currentBook.id !== targetBookId || activeView !== "reader") {
+          await loadAndOpenBook(targetBookId, false);
+        } else {
+          if (parsed.chapterSlug && CHAPTER_META[parsed.chapterSlug] && parsed.chapterSlug !== activeChapter) {
+            applyChapterView(parsed.chapterSlug, false);
+          }
+          if (parsed.anchorId) {
+            document.getElementById(parsed.anchorId)?.scrollIntoView({ behavior: "smooth", block: "start" });
+          }
+        }
+      }
+    }
+  }
+
+  window.addEventListener("popstate", () => {
+    syncLocationHashToReader();
+  });
+  window.addEventListener("hashchange", () => {
+    syncLocationHashToReader();
   });
 
   function injectLocalPublishButton() {
@@ -4330,13 +4498,14 @@
       startLivePolling();
     }
 
-    // Route based on URL hash: `#book/<id>` (or in-book section hash on reload) opens reader; `/` or `#index` opens Icon Index Page
+    // Route based on URL hash: `#book/<id>` / `#book/<id>/ch3` / `#book/<id>/ch3-section-1` opens reader; `/` or `#index` opens Icon Index Page
     const hash = window.location.hash || "";
-    const bookMatch = hash.match(/^#book\/(book_[a-z0-9_]+)/i);
+    const parsed = parseReaderHash(hash);
     const savedBookId = loadJSON(ACTIVE_BOOK_KEY, null);
-    if (bookMatch && libraryBooks.some((b) => b.id === bookMatch[1])) {
-      await loadAndOpenBook(bookMatch[1], false);
-    } else if (hash && hash !== "#" && hash !== "#index" && savedBookId && libraryBooks.some((b) => b.id === savedBookId)) {
+    if (parsed.isBookRoute && libraryBooks.some((b) => b.id === parsed.bookId)) {
+      await loadAndOpenBook(parsed.bookId, false);
+    } else if (!parsed.isBookRoute && parsed.subTarget && savedBookId && libraryBooks.some((b) => b.id === savedBookId)) {
+      history.replaceState(null, "", buildBookHash(savedBookId, parsed.subTarget));
       await loadAndOpenBook(savedBookId, false);
     } else {
       showIndexPage(false);

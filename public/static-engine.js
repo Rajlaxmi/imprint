@@ -334,8 +334,9 @@
                     localStorage.setItem("bvs_active_book_v1", JSON.stringify(seedId));
                   }
                 } catch (_) {}
-                if (window.location.hash === `#book/${other.id}`) {
-                  history.replaceState(null, "", `#book/${seedId}`);
+                if (window.location.hash.startsWith(`#book/${other.id}`)) {
+                  const suffix = window.location.hash.slice(`#book/${other.id}`.length);
+                  history.replaceState(null, "", `#book/${seedId}${suffix}`);
                 }
               }
             }
