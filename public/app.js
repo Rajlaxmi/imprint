@@ -1334,35 +1334,67 @@
     document.title = `${book.title} | ${book.author} — Imprint`;
   }
 
+  const WORD_TO_NUM = {
+    zero: 0, one: 1, two: 2, three: 3, four: 4, five: 5, six: 6, seven: 7, eight: 8, nine: 9, ten: 10,
+    eleven: 11, twelve: 12, thirteen: 13, fourteen: 14, fifteen: 15, sixteen: 16, seventeen: 17,
+    eighteen: 18, nineteen: 19, twenty: 20,
+  };
+
   function formatChapterBadge(chLabel, fallbackNum) {
     const lbl = String(chLabel || "").trim();
-    const mNum = lbl.match(/^chapter\s+(\d+|[ivxlcdm]+)$/i);
-    if (mNum) return `Ch. ${mNum[1]}`;
+    const mNum = lbl.match(/^chapter\s+(\d+|[ivxlcdm]+|[a-z-]+)$/i);
+    if (mNum) {
+      const tok = mNum[1];
+      if (/^\d+$/.test(tok)) return `Ch. ${tok}`;
+      const wNum = WORD_TO_NUM[tok.toLowerCase()];
+      if (wNum !== undefined) return `Ch. ${wNum}`;
+      return `Ch. ${tok}`;
+    }
+    const mPart = lbl.match(/^part\s+([0-9ivxlcdm]+)$/i);
+    if (mPart) return `Part ${mPart[1].toUpperCase()}`;
     const mApp = lbl.match(/^appendix\s+([a-z0-9]+)$/i);
     if (mApp) return `App. ${mApp[1].toUpperCase()}`;
     if (/^preface$/i.test(lbl)) return "Pref.";
+    if (/^foreword$/i.test(lbl)) return "Fw.";
+    if (/^prologue$/i.test(lbl)) return "Prol.";
     if (/^introduction$/i.test(lbl)) return "Intro";
     if (/^acknowledg/i.test(lbl)) return "Ack.";
+    if (/^(epilogue|afterword|conclusion|outro)$/i.test(lbl)) return "Outro";
+    if (/^glossary$/i.test(lbl)) return "Gloss.";
     return `Ch. ${fallbackNum}`;
+  }
+
+  function formatTocChapterTitle(ch) {
+    const raw = String(ch.tocTitle || ch.title || ch.shortTitle || "").trim();
+    // Trim lengthy trailing parenthetical asides in sidebar tabs while keeping full title on chapter header
+    const cleaned = raw.replace(/\s*\([^)]{26,}\)\s*$/, "").trim();
+    return cleaned || raw;
   }
 
   function rebuildChapterMenus(book) {
     const chapters = book.chapters || [];
     const total = chapters.length;
 
+    let prevPart = "";
     const itemsHtml = chapters
       .map((ch) => {
+        const partHdr =
+          ch.partLabel && ch.partLabel !== prevPart
+            ? `<div class="ch-menu-part-head">${escapeHTML(ch.partLabel)}</div>`
+            : "";
+        if (ch.partLabel) prevPart = ch.partLabel;
         const notesCnt = (ch.endnotes || []).length;
         const metaStr = notesCnt > 0
           ? `pp. ${ch.folioStart}–${ch.folioEnd} &middot; ${notesCnt} notes`
           : `pp. ${ch.folioStart}–${ch.folioEnd} &middot; ${(ch.wordCount || 0).toLocaleString()} words`;
         return `
+          ${partHdr}
           <button type="button" class="ch-menu-item ${ch.slug === activeChapter ? "is-active" : ""}" role="menuitemradio" aria-checked="${
           ch.slug === activeChapter
         }" data-switch-chapter="${escapeHTML(ch.slug)}">
             <span class="ch-menu-item__badge">${escapeHTML(formatChapterBadge(ch.chapterLabel, ch.num))}</span>
             <span class="ch-menu-item__body">
-              <span class="ch-menu-item__title">${escapeHTML(ch.title)}</span>
+              <span class="ch-menu-item__title">${escapeHTML(formatTocChapterTitle(ch))}</span>
               <span class="ch-menu-item__meta">${metaStr}</span>
             </span>
             <span class="ch-menu-item__check" aria-hidden="true">&#10003;</span>
@@ -1387,8 +1419,17 @@
 
   function rebuildLeftToc(book) {
     const chapters = book.chapters || [];
+    let lastPartLabel = "";
     leftTocNav.innerHTML = chapters
       .map((ch) => {
+        let partHeadingHtml = "";
+        if (ch.partLabel && ch.partLabel !== lastPartLabel) {
+          lastPartLabel = ch.partLabel;
+          partHeadingHtml = `<div class="toc-part-heading">${escapeHTML(ch.partLabel)}</div>`;
+        } else if (!ch.partLabel && lastPartLabel) {
+          lastPartLabel = "";
+          partHeadingHtml = `<div class="toc-part-divider" role="separator"></div>`;
+        }
         const isChActive = ch.slug === activeChapter;
         const secsHtml = (ch.sections || [])
           .map(
@@ -1425,13 +1466,14 @@
             : "";
 
         return `
+          ${partHeadingHtml}
           <div class="chapter-toc-group ${isChActive ? "is-active" : ""}" data-toc-group="${escapeHTML(ch.slug)}">
             <button type="button" class="chapter-toc-tab ${isChActive ? "is-active" : ""}" data-switch-chapter="${escapeHTML(
           ch.slug
         )}" aria-expanded="${isChActive}">
               <span class="chapter-toc-tab__badge">${escapeHTML(formatChapterBadge(ch.chapterLabel, ch.num))}</span>
               <span class="chapter-toc-tab__title" data-toc-ch-title="${escapeHTML(ch.slug)}">${escapeHTML(
-          ch.shortTitle || ch.title
+          formatTocChapterTitle(ch)
         )}</span>
               <span class="chapter-toc-tab__chevron" aria-hidden="true">&#9662;</span>
             </button>

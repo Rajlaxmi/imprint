@@ -132,7 +132,10 @@ function writeLibrary(lib) {
   fs.renameSync(tmp, LIBRARY_PATH);
 }
 
+const deletedBookIds = new Set();
+
 function readBook(bookId) {
+  if (deletedBookIds.has(bookId)) return null;
   const p = bookJsonPath(bookId);
   if (!fs.existsSync(p)) return null;
   try {
@@ -143,6 +146,7 @@ function readBook(bookId) {
 }
 
 function writeBook(book) {
+  if (!book || !book.id || deletedBookIds.has(book.id)) return;
   const dir = bookDir(book.id);
   fs.mkdirSync(dir, { recursive: true });
   book.updatedAt = Date.now();
@@ -696,12 +700,63 @@ function desiredSectionCount(paragraphCount, wordCount) {
 function buildInitialSections(ch) {
   const paras = ch.paragraphs || [];
   const total = paras.length;
-  const count = desiredSectionCount(total, ch.wordCount || 0);
+  const fallbackCount = desiredSectionCount(total, ch.wordCount || 0);
+
+  // Align sections to real author subheadings when present so TOC matches book structure
+  const rawSubheads = [];
+  paras.forEach((p, idx) => {
+    if (p.type === "subhead" || p.type === "subhead3") {
+      const txt = stripTags(p.html).trim();
+      if (txt.length >= 3 && txt.length <= 90) {
+        rawSubheads.append ? rawSubheads.append({ idx, txt }) : rawSubheads.push({ idx, txt });
+      }
+    }
+  });
+
+  // Select well-spaced subhead anchors (cap at 5 sections per chapter so visual guides stay crisp)
+  let boundaries = []; // [{ startIdx, title }]
+  if (rawSubheads.length >= 2) {
+    const minGap = total >= 28 ? 4 : 2;
+    const picked = [];
+    for (const sh of rawSubheads) {
+      if (picked.length === 0) {
+        picked.push(sh);
+      } else if (sh.idx - picked[picked.length - 1].idx >= minGap) {
+        picked.push(sh);
+      }
+    }
+    const maxSecs = Math.min(5, Math.max(2, picked.length));
+    const chosen =
+      picked.length <= maxSecs
+        ? picked
+        : Array.from({ length: maxSecs }, (_, k) => picked[Math.floor((k * picked.length) / maxSecs)]);
+
+    if (chosen[0].idx <= 3) {
+      boundaries.push({ startIdx: 0, title: chosen[0].txt });
+      for (let k = 1; k < chosen.length; k++) {
+        boundaries.push({ startIdx: chosen[k].idx, title: chosen[k].txt });
+      }
+    } else {
+      boundaries.push({ startIdx: 0, title: ch.shortTitle || ch.title });
+      for (let k = 0; k < Math.min(maxSecs - 1, chosen.length); k++) {
+        boundaries.push({ startIdx: chosen[k].idx, title: chosen[k].txt });
+      }
+    }
+  } else {
+    for (let i = 0; i < fallbackCount; i++) {
+      boundaries.push({
+        startIdx: Math.floor((i * total) / fallbackCount),
+        title: "",
+      });
+    }
+  }
+
+  const count = boundaries.length;
   const sections = [];
 
   for (let i = 0; i < count; i++) {
-    const startIdx = Math.floor((i * total) / count);
-    const endIdx = i + 1 < count ? Math.floor(((i + 1) * total) / count) - 1 : Math.max(0, total - 1);
+    const startIdx = boundaries[i].startIdx;
+    const endIdx = i + 1 < count ? Math.max(startIdx, boundaries[i + 1].startIdx - 1) : Math.max(0, total - 1);
     const slice = paras.slice(startIdx, endIdx + 1);
     const startPage = slice[0]?.page || ch.folioStart || 1;
     const endPage = slice[slice.length - 1]?.page || ch.folioEnd || startPage;
@@ -709,6 +764,7 @@ function buildInitialSections(ch) {
     // Find a clean verbatim quote from the actual prose
     let sampleQuote = "";
     for (const p of slice) {
+      if (p.type === "figure" || p.type === "subhead" || p.type === "subhead3") continue;
       const txt = stripTags(p.html);
       const sentences = txt.match(/[^.!?]+[.!?]+/g) || [txt];
       const good = sentences.find((s) => s.trim().length >= 48 && s.trim().length <= 210);
@@ -721,12 +777,15 @@ function buildInitialSections(ch) {
       sampleQuote = stripTags(slice[0].html).slice(0, 160);
     }
 
-    const subheadInSlice = slice.find((p) => p.type === "subhead");
-    const secTitle = subheadInSlice
-      ? stripTags(subheadInSlice.html).slice(0, 52)
-      : count === 1
-      ? ch.shortTitle || ch.title
-      : `Movement ${ROMAN[i]}`;
+    const subheadInSlice = slice.find((p) => p.type === "subhead" || p.type === "subhead3");
+    const rawSecTitle =
+      boundaries[i].title ||
+      (subheadInSlice
+        ? stripTags(subheadInSlice.html)
+        : count === 1
+        ? ch.shortTitle || ch.title
+        : `Section ${ROMAN[i]}`);
+    const secTitle = rawSecTitle.replace(/^[IVX]+\.\s+/i, "").slice(0, 62);
 
     sections.push({
       id: `ch${ch.num}-section-${i + 1}`,
@@ -986,6 +1045,7 @@ async function processBookInBackground(bookId, options = {}) {
         return {
           slug: ch.slug,
           num: ch.num,
+          partLabel: ch.partLabel || "",
           chapterLabel: ch.chapterLabel || `Chapter ${ch.num}`,
           title: ch.title,
           shortTitle: ch.shortTitle || ch.title,
@@ -1942,6 +2002,7 @@ const server = http.createServer(async (req, res) => {
 
       // DELETE /api/books/:id -> Delete book from library
       if (!subroute && req.method === "DELETE") {
+        deletedBookIds.add(bookId);
         const lib = readLibrary();
         lib.books = lib.books.filter((b) => b.id !== bookId);
         writeLibrary(lib);

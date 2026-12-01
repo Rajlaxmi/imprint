@@ -832,6 +832,31 @@ html[data-theme="night"] .pdf-figure {
   padding: 0.7rem 0.72rem;
 }
 
+.toc-part-heading,
+.ch-menu-part-head {
+  margin: 0.85rem 0.25rem 0.38rem;
+  padding-top: 0.55rem;
+  border-top: 1px dashed var(--border);
+  font-family: var(--font-mono);
+  font-size: 0.65rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--accent);
+}
+
+.toc-part-heading:first-child,
+.ch-menu-part-head:first-child {
+  margin-top: 0.15rem;
+  padding-top: 0;
+  border-top: none;
+}
+
+.toc-part-divider {
+  margin: 0.65rem 0.25rem 0.45rem;
+  border-top: 1px dashed var(--border);
+}
+
 .toc-link {
   grid-template-columns: 1.75rem minmax(0, 1fr) auto;
   gap: 0.5rem;

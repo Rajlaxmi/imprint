@@ -38,7 +38,7 @@ NUMBER_WORDS = [
 SKIP_TOC_PATTERNS = re.compile(
     r"^(cover|half\s*title|title\s*page|copyright|dedication|contents|table\s+of\s+contents|"
     r"illustrations|list\s+of\s+figures|acknowledg(e)?ments|about\s+the\s+author|"
-    r"also\s+by|index|colophon|frontispiece|praise\s+for)\b",
+    r"also\s+by|index|colophon|frontispiece|praise\s+for|document\s+outline)\b",
     re.IGNORECASE,
 )
 
@@ -46,6 +46,38 @@ NOTES_TOC_PATTERNS = re.compile(
     r"^(notes|endnotes|footnotes|references|bibliography)\b",
     re.IGNORECASE,
 )
+
+
+def is_standalone_italic_heading(plain: str) -> bool:
+    t = clean_whitespace(plain)
+    if len(t) < 3 or len(t) > 88:
+        return False
+    if not re.match(r'^[A-Z0-9“"\']', t):
+        return False
+    if t.startswith(('“', '"')) and not t.endswith("?"):
+        return False
+    if re.search(r"[.,;!]$", t) and not t.endswith("…") and not t.endswith("..."):
+        return False
+    if re.match(
+        r"^(\d{1,2}:\d{2}|\(|copyright\b|foreword\s*©|all\s+rights|isbn\b|v\d+\.\d+|"
+        r"examples?\s+of\b|worksheet\s+for\b|agenda$|messages$|apr|jan|feb|mar|may|jun|jul|aug|sep|oct|nov|dec)",
+        t,
+        re.I,
+    ):
+        return False
+    # Exclude long lowercase-heavy caption sentences ("By peering through...", "An achiever will...")
+    words = t.split()
+    if len(words) >= 9 and any(w.lower() in {"will", "should", "can", "tend", "appears", "means"} for w in words):
+        return False
+    return True
+
+
+def normalize_part_label(raw_part: str) -> str:
+    t = clean_whitespace(raw_part)
+    m = re.match(r"^(part|book|unit)\s+([0-9ivxlcdm]+)\s*[:.\-–—]+\s*(.+)$", t, re.I)
+    if m:
+        return f"{m.group(1).title()} {m.group(2).upper()} · {m.group(3).strip()}"
+    return t
 
 
 def chapter_word_label(n: int) -> str:
@@ -119,6 +151,7 @@ class EpubXHTMLConverter(HTMLParser):
         self._current_attrs = {}
         self._buf = []
         self._inline_stack = []
+        self._pending_ids = []
         self.first_heading = ""
 
     def _push_buf(self, s: str):
@@ -143,21 +176,31 @@ class EpubXHTMLConverter(HTMLParser):
         raw = re.sub(r"\s+", " ", raw).strip()
         tag = self._current_tag
         attrs = self._current_attrs
+        elem_id = attrs.get("id", "")
+        collected_ids = []
+        if elem_id:
+            collected_ids.append(elem_id)
+        for pid in self._pending_ids:
+            if pid and pid not in collected_ids:
+                collected_ids.append(pid)
         self._current_tag = None
         self._current_attrs = {}
         self._buf = []
         if not raw:
+            # Keep collected_ids in self._pending_ids so the next non-empty block inherits the anchor!
+            self._pending_ids = collected_ids
             return
+        self._pending_ids = []
         has_folio_only = bool(re.search(r"\[\[FOLIO:[^\]]+\]\]", raw)) and not strip_tags(
             re.sub(r"\[\[FOLIO:[^\]]+\]\]", "", raw)
         )
         if not strip_tags(raw) and not has_folio_only:
+            self._pending_ids = collected_ids
             return
         if has_folio_only:
-            self.blocks.append({"type": "folio_only", "html": raw, "id": ""})
+            self.blocks.append({"type": "folio_only", "html": raw, "id": elem_id, "ids": collected_ids})
             return
 
-        elem_id = attrs.get("id", "")
         epub_type = attrs.get("epub:type", "") or attrs.get("role", "")
         cls = attrs.get("class", "").lower()
 
@@ -180,18 +223,46 @@ class EpubXHTMLConverter(HTMLParser):
             plain = clean_whitespace(strip_tags(re.sub(r"\[\[FOLIO:[^\]]+\]\]", "", raw)))
             folios_prefix = "".join(re.findall(r"\[\[FOLIO:[^\]]+\]\]", raw))
             if not plain:
+                self._pending_ids = collected_ids
                 return
-            if not self.first_heading and tag in ("h1", "h2"):
+            if not self.first_heading and tag in ("h1", "h2") and not collected_ids:
                 self.first_heading = plain
                 if folios_prefix:
-                    self.blocks.append({"type": "folio_only", "html": folios_prefix, "id": ""})
+                    self.blocks.append({"type": "folio_only", "html": folios_prefix, "id": "", "ids": collected_ids})
                 return
             h_type = "subhead3" if tag in ("h4", "h5", "h6") or "int_niv2" in cls else "subhead"
-            self.blocks.append({"type": h_type, "html": folios_prefix + html.escape(plain), "id": elem_id})
+            self.blocks.append({"type": h_type, "html": folios_prefix + html.escape(plain), "id": elem_id, "ids": collected_ids})
         elif self._in_blockquote > 0 or tag == "blockquote" or "quote" in cls or "extract" in cls:
-            self.blocks.append({"type": "blockquote", "html": raw, "id": elem_id})
+            self.blocks.append({"type": "blockquote", "html": raw, "id": elem_id, "ids": collected_ids})
         else:
-            self.blocks.append({"type": "p", "html": raw, "id": elem_id})
+            # Check if this <p> is a figure caption right after an uncaptioned <img>, or a standalone italic section subhead
+            no_folio_raw = re.sub(r"\[\[FOLIO:[^\]]+\]\]", "", raw).strip()
+            folios_prefix = "".join(re.findall(r"\[\[FOLIO:[^\]]+\]\]", raw))
+            m_pure_em = re.fullmatch(r"<em>([^<]+)</em>", no_folio_raw)
+            if m_pure_em:
+                em_plain = clean_whitespace(html.unescape(m_pure_em.group(1)))
+                prev_blk = self.blocks[-1] if self.blocks else None
+                if (
+                    prev_blk
+                    and prev_blk.get("type") == "figure"
+                    and (not prev_blk.get("caption") or re.match(r"^image\s+\d+$", prev_blk.get("caption", ""), re.I))
+                    and len(em_plain) <= 200
+                ):
+                    prev_blk["caption"] = em_plain
+                    prev_blk["html"] = html.escape(em_plain)
+                    for cid in collected_ids:
+                        if cid not in prev_blk.setdefault("ids", []):
+                            prev_blk["ids"].append(cid)
+                    return
+                if is_standalone_italic_heading(em_plain):
+                    self.blocks.append({
+                        "type": "subhead3",
+                        "html": folios_prefix + html.escape(em_plain),
+                        "id": elem_id,
+                        "ids": collected_ids,
+                    })
+                    return
+            self.blocks.append({"type": "p", "html": raw, "id": elem_id, "ids": collected_ids})
 
     def _handle_inline_start(self, tag, attr_map, epub_type):
         if tag == "br":
@@ -288,6 +359,9 @@ class EpubXHTMLConverter(HTMLParser):
 
         epub_type = attr_map.get("epub:type", "") + " " + attr_map.get("role", "")
         elem_id = attr_map.get("id", "")
+        if elem_id and tag not in ("aside", "p", "h1", "h2", "h3", "h4", "h5", "h6", "li", "div"):
+            if elem_id not in self._pending_ids:
+                self._pending_ids.append(elem_id)
 
         if tag == "aside" and ("note" in epub_type or elem_id):
             self._flush_block()
@@ -354,12 +428,19 @@ class EpubXHTMLConverter(HTMLParser):
                     self._figure_img_alt = alt
             else:
                 self._flush_block()
+                fig_ids = [elem_id] if elem_id else []
+                for pid in self._pending_ids:
+                    if pid and pid not in fig_ids:
+                        fig_ids.append(pid)
+                self._pending_ids = []
+                clean_alt = "" if re.match(r"^image\s+\d+$", alt, re.I) else alt
                 self.blocks.append({
                     "type": "figure",
                     "raw_src": src,
-                    "caption": alt,
-                    "html": html.escape(alt),
+                    "caption": clean_alt,
+                    "html": html.escape(clean_alt),
                     "id": elem_id,
+                    "ids": fig_ids,
                 })
             return
 
@@ -518,11 +599,66 @@ class EpubXHTMLConverter(HTMLParser):
         self._push_buf(html.escape(data))
 
 
-def parse_epub_toc_map(zf: zipfile.ZipFile, opf_dir: str, manifest: dict, opf_root: ET.Element) -> dict:
-    """Returns mapping of normalized zip href -> TOC label."""
+def parse_epub_toc_data(zf: zipfile.ZipFile, opf_dir: str, manifest: dict, opf_root: ET.Element) -> tuple:
+    """Returns (toc_map, toc_entries) where:
+    - toc_map: dict of normalized zip href -> primary whole-doc TOC label
+    - toc_entries: ordered list of {"doc": path, "frag": frag, "label": label, "partLabel": str, "isPartContainer": bool}
+    """
     toc_map = {}
+    toc_entries = []
 
-    # 1. Check EPUB3 nav item (strictly isolate toc nav, skipping page-list / landmarks)
+    # 1. Check EPUB2 NCX item first for full hierarchical <navPoint> tree (preserves Part -> Chapter nesting!)
+    ncx_entries = []
+    for item_id, info in manifest.items():
+        if "ncx" in info.get("media_type", "").lower() or info["path"].lower().endswith(".ncx"):
+            ncx_path = info["path"]
+            try:
+                ncx_root = ET.fromstring(zf.read(ncx_path))
+                nav_map = None
+                for el in ncx_root.iter():
+                    if el.tag.endswith("navMap"):
+                        nav_map = el
+                        break
+
+                def walk_navpoints(parent_el, current_part=""):
+                    for np in list(parent_el):
+                        if not np.tag.endswith("navPoint"):
+                            continue
+                        label = ""
+                        src = ""
+                        child_nps = [c for c in list(np) if c.tag.endswith("navPoint")]
+                        for child in list(np):
+                            if child.tag.endswith("navLabel"):
+                                for t in child.iter():
+                                    if t.tag.endswith("text") and t.text:
+                                        label = clean_whitespace(t.text)
+                                        break
+                            elif child.tag.endswith("content"):
+                                src = child.attrib.get("src", "")
+                        is_part = bool(child_nps) and bool(re.match(r"^(part|book|unit)\b", label, re.I))
+                        if src and label:
+                            doc_part, frag = urldefrag(unquote(src))
+                            resolved = posixpath.normpath(posixpath.join(posixpath.dirname(ncx_path), doc_part))
+                            ncx_entries.append({
+                                "doc": resolved,
+                                "frag": frag,
+                                "label": label,
+                                "partLabel": current_part,
+                                "isPartContainer": is_part,
+                            })
+                        next_part = normalize_part_label(label) if is_part else current_part
+                        # Only descend into child navPoints when parent is a Part/Book/Unit container
+                        # (prevents splitting a chapter at its internal 1.1 / 1.2 subsection navPoints!)
+                        if child_nps and is_part:
+                            walk_navpoints(np, next_part)
+
+                if nav_map is not None:
+                    walk_navpoints(nav_map, "")
+            except Exception:
+                pass
+
+    # 2. Check EPUB3 nav item (strictly isolate toc nav, skipping page-list / landmarks)
+    nav_entries = []
     for item_id, info in manifest.items():
         props = info.get("properties", "")
         if "nav" in props.split():
@@ -546,6 +682,13 @@ def parse_epub_toc_map(zf: zipfile.ZipFile, opf_dir: str, manifest: dict, opf_ro
                     label = clean_whitespace(strip_tags(label_html))
                     if not label or re.fullmatch(r"\d+", label):
                         continue
+                    nav_entries.append({
+                        "doc": resolved,
+                        "frag": frag,
+                        "label": label,
+                        "partLabel": "",
+                        "isPartContainer": False,
+                    })
                     # Prefer whole-document TOC link (no #fragment) over nested subsection anchor
                     if resolved not in toc_map or (not frag and toc_map.get(f"__frag__{resolved}")):
                         toc_map[resolved] = label
@@ -555,33 +698,12 @@ def parse_epub_toc_map(zf: zipfile.ZipFile, opf_dir: str, manifest: dict, opf_ro
     for k in [k for k in toc_map if k.startswith("__frag__")]:
         del toc_map[k]
 
-    # 2. Check EPUB2 NCX item
-    for item_id, info in manifest.items():
-        if "ncx" in info.get("media_type", "").lower() or info["path"].lower().endswith(".ncx"):
-            ncx_path = info["path"]
-            try:
-                ncx_root = ET.fromstring(zf.read(ncx_path))
-                for np in ncx_root.iter():
-                    if np.tag.endswith("navPoint"):
-                        label = ""
-                        src = ""
-                        for child in np:
-                            if child.tag.endswith("navLabel"):
-                                for t in child.iter():
-                                    if t.tag.endswith("text") and t.text:
-                                        label = clean_whitespace(t.text)
-                                        break
-                            elif child.tag.endswith("content"):
-                                src = child.attrib.get("src", "")
-                        if src and label:
-                            doc_part, _ = urldefrag(unquote(src))
-                            resolved = posixpath.normpath(posixpath.join(posixpath.dirname(ncx_path), doc_part))
-                            if resolved not in toc_map:
-                                toc_map[resolved] = label
-            except Exception:
-                pass
+    for e in ncx_entries:
+        if e["doc"] not in toc_map and not e["isPartContainer"]:
+            toc_map[e["doc"]] = e["label"]
 
-    return toc_map
+    toc_entries = ncx_entries if ncx_entries else nav_entries
+    return toc_map, toc_entries
 
 
 def extract_epub_native(epub_path: str, out_dir: str = None) -> dict:
@@ -648,7 +770,7 @@ def extract_epub_native(epub_path: str, out_dir: str = None) -> dict:
                     if "html" in mt or "xml" in mt:
                         spine_paths.append(manifest[idref]["path"])
 
-        toc_map = parse_epub_toc_map(zf, opf_dir, manifest, opf_root)
+        toc_map, toc_entries = parse_epub_toc_data(zf, opf_dir, manifest, opf_root)
 
         # First pass: parse all spine XHTML files & collect global footnotes
         parsed_docs = []
@@ -679,78 +801,248 @@ def extract_epub_native(epub_path: str, out_dir: str = None) -> dict:
                 "blocks": parser.blocks,
             })
 
-        # Group spine items into logical chapters (handling standalone chapter/appendix opener pages!)
+        # Check if multiple TOC entries target distinct #fragment anchors inside the SAME spine file
+        # (common in Calibre / pdftohtml EPUBs like index_split_000.html, index_split_001.html)
+        spine_set = {d["path"] for d in parsed_docs}
+        frags_per_doc = {}
+        for e in toc_entries:
+            if e["doc"] in spine_set and e.get("frag") and not e.get("isPartContainer"):
+                frags_per_doc.setdefault(e["doc"], set()).add(e["frag"])
+        has_multi_anchor_splits = any(len(fset) >= 2 for fset in frags_per_doc.values())
+
         raw_chapters = []
-        pending_opener_title = ""
-        pending_opener_blocks = []
+        parsed_backmatter_notes = {}  # ch_num_str -> [html, ...]
 
-        for doc in parsed_docs:
-            toc_t = clean_whitespace(doc["toc_title"])
-            head_t = clean_whitespace(doc["heading"])
-            label = toc_t or head_t
-            non_folio_blocks = [b for b in doc["blocks"] if b["type"] != "folio_only"]
-            fig_or_tbl_cnt = sum(1 for b in non_folio_blocks if b["type"] in ("figure", "table"))
-            word_cnt = sum(count_words(b.get("html", "")) for b in non_folio_blocks if b["type"] != "figure")
+        if has_multi_anchor_splits:
+            global_blocks = []
+            anchor_to_gidx = {}
+            doc_first_gidx = {}
+            for doc in parsed_docs:
+                dp = doc["path"]
+                doc_first_gidx.setdefault(dp, len(global_blocks))
+                for b in doc["blocks"]:
+                    gidx = len(global_blocks)
+                    global_blocks.append(b)
+                    for bid in b.get("ids") or ([b["id"]] if b.get("id") else []):
+                        if bid:
+                            anchor_to_gidx.setdefault((dp, bid), gidx)
 
-            # Standalone chapter/part/appendix opener page (0-25 words, no figures/tables, has heading)
-            if word_cnt < 25 and fig_or_tbl_cnt == 0:
-                if label and not SKIP_TOC_PATTERNS.search(label) and not NOTES_TOC_PATTERNS.search(label):
-                    pending_opener_title = label
-                    pending_opener_blocks.extend([b for b in doc["blocks"] if b["type"] == "folio_only"])
-                continue
+            resolved_cuts = []
+            for e in toc_entries:
+                dp = e["doc"]
+                if dp not in spine_set:
+                    continue
+                frag = e.get("frag") or ""
+                if frag and (dp, frag) in anchor_to_gidx:
+                    gidx = anchor_to_gidx[(dp, frag)]
+                elif not frag and dp in doc_first_gidx:
+                    gidx = doc_first_gidx[dp]
+                else:
+                    continue
+                resolved_cuts.append((gidx, e))
 
-            if label and SKIP_TOC_PATTERNS.search(label) and word_cnt < 900 and not pending_opener_title:
-                continue
-            if label and NOTES_TOC_PATTERNS.search(label) and not pending_opener_title:
-                continue
+            # Sort by block index while keeping parent Part container before same-index child
+            resolved_cuts.sort(key=lambda x: (x[0], 0 if x[1].get("isPartContainer") else 1))
 
-            effective_blocks = pending_opener_blocks + list(doc["blocks"])
-            pending_opener_blocks = []
+            def clean_anchor_chapter_blocks(slice_blocks: list, ch_title_raw: str) -> list:
+                # 1. Strip trailing publisher promo blocks ("What's next on your reading list?")
+                trimmed = []
+                for blk in slice_blocks:
+                    pl = strip_tags(re.sub(r"\[\[FOLIO:[^\]]+\]\]", "", blk.get("html", "")))
+                    if re.search(r"what[’']?s\s+next\s+on\s+your\s+reading\s+list", pl, re.I) or "links.penguinrandomhouse.com" in blk.get("html", ""):
+                        # Drop preceding promo image too if empty-captioned
+                        if trimmed and trimmed[-1].get("type") == "figure" and not trimmed[-1].get("caption"):
+                            trimmed.pop()
+                        break
+                    trimmed.append(blk)
 
-            if pending_opener_title:
-                chosen_title = pending_opener_title
-                pending_opener_title = ""
-                raw_chapters.append({
-                    "path": doc["path"],
-                    "title": chosen_title,
-                    "blocks": effective_blocks,
-                })
-                continue
+                # 2. Strip leading redundant chapter number ("1", "16") and split-line chapter title blocks
+                pure_title = re.sub(r"^(chapter|part|appendix|section)\s+([0-9ivxlcdm]+|[a-z-]+)\s*[:.\-–—]+\s*", "", ch_title_raw, flags=re.I).strip()
+                norm_title = re.sub(r"[^a-z0-9]+", "", pure_title.lower())
+                norm_raw = re.sub(r"[^a-z0-9]+", "", ch_title_raw.lower())
 
-            if not raw_chapters:
-                if word_cnt < 120 and not label:
+                k = 0
+                acc_norm = ""
+                while k < min(len(trimmed), 7):
+                    b_cur = trimmed[k]
+                    if b_cur.get("type") not in ("p", "subhead", "subhead3"):
+                        break
+                    pl = strip_tags(re.sub(r"\[\[FOLIO:[^\]]+\]\]", "", b_cur.get("html", ""))).strip()
+                    pl_norm = re.sub(r"[^a-z0-9]+", "", pl.lower())
+                    if not pl_norm:
+                        k += 1
+                        continue
+                    # Standalone chapter number or Roman numeral ("1", "14", "II")
+                    if k == 0 and re.fullmatch(r"[0-9ivxlcdmIVXLCDM]{1,4}", pl):
+                        k += 1
+                        continue
+                    # Exact or prefix match of chapter title split across 1-4 short lines
+                    cand_acc = acc_norm + pl_norm
+                    if len(pl) <= 92 and (
+                        (norm_title and norm_title.startswith(cand_acc))
+                        or (norm_raw and norm_raw.startswith(cand_acc))
+                        or (pl_norm == "forewordtothevintagebooksedition" and norm_raw == "foreword")
+                    ):
+                        acc_norm = cand_acc
+                        k += 1
+                        if acc_norm in (norm_title, norm_raw):
+                            break
+                        continue
+                    # Handle "Foreword to the Vintage Books Edition I first read..." combined opener paragraph
+                    if k == 0 and norm_raw == "foreword" and pl.lower().startswith("foreword to the "):
+                        b_cur = dict(b_cur)
+                        b_cur["html"] = re.sub(r"^(\s*(?:\[\[FOLIO:[^\]]+\]\]\s*)*)Foreword to the [A-Z][a-zA-Z\s]+ Edition\s+", r"\1", b_cur["html"])
+                        trimmed[k] = b_cur
+                    break
+                trimmed = trimmed[k:]
+
+                # 3. Rejoin pdftohtml mid-sentence page-break splits (<p>... B.</p> + <p><a id="pN"/>Kubicka...</p>)
+                merged_blocks = []
+                for blk in trimmed:
+                    # Extract native page number from <a id="p42"> anchors when present
+                    p_ids = [m_p.group(1) for bid in (blk.get("ids") or []) for m_p in [re.fullmatch(r"p(\d+)", bid)] if m_p]
+                    folio_prefix = f"[[FOLIO:{p_ids[0]}]]" if p_ids and "[[FOLIO:" not in blk.get("html", "") else ""
+                    blk_copy = dict(blk)
+                    if folio_prefix and blk_copy.get("type") in ("p", "blockquote", "subhead", "subhead3"):
+                        blk_copy["html"] = folio_prefix + blk_copy.get("html", "")
+                    elif folio_prefix and blk_copy.get("type") == "figure":
+                        merged_blocks.append({"type": "folio_only", "html": folio_prefix, "id": "", "ids": []})
+
+                    if (
+                        merged_blocks
+                        and merged_blocks[-1].get("type") == "p"
+                        and blk_copy.get("type") == "p"
+                    ):
+                        prev_plain = strip_tags(re.sub(r"\[\[FOLIO:[^\]]+\]\]", "", merged_blocks[-1]["html"])).strip()
+                        curr_plain = strip_tags(re.sub(r"\[\[FOLIO:[^\]]+\]\]", "", blk_copy["html"])).strip()
+                        if prev_plain and curr_plain:
+                            prev_unfinished = not re.search(r'[.!?”"\')\]—:?]$', prev_plain)
+                            prev_abbrev = bool(re.search(r"\b([A-Z]|Mr|Mrs|Ms|Dr|Prof|vs|pp|vol|no)\.$", prev_plain))
+                            curr_cont = curr_plain[0].islower() or (prev_abbrev and bool(re.match(r"^[A-Z0-9]", curr_plain)))
+                            if (prev_unfinished and curr_plain[0].islower()) or (prev_abbrev and curr_cont):
+                                merged_blocks[-1]["html"] = merged_blocks[-1]["html"].rstrip() + " " + blk_copy["html"].lstrip()
+                                continue
+                    merged_blocks.append(blk_copy)
+                return merged_blocks
+
+            for idx_c, (start_i, entry) in enumerate(resolved_cuts):
+                # Find next cut with strictly larger start_i (or end of spine before Document Outline)
+                end_i = len(global_blocks)
+                for nxt_i, _ in resolved_cuts[idx_c + 1 :]:
+                    if nxt_i > start_i:
+                        end_i = nxt_i
+                        break
+                lbl = entry["label"]
+                if entry.get("isPartContainer"):
+                    continue
+                if SKIP_TOC_PATTERNS.search(lbl):
+                    continue
+                if NOTES_TOC_PATTERNS.search(lbl):
+                    # Parse back-matter chapter notes (e.g., "2 MANAGING THE BREAKFAST FACTORY" -> "1 I learned...")
+                    cur_target_ch = ""
+                    cur_notes_list = []
+                    for nb in global_blocks[start_i:end_i]:
+                        n_plain = strip_tags(re.sub(r"\[\[FOLIO:[^\]]+\]\]", "", nb.get("html", ""))).strip()
+                        if not n_plain or re.match(r"^(notes|part\s+[ivxlcdm0-9]+|document\s+outline)$", n_plain, re.I):
+                            continue
+                        if re.search(r"what[’']?s\s+next\s+on\s+your\s+reading\s+list", n_plain, re.I):
+                            break
+                        m_ch_hdr = re.match(r"^(\d+)\s+[A-Z]{2,}", n_plain)
+                        if m_ch_hdr:
+                            cur_target_ch = f"Chapter {m_ch_hdr.group(1)}"
+                            continue
+                        m_note_start = re.match(r"^(\d+)\s+(.+)$", n_plain)
+                        if m_note_start and cur_target_ch:
+                            n_html_clean = re.sub(r"^(?:\[\[FOLIO:[^\]]+\]\]\s*)*\d+\s+", "", nb.get("html", "")).strip()
+                            parsed_backmatter_notes.setdefault(cur_target_ch, []).append(n_html_clean)
+                        elif cur_target_ch and parsed_backmatter_notes.get(cur_target_ch):
+                            parsed_backmatter_notes[cur_target_ch][-1] += " " + re.sub(r"\[\[FOLIO:[^\]]+\]\]", "", nb.get("html", "")).strip()
+                    continue
+
+                cleaned_slice = clean_anchor_chapter_blocks(global_blocks[start_i:end_i], lbl)
+                if not cleaned_slice:
                     continue
                 raw_chapters.append({
-                    "path": doc["path"],
-                    "title": label or "Chapter 1",
-                    "blocks": effective_blocks,
+                    "path": entry["doc"],
+                    "title": lbl,
+                    "partLabel": entry.get("partLabel", ""),
+                    "blocks": cleaned_slice,
                 })
-            else:
-                prev_title = raw_chapters[-1].get("title", "")
-                is_prev_appendix = bool(re.match(r"^appendix\b", prev_title, re.I))
-                is_new_major = bool(
-                    re.match(r"^(chapter|part|appendix|preface|introduction|acknowledg|epilogue|glossary)\b", label or "", re.I)
-                )
-                # Merge continuation spine splits OR sub-sections inside an Appendix (like Appendix B reading categories!)
-                if (not toc_t and (word_cnt < 250 or not head_t)) or (
-                    is_prev_appendix and not is_new_major and word_cnt < 1200
-                ):
-                    if head_t and head_t.lower() not in prev_title.lower():
-                        raw_chapters[-1]["blocks"].append({
-                            "type": "subhead",
-                            "html": html.escape(head_t),
-                            "id": "",
-                            "doc_path": doc["path"],
-                        })
-                    raw_chapters[-1]["blocks"].extend(effective_blocks)
-                else:
-                    if word_cnt < 90 and SKIP_TOC_PATTERNS.search(label or ""):
+        else:
+            # Group spine items into logical chapters (handling standalone chapter/appendix opener pages!)
+            pending_opener_title = ""
+            pending_opener_blocks = []
+
+            for doc in parsed_docs:
+                toc_t = clean_whitespace(doc["toc_title"])
+                head_t = clean_whitespace(doc["heading"])
+                label = toc_t or head_t
+                non_folio_blocks = [b for b in doc["blocks"] if b["type"] != "folio_only"]
+                fig_or_tbl_cnt = sum(1 for b in non_folio_blocks if b["type"] in ("figure", "table"))
+                word_cnt = sum(count_words(b.get("html", "")) for b in non_folio_blocks if b["type"] != "figure")
+
+                # Standalone chapter/part/appendix opener page (0-25 words, no figures/tables, has heading)
+                if word_cnt < 25 and fig_or_tbl_cnt == 0:
+                    if label and not SKIP_TOC_PATTERNS.search(label) and not NOTES_TOC_PATTERNS.search(label):
+                        pending_opener_title = label
+                        pending_opener_blocks.extend([b for b in doc["blocks"] if b["type"] == "folio_only"])
+                    continue
+
+                if label and SKIP_TOC_PATTERNS.search(label) and word_cnt < 900 and not pending_opener_title:
+                    continue
+                if label and NOTES_TOC_PATTERNS.search(label) and not pending_opener_title:
+                    continue
+
+                effective_blocks = pending_opener_blocks + list(doc["blocks"])
+                pending_opener_blocks = []
+
+                if pending_opener_title:
+                    chosen_title = pending_opener_title
+                    pending_opener_title = ""
+                    raw_chapters.append({
+                        "path": doc["path"],
+                        "title": chosen_title,
+                        "partLabel": "",
+                        "blocks": effective_blocks,
+                    })
+                    continue
+
+                if not raw_chapters:
+                    if word_cnt < 120 and not label:
                         continue
                     raw_chapters.append({
                         "path": doc["path"],
-                        "title": label or f"Chapter {len(raw_chapters) + 1}",
+                        "title": label or "Chapter 1",
+                        "partLabel": "",
                         "blocks": effective_blocks,
                     })
+                else:
+                    prev_title = raw_chapters[-1].get("title", "")
+                    is_prev_appendix = bool(re.match(r"^appendix\b", prev_title, re.I))
+                    is_new_major = bool(
+                        re.match(r"^(chapter|part|appendix|preface|introduction|acknowledg|epilogue|glossary)\b", label or "", re.I)
+                    )
+                    # Merge continuation spine splits OR sub-sections inside an Appendix (like Appendix B reading categories!)
+                    if (not toc_t and (word_cnt < 250 or not head_t)) or (
+                        is_prev_appendix and not is_new_major and word_cnt < 1200
+                    ):
+                        if head_t and head_t.lower() not in prev_title.lower():
+                            raw_chapters[-1]["blocks"].append({
+                                "type": "subhead",
+                                "html": html.escape(head_t),
+                                "id": "",
+                                "doc_path": doc["path"],
+                            })
+                        raw_chapters[-1]["blocks"].extend(effective_blocks)
+                    else:
+                        if word_cnt < 90 and SKIP_TOC_PATTERNS.search(label or ""):
+                            continue
+                        raw_chapters.append({
+                            "path": doc["path"],
+                            "title": label or f"Chapter {len(raw_chapters) + 1}",
+                            "partLabel": "",
+                            "blocks": effective_blocks,
+                        })
 
         # Filter tiny non-chapter front-matter remnants (< 45 words) if real chapters exist
         substantial = [
@@ -924,12 +1216,18 @@ def extract_epub_native(epub_path: str, out_dir: str = None) -> dict:
                     "page": synthetic_page,
                 })
 
-            ch_end_page = max(ch_start_page, synthetic_page)
+            for idx_p, p_item in enumerate(paragraphs):
+                if p_item.get("page"):
+                    if idx_p == 0:
+                        ch_start_page = p_item["page"]
+                    ch_end_page = max(ch_start_page, p_item["page"])
+            if not paragraphs:
+                ch_end_page = max(ch_start_page, synthetic_page)
             synthetic_page = ch_end_page + 1
             words_on_page = 0
 
             raw_title = clean_whitespace(ch["title"])
-            # Preserve explicit book labels (Preface, Chapter 0, Chapter 1, Appendix A, Acknowledgements)
+            # Preserve explicit book labels (Preface, Chapter 0, Chapter 1, Appendix A, Acknowledgements, Epilogue)
             ch_label = chapter_word_label(ch_num)
             clean_title = raw_title
             m_head = re.match(
@@ -938,7 +1236,7 @@ def extract_epub_native(epub_path: str, out_dir: str = None) -> dict:
                 re.I,
             )
             m_front = re.match(
-                r"^(preface|foreword|introduction|prologue|epilogue|afterword|acknowledgements?|acknowledgments?|glossary)(?:\s*[:.\-–—]+\s*(.+))?$",
+                r"^(preface|foreword|introduction|prologue|epilogue|afterword|conclusion|acknowledgements?|acknowledgments?|glossary)(?:\s*[:.\-–—]+\s*(.+))?$",
                 raw_title,
                 re.I,
             )
@@ -950,10 +1248,23 @@ def extract_epub_native(epub_path: str, out_dir: str = None) -> dict:
             elif m_front:
                 ch_label = m_front.group(1).title()
                 clean_title = (m_front.group(2) or m_front.group(1).title()).strip()
+            elif re.match(r"^one\s+more\s+thing\b", raw_title, re.I):
+                ch_label = "Epilogue"
+                clean_title = raw_title
+
+            if not ch_notes and ch_label in parsed_backmatter_notes:
+                for n_idx, n_body in enumerate(parsed_backmatter_notes[ch_label]):
+                    ch_notes.append({
+                        "num": n_idx + 1,
+                        "html": n_body,
+                        "page": ch_end_page,
+                        "anchored": False,
+                    })
 
             chapters.append({
                 "slug": slug,
                 "num": ch_num,
+                "partLabel": ch.get("partLabel", ""),
                 "chapterLabel": ch_label,
                 "title": clean_title or ch_label,
                 "shortTitle": make_short_title(clean_title, ch_label),
@@ -1105,37 +1416,71 @@ def extract_pdf_with_fitz(pdf_path: str, out_dir: str = None) -> dict:
     if m_yr:
         pub_date = m_yr.group(0)
 
-    # Determine chapter ranges [(title, start_page_1based, end_page_1based)]
+    # Determine chapter ranges [(title, start_page_1based, end_page_1based, part_label)]
     toc = doc.get_toc() or []
     chapter_ranges = []
 
     if toc:
-        lvl1 = [t for t in toc if t[0] == 1 and 1 <= t[2] <= total_pages]
-        lvl2 = [t for t in toc if t[0] == 2 and 1 <= t[2] <= total_pages]
-        chosen = lvl1 if len(lvl1) >= 3 or not lvl2 else [t for t in toc if t[0] in (1, 2) and 1 <= t[2] <= total_pages]
+        valid_toc = [(t[0], clean_whitespace(t[1]), t[2]) for t in toc if 1 <= t[2] <= total_pages and clean_whitespace(t[1])]
+        lvl1 = [t for t in valid_toc if t[0] == 1]
+        lvl2 = [t for t in valid_toc if t[0] == 2]
+        # Expand Part I/II/III/IV containers into their nested Chapter 1..N children so all chapters appear in left index!
+        has_part_chapter_hierarchy = any(
+            re.match(r"^(part|book|unit)\b", t[1], re.I) for t in lvl1
+        ) and bool(lvl2)
 
-        filtered = []
         notes_start_page = total_pages + 1
-        for lvl, t_title, pg in chosen:
-            t_clean = clean_whitespace(t_title)
-            if not t_clean:
-                continue
-            if NOTES_TOC_PATTERNS.search(t_clean):
-                notes_start_page = min(notes_start_page, pg)
-                continue
-            if SKIP_TOC_PATTERNS.search(t_clean):
-                continue
-            if filtered and filtered[-1][1] == pg:
-                filtered[-1] = (f"{filtered[-1][0]} — {t_clean}", pg)
-            else:
-                filtered.append((t_clean, pg))
+        raw_stops = []  # [(title, pg, part_label, is_part_divider)]
 
-        for i, (t_clean, start_pg) in enumerate(filtered):
-            if start_pg >= notes_start_page:
+        if has_part_chapter_hierarchy or len(lvl1) < 3:
+            current_part = ""
+            for idx_t, (lvl, t_clean, pg) in enumerate(valid_toc):
+                if lvl > 2:
+                    continue
+                if NOTES_TOC_PATTERNS.search(t_clean):
+                    notes_start_page = min(notes_start_page, pg)
+                    continue
+                if SKIP_TOC_PATTERNS.search(t_clean):
+                    continue
+                has_lvl2_children = (
+                    lvl == 1
+                    and idx_t + 1 < len(valid_toc)
+                    and valid_toc[idx_t + 1][0] == 2
+                )
+                if lvl == 1 and has_lvl2_children and re.match(r"^(part|book|unit)\b", t_clean, re.I):
+                    current_part = normalize_part_label(t_clean)
+                    raw_stops.append((t_clean, pg, current_part, True))
+                elif lvl == 1:
+                    current_part = ""
+                    raw_stops.append((t_clean, pg, "", False))
+                elif lvl == 2:
+                    raw_stops.append((t_clean, pg, current_part, False))
+        else:
+            for lvl, t_clean, pg in lvl1:
+                if NOTES_TOC_PATTERNS.search(t_clean):
+                    notes_start_page = min(notes_start_page, pg)
+                    continue
+                if SKIP_TOC_PATTERNS.search(t_clean):
+                    continue
+                raw_stops.append((t_clean, pg, "", False))
+
+        dedup_stops = []
+        for t_clean, pg, p_lbl, is_div in raw_stops:
+            if dedup_stops and dedup_stops[-1][1] == pg:
+                if dedup_stops[-1][3] and not is_div:
+                    # Child chapter starts on exact same page as Part divider -> keep child chapter with partLabel!
+                    dedup_stops[-1] = (t_clean, pg, p_lbl or dedup_stops[-1][2], False)
+                elif not is_div:
+                    dedup_stops[-1] = (f"{dedup_stops[-1][0]} — {t_clean}", pg, dedup_stops[-1][2], False)
+            else:
+                dedup_stops.append((t_clean, pg, p_lbl, is_div))
+
+        for i, (t_clean, start_pg, p_lbl, is_div) in enumerate(dedup_stops):
+            if is_div or start_pg >= notes_start_page:
                 continue
-            next_pg = filtered[i + 1][1] - 1 if i + 1 < len(filtered) else min(total_pages, notes_start_page - 1)
+            next_pg = dedup_stops[i + 1][1] - 1 if i + 1 < len(dedup_stops) else min(total_pages, notes_start_page - 1)
             end_pg = max(start_pg, min(next_pg, notes_start_page - 1))
-            chapter_ranges.append((t_clean, start_pg, end_pg))
+            chapter_ranges.append((t_clean, start_pg, end_pg, p_lbl))
 
     # Fallback 2: Scan pages for prominent "Chapter X" headings
     if not chapter_ranges:
@@ -1162,18 +1507,18 @@ def extract_pdf_with_fitz(pdf_path: str, out_dir: str = None) -> dict:
         if len(detected) >= 2:
             for i, (t_clean, start_pg) in enumerate(detected):
                 end_pg = detected[i + 1][1] - 1 if i + 1 < len(detected) else total_pages
-                chapter_ranges.append((t_clean, start_pg, max(start_pg, end_pg)))
+                chapter_ranges.append((t_clean, start_pg, max(start_pg, end_pg), ""))
 
     # Fallback 3: Chunk by ~14 pages (or single chapter if <= 18 pages)
     if not chapter_ranges:
         if total_pages <= 18:
-            chapter_ranges = [(raw_title or "Complete Text", 1, total_pages)]
+            chapter_ranges = [(raw_title or "Complete Text", 1, total_pages, "")]
         else:
             chunk = 14
             part_num = 1
             for start_pg in range(1, total_pages + 1, chunk):
                 end_pg = min(total_pages, start_pg + chunk - 1)
-                chapter_ranges.append((f"Part {part_num} (pp. {start_pg}–{end_pg})", start_pg, end_pg))
+                chapter_ranges.append((f"Part {part_num} (pp. {start_pg}–{end_pg})", start_pg, end_pg, ""))
                 part_num += 1
 
             if not raw_title:
@@ -1195,7 +1540,7 @@ def extract_pdf_with_fitz(pdf_path: str, out_dir: str = None) -> dict:
             if best[0]:
                 raw_title = best[0]
                 if len(chapter_ranges) == 1:
-                    chapter_ranges[0] = (raw_title, chapter_ranges[0][1], chapter_ranges[0][2])
+                    chapter_ranges[0] = (raw_title, chapter_ranges[0][1], chapter_ranges[0][2], chapter_ranges[0][3])
         except Exception:
             pass
 
@@ -1203,7 +1548,7 @@ def extract_pdf_with_fitz(pdf_path: str, out_dir: str = None) -> dict:
     hit_article_end = False
     max_content_page = 1
 
-    for idx, (ch_raw_title, start_pg, end_pg) in enumerate(chapter_ranges):
+    for idx, (ch_raw_title, start_pg, end_pg, part_lbl) in enumerate(chapter_ranges):
         if hit_article_end:
             break
         paragraphs = []
@@ -1543,9 +1888,15 @@ def extract_pdf_with_fitz(pdf_path: str, out_dir: str = None) -> dict:
                     and len(plain_merged) < 130
                     and not plain_merged.endswith(".")
                 )
+                is_italic_subhead = (
+                    not is_subhead
+                    and bool(re.fullmatch(r"<em>[^<]+</em>", merged))
+                    and is_standalone_italic_heading(plain_merged)
+                )
                 is_bullet = bool(re.match(r"^[-•▪◦]\s+", plain_merged))
                 is_blockquote = (
                     not is_subhead
+                    and not is_italic_subhead
                     and not is_bullet
                     and (bx0 > base_x0 + 20)
                     and (median_size - max_span_size >= -0.5)
@@ -1556,7 +1907,7 @@ def extract_pdf_with_fitz(pdf_path: str, out_dir: str = None) -> dict:
                     folio_tag = f'<span class="folio-marker" data-page="{pg_1}" title="Page {pg_1}">p. {pg_1}</span>'
                     folio_inserted_for_page = True
 
-                if is_subhead:
+                if is_subhead or is_italic_subhead:
                     if carry_para:
                         paragraphs.append({
                             "type": carry_para["type"],
@@ -1565,7 +1916,7 @@ def extract_pdf_with_fitz(pdf_path: str, out_dir: str = None) -> dict:
                         })
                         carry_para = None
                     paragraphs.append({
-                        "type": "subhead",
+                        "type": "subhead3" if is_italic_subhead else "subhead",
                         "html": html.escape(plain_merged),
                         "page": pg_1,
                     })
@@ -1629,17 +1980,45 @@ def extract_pdf_with_fitz(pdf_path: str, out_dir: str = None) -> dict:
         ch_label = chapter_word_label(ch_num)
         clean_title = ch_raw_title
         m_head = re.match(
-            r"^(chapter|part|section)\s+([0-9ivxlcdm]+|[a-z-]+)\s*[:.\-–—]+\s*(.+)$",
+            r"^(chapter|part|appendix|section)\s+([0-9ivxlcdm]+|[a-z-]+)\s*[:.\-–—]+\s*(.+)$",
+            ch_raw_title,
+            re.I,
+        )
+        m_front = re.match(
+            r"^(preface|foreword|introduction|prologue|epilogue|afterword|conclusion|acknowledgements?|acknowledgments?|glossary)(?:\s*[:.\-–—]+\s*(.+))?$",
             ch_raw_title,
             re.I,
         )
         if m_head:
             ch_label = f"{m_head.group(1).title()} {m_head.group(2)}"
             clean_title = m_head.group(3).strip()
+        elif m_front:
+            ch_label = m_front.group(1).title()
+            clean_title = (m_front.group(2) or m_front.group(1).title()).strip()
+        elif re.match(r"^one\s+more\s+thing\b", ch_raw_title, re.I):
+            ch_label = "Epilogue"
+            clean_title = ch_raw_title
+
+        # Strip redundant leading split-line chapter title subheads at start of PDF chapter
+        norm_ct = re.sub(r"[^a-z0-9]+", "", clean_title.lower())
+        drop_k = 0
+        acc_ct = ""
+        while drop_k < min(len(paragraphs), 5) and paragraphs[drop_k].get("type") == "subhead":
+            pl_s = re.sub(r"[^a-z0-9]+", "", strip_tags(paragraphs[drop_k].get("html", "")).lower())
+            if norm_ct and pl_s and norm_ct.startswith(acc_ct + pl_s):
+                acc_ct += pl_s
+                drop_k += 1
+                if acc_ct == norm_ct:
+                    break
+            else:
+                break
+        if drop_k > 0:
+            paragraphs = paragraphs[drop_k:]
 
         chapters.append({
             "slug": f"chapter-{ch_num}",
             "num": ch_num,
+            "partLabel": part_lbl,
             "chapterLabel": ch_label,
             "title": clean_title or ch_label,
             "shortTitle": make_short_title(clean_title, ch_label),
