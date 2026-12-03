@@ -50,7 +50,7 @@
   --line-height: 1.74;
   --measure: 52rem;
   --bar-height: 52px;
-  --left-rail-w: clamp(20.5rem, 21vw, 24rem);
+  --left-rail-w: clamp(14.5rem, 20vw, 24rem);
   --right-rail-w: 22.5rem;
 }
 
@@ -298,7 +298,7 @@ body {
   font-weight: 700;
 }
 
-@media (min-width: 72rem) {
+@media (min-width: 54rem) {
   .bar-btn--notes-toggle {
     display: none;
   }
@@ -557,8 +557,9 @@ body {
   display: grid;
   grid-template-columns: var(--left-rail-w) minmax(0, 1fr) var(--right-rail-w);
   align-items: start;
-  max-width: 128rem;
-  margin: 0 auto;
+  width: 100%;
+  max-width: none;
+  margin: 0;
 }
 
 .left-rail,
@@ -1940,11 +1941,11 @@ mark.find-hit.is-current { background: var(--highlight-active); color: #111; out
 .colophon__pub { margin: 0; font-size: 0.76rem; line-height: 1.5; color: var(--ink-muted); }
 .colophon__top { font-family: var(--font-mono); font-size: 0.76rem; color: var(--accent); text-decoration: none; }
 
-/* Responsive Drawers (< 1152px) */
+/* Responsive Drawers (< 864px) */
 .drawer-backdrop { position: fixed; inset: 0; z-index: 210; background: rgba(12, 10, 8, 0.45); }
 .drawer-backdrop[hidden] { display: none !important; }
 
-@media (max-width: 71.99rem) {
+@media (max-width: 53.99rem) {
   .workspace-layout { grid-template-columns: minmax(0, 1fr); }
   .rail-close-btn { display: inline-block; }
 

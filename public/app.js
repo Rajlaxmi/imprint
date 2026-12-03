@@ -722,8 +722,10 @@
   const aiChatExpandBtn = document.getElementById("aiChatExpandBtn");
 
   function clampRightRailPx(px) {
-    const maxAllowed = Math.max(360, Math.floor(window.innerWidth * 0.66));
-    return Math.max(300, Math.min(maxAllowed, Math.round(px)));
+    const leftApprox = prefs.leftRail === "hide" ? 0 : Math.min(384, Math.max(232, Math.round(window.innerWidth * 0.2)));
+    const maxByCenter = window.innerWidth - leftApprox - 380;
+    const maxAllowed = Math.max(255, Math.min(Math.floor(window.innerWidth * 0.65), maxByCenter));
+    return Math.max(255, Math.min(maxAllowed, Math.round(px)));
   }
 
   function applyPrefs() {
@@ -740,7 +742,10 @@
       leftRailToggle.title = showLeft ? "Hide Chapter Sections sidebar" : "Show Chapter Sections sidebar";
     }
 
-    const rawPx = Number(prefs.rightRailPx) || RAIL_SIZE_PRESETS[prefs.rightRailSize] || RAIL_SIZE_PRESETS.default;
+    const isDefaultPreset = !prefs.rightRailPx && (prefs.rightRailSize || "default") === "default";
+    const defaultResponsivePx =
+      window.innerWidth < 1260 ? Math.max(260, Math.round(window.innerWidth * 0.25)) : RAIL_SIZE_PRESETS.default;
+    const rawPx = Number(prefs.rightRailPx) || (isDefaultPreset ? defaultResponsivePx : RAIL_SIZE_PRESETS[prefs.rightRailSize]) || RAIL_SIZE_PRESETS.default;
     const effectivePx = clampRightRailPx(rawPx);
     root.style.setProperty("--right-rail-w", `${effectivePx}px`);
 
@@ -861,7 +866,7 @@
   });
 
   function isDesktopRails() {
-    return window.matchMedia("(min-width: 72rem)").matches;
+    return window.matchMedia("(min-width: 54rem)").matches;
   }
 
   function closeMobileDrawers() {

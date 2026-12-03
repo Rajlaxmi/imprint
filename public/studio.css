@@ -8,7 +8,7 @@
   --body-size: 1.02rem;
   --line-height: 1.62;
   --measure: 52rem;
-  --left-rail-w: clamp(20.5rem, 21vw, 24rem);
+  --left-rail-w: clamp(14.5rem, 20vw, 24rem);
   --right-rail-w: 22.5rem;
 }
 
@@ -22,8 +22,9 @@ html[data-width="book"] { --measure: 52rem; }
 html[data-width="wide"] { --measure: 64rem; }
 
 .workspace-layout {
-  max-width: 128rem;
-  margin: 0 auto;
+  width: 100%;
+  max-width: none;
+  margin: 0;
 }
 
 .reader-bar__inner {
@@ -1586,7 +1587,7 @@ html[data-view="index"] #rightRailToggle {
   padding: 0 0.44rem;
 }
 
-@media (max-width: 71.99rem) {
+@media (max-width: 53.99rem) {
   .rail-collapse-btn {
     display: none;
   }
@@ -1595,7 +1596,7 @@ html[data-view="index"] #rightRailToggle {
   }
 }
 
-@media (min-width: 72rem) {
+@media (min-width: 54rem) {
   html[data-left-rail="hide"] .workspace-layout {
     grid-template-columns: 0px minmax(0, 1fr) var(--right-rail-w);
   }
@@ -1617,7 +1618,7 @@ html[data-view="index"] #rightRailToggle {
   position: sticky;
 }
 
-@media (max-width: 71.99rem) {
+@media (max-width: 53.99rem) {
   .right-rail {
     position: fixed;
   }
