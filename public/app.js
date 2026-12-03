@@ -474,7 +474,13 @@
   }
 
   function renderLatexToHTML(tex, displayMode = false) {
-    const cleanTex = String(tex || "").trim();
+    const cleanTex = String(tex || "")
+      .replace(/&lt;/g, "<")
+      .replace(/&gt;/g, ">")
+      .replace(/&quot;/g, '"')
+      .replace(/&#39;|&#x27;|&apos;/g, "'")
+      .replace(/&amp;/g, "&")
+      .trim();
     if (!cleanTex) return "";
     if (window.katex && typeof window.katex.renderToString === "function") {
       try {
@@ -489,6 +495,15 @@
     }
     const fb = fallbackLatexToHTML(cleanTex);
     return displayMode ? `<div class="md-math-block">${fb}</div>` : fb;
+  }
+
+  function renderProseMathHTML(htmlStr) {
+    if (!htmlStr || (htmlStr.indexOf("\\(") === -1 && htmlStr.indexOf("\\[") === -1)) {
+      return String(htmlStr || "");
+    }
+    return String(htmlStr)
+      .replace(/\\\[([\s\S]+?)\\\]/g, (_, m1) => `<div class="md-math-block">${renderLatexToHTML(m1, true)}</div>`)
+      .replace(/\\\(([\s\S]+?)\\\)/g, (_, m1) => renderLatexToHTML(m1, false));
   }
 
   function renderMathInHtmlSnippet(htmlStr) {
@@ -1807,8 +1822,11 @@
     book_mwy5oppp_jdw6: "inference-engineering",
     book_mwy3rps2_3m7s: "datacenters-2027",
     book_mwx3vid0_0fi5: "holy-shit",
+    book_mwx7ms93_ixym: "holy-shit",
     "debt-the-first-5000-years": "debt-5000-years",
     debt: "debt-5000-years",
+    "end-to-end-4-bit-training": "end-to",
+    "end-to-end-4-bit": "end-to",
   };
 
   function resolveCanonicalBookId(rawId) {
@@ -2046,8 +2064,13 @@
               .map((p, relIdx) => {
                 const absParaIdx = pStartIdx + relIdx;
                 if (p.type === "figure" && p.src) {
-                  const capHtml = p.caption
-                    ? `<figcaption class="pdf-figure__caption">${escapeHTML(p.caption)}</figcaption>`
+                  const capInner = p.captionHtml
+                    ? renderProseMathHTML(stripFolioSpans(p.captionHtml))
+                    : p.caption
+                    ? escapeHTML(p.caption)
+                    : "";
+                  const capHtml = capInner
+                    ? `<figcaption class="pdf-figure__caption">${capInner}</figcaption>`
                     : "";
                   return `<figure class="pdf-figure" data-para-idx="${absParaIdx}">
                     <a href="${escapeHTML(p.src)}" target="_blank" rel="noopener noreferrer" class="pdf-figure__link" title="Click to inspect full-resolution figure">
@@ -2061,59 +2084,68 @@
                 if (p.type === "table" && Array.isArray(p.rows)) {
                   const headRows = p.rows.filter((r) => r.header);
                   const bodyRows = p.rows.filter((r) => !r.header);
+                  const tCapHtml = p.caption
+                    ? `<caption class="prose-table__caption">${escapeHTML(p.caption)}</caption>`
+                    : "";
                   const theadHtml = headRows.length
                     ? `<thead>${headRows
                         .map(
                           (r) =>
-                            `<tr>${(r.cells || []).map((c) => `<th scope="col">${c}</th>`).join("")}</tr>`
+                            `<tr>${(r.cells || [])
+                              .map((c) => `<th scope="col">${renderProseMathHTML(c)}</th>`)
+                              .join("")}</tr>`
                         )
                         .join("")}</thead>`
                     : "";
                   const tbodyHtml = bodyRows.length
                     ? `<tbody>${bodyRows
-                        .map((r) => `<tr>${(r.cells || []).map((c) => `<td>${c}</td>`).join("")}</tr>`)
+                        .map(
+                          (r) =>
+                            `<tr>${(r.cells || []).map((c) => `<td>${renderProseMathHTML(c)}</td>`).join("")}</tr>`
+                        )
                         .join("")}</tbody>`
                     : "";
                   return `<div class="prose-table-wrap" data-para-idx="${absParaIdx}">
-                    <table class="prose-table">${theadHtml}${tbodyHtml}</table>
+                    <table class="prose-table">${tCapHtml}${theadHtml}${tbodyHtml}</table>
                   </div>`;
                 }
                 if ((p.type === "ul" || p.type === "ol") && Array.isArray(p.items)) {
                   const listTag = p.type === "ol" ? "ol" : "ul";
                   const cls = p.type === "ol" ? "prose-list prose-list--ordered" : "prose-list";
                   return `<${listTag} class="${cls}" data-para-idx="${absParaIdx}">${p.items
-                    .map((it) => `<li>${it}</li>`)
+                    .map((it) => `<li>${renderProseMathHTML(stripFolioSpans(it))}</li>`)
                     .join("")}</${listTag}>`;
                 }
                 const cleanP = stripFolioSpans(p.html);
+                const mathP = renderProseMathHTML(cleanP);
                 if (p.type === "code") {
                   return `<pre class="prose-pre" data-para-idx="${absParaIdx}"><code>${p.html}</code></pre>`;
                 }
                 if (p.type === "subhead") {
-                  return `<h2 class="section-subhead" data-para-idx="${absParaIdx}">${cleanP}</h2>`;
+                  return `<h2 class="section-subhead" data-para-idx="${absParaIdx}">${mathP}</h2>`;
                 }
                 if (p.type === "subhead3") {
-                  return `<h3 class="section-subhead3" data-para-idx="${absParaIdx}">${cleanP}</h3>`;
+                  return `<h3 class="section-subhead3" data-para-idx="${absParaIdx}">${mathP}</h3>`;
                 }
                 if (p.type === "raw_html") {
-                  return `<div class="${escapeHTML(p.className || "prose-custom-block")}" data-para-idx="${absParaIdx}">${cleanP}</div>`;
+                  return `<div class="${escapeHTML(p.className || "prose-custom-block")}" data-para-idx="${absParaIdx}">${mathP}</div>`;
                 }
                 if (p.type === "blockquote") {
-                  return `<blockquote class="prose-quote" data-para-idx="${absParaIdx}"><p>${cleanP}</p></blockquote>`;
+                  return `<blockquote class="prose-quote" data-para-idx="${absParaIdx}"><p>${mathP}</p></blockquote>`;
                 }
                 if (!firstProseSeenInSection) {
                   firstProseSeenInSection = true;
                   if (sIdx === 0) {
-                    return `<p class="lead-paragraph" data-para-idx="${absParaIdx}">${decorateOpeningParagraphHTML(
-                      cleanP
+                    return `<p class="lead-paragraph" data-para-idx="${absParaIdx}">${renderProseMathHTML(
+                      decorateOpeningParagraphHTML(cleanP)
                     )}</p>`;
                   }
-                  return `<p class="section-open" data-para-idx="${absParaIdx}">${cleanP}</p>`;
+                  return `<p class="section-open" data-para-idx="${absParaIdx}">${mathP}</p>`;
                 }
                 if (p.noIndent) {
-                  return `<p class="no-indent" data-para-idx="${absParaIdx}">${cleanP}</p>`;
+                  return `<p class="no-indent" data-para-idx="${absParaIdx}">${mathP}</p>`;
                 }
-                return `<p data-para-idx="${absParaIdx}">${cleanP}</p>`;
+                return `<p data-para-idx="${absParaIdx}">${mathP}</p>`;
               })
               .join("\n");
 
@@ -2938,7 +2970,9 @@
     const parent = node.parentElement;
     if (!parent) return true;
     return Boolean(
-      parent.closest(".folio-marker, .note-ref, .chapter-source-ref, .endnotes__back, .section-visual, .book-figure, .stage-ch-bar, .chapter-pager, script, style")
+      parent.closest(
+        ".folio-marker, .note-ref, .katex-mathml, .chapter-source-ref, .endnotes__back, .section-visual, .book-figure, .stage-ch-bar, .chapter-pager, script, style"
+      )
     );
   }
 

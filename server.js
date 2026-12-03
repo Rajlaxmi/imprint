@@ -100,8 +100,11 @@ const LEGACY_BOOK_ID_MAP = {
   book_mwy5oppp_jdw6: "inference-engineering",
   book_mwy3rps2_3m7s: "datacenters-2027",
   book_mwx3vid0_0fi5: "holy-shit",
+  book_mwx7ms93_ixym: "holy-shit",
   "debt-the-first-5000-years": "debt-5000-years",
   debt: "debt-5000-years",
+  "end-to-end-4-bit-training": "end-to",
+  "end-to-end-4-bit": "end-to",
 };
 
 function sanitizeBookId(id) {
@@ -131,10 +134,18 @@ function slugifyBookTitle(rawTitle) {
     .split(/\s+/)
     .filter(Boolean);
 
-  // Collapse repeated phrase/word runs (e.g. "holy shit holy shit...") and take up to 5 words
+  // Collapse repeated phrase/word runs (e.g. "holy shit holy shit...") without truncating "end-to-end"
   const deduped = [];
-  for (const w of rawWords) {
-    if (deduped.length >= 2 && deduped[0] === w && rawWords.length >= 4) break;
+  for (let i = 0; i < rawWords.length; i++) {
+    const w = rawWords[i];
+    if (
+      deduped.length >= 2 &&
+      deduped[0] === w &&
+      rawWords[i + 1] === deduped[1] &&
+      rawWords.length >= 4
+    ) {
+      break;
+    }
     if (deduped[deduped.length - 1] !== w) deduped.push(w);
     if (deduped.length >= 5) break;
   }
@@ -375,21 +386,70 @@ function removeBookFromPublicLibrary(bookId) {
   } catch (_) {}
 }
 
+function mergeStateObjects(baseState, incomingState, bookId) {
+  const out = { chapters: { ...(baseState?.chapters || {}) } };
+  for (const [chSlug, incCh] of Object.entries(incomingState?.chapters || {})) {
+    const curCh = out.chapters[chSlug] || { annotations: [], chatMessages: [] };
+    const annMap = new Map();
+    for (const a of [...(curCh.annotations || []), ...(incCh.annotations || [])]) {
+      if (a && a.id) annMap.set(a.id, { ...a, bookId });
+    }
+    const msgMap = new Map();
+    for (const m of [...(curCh.chatMessages || []), ...(incCh.chatMessages || [])]) {
+      if (m && m.id) msgMap.set(m.id, { ...m, bookId });
+    }
+    out.chapters[chSlug] = {
+      annotations: Array.from(annMap.values()).sort((a, b) => (a.createdAt || 0) - (b.createdAt || 0)),
+      chatMessages: Array.from(msgMap.values()).sort((a, b) => (a.createdAt || 0) - (b.createdAt || 0)),
+    };
+  }
+  return out;
+}
+
 function hydrateDataFromPublicLibraryAndSync() {
   try {
-    // 1. If a fresh clone has books in public/library/ missing from data/books/, seed data/books/
+    // 1. Seed missing books from public/library/ and merge any pulled state.json updates into data/books/
     if (fs.existsSync(PUBLIC_MANIFEST_PATH)) {
       const manifest = JSON.parse(fs.readFileSync(PUBLIC_MANIFEST_PATH, "utf8"));
       for (const entry of manifest.books || []) {
-        const id = sanitizeBookId(entry.id);
-        if (!id || fs.existsSync(bookJsonPath(id))) continue;
+        const rawEntryId = String(entry.id || "").trim();
+        const id = sanitizeBookId(rawEntryId);
+        if (!id) continue;
+
+        // If manifest entry was a legacy alias (e.g. book_mwx7ms93_ixym -> holy-shit), remove stale legacy dir
+        const rawPubDir = path.join(PUBLIC_LIB_DIR, rawEntryId);
+        if (rawEntryId.toLowerCase() !== id && fs.existsSync(rawPubDir)) {
+          const legacyStatePath = path.join(rawPubDir, "state.json");
+          if (fs.existsSync(legacyStatePath) && fs.existsSync(bookJsonPath(id))) {
+            try {
+              const legState = JSON.parse(fs.readFileSync(legacyStatePath, "utf8"));
+              const mergedLeg = mergeStateObjects(readBookState(id), legState, id);
+              fs.writeFileSync(bookStatePath(id), JSON.stringify(mergedLeg, null, 2), "utf8");
+            } catch (_) {}
+          }
+          fs.rmSync(rawPubDir, { recursive: true, force: true });
+          continue;
+        }
+
         const pubDir = path.join(PUBLIC_LIB_DIR, id);
         const pubBookFile = path.join(pubDir, "book.json");
+        const pubStateFile = path.join(pubDir, "state.json");
+
+        if (fs.existsSync(bookJsonPath(id))) {
+          if (fs.existsSync(pubStateFile)) {
+            try {
+              const pubState = JSON.parse(fs.readFileSync(pubStateFile, "utf8"));
+              const merged = mergeStateObjects(readBookState(id), pubState, id);
+              fs.writeFileSync(bookStatePath(id), JSON.stringify(merged, null, 2), "utf8");
+            } catch (_) {}
+          }
+          continue;
+        }
+
         if (!fs.existsSync(pubBookFile)) continue;
         const dstDir = bookDir(id);
         fs.mkdirSync(dstDir, { recursive: true });
         fs.copyFileSync(pubBookFile, bookJsonPath(id));
-        const pubStateFile = path.join(pubDir, "state.json");
         if (fs.existsSync(pubStateFile)) {
           fs.copyFileSync(pubStateFile, bookStatePath(id));
         }

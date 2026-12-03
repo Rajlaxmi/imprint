@@ -700,12 +700,27 @@ html[data-theme="night"] .pdf-figure {
   color: var(--vermilion-deep);
 }
 
-/* KaTeX Math Rendering Inside AI Chat, Pinned Notes & Endnotes */
+/* KaTeX Math Rendering Inside Chapter Prose, AI Chat, Pinned Notes & Endnotes */
+.chapter-section .katex,
+.pdf-figure__caption .katex,
+.prose-table .katex,
 .md-prose .katex,
 .rail-endnotes-list .katex,
 .endnotes__body .katex {
-  font-size: 1.04em;
+  font-size: 1.03em;
   line-height: 1.2;
+}
+
+.prose-table__caption {
+  caption-side: top;
+  text-align: left;
+  font-family: var(--font-sans);
+  font-size: 0.8rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  color: var(--ink);
+  padding: 0.55rem 0.75rem 0.45rem;
+  border-bottom: 1px solid var(--border);
 }
 
 .md-math-block {
@@ -716,8 +731,9 @@ html[data-theme="night"] .pdf-figure {
   max-width: 100%;
 }
 
+.chapter-section .katex-display,
 .md-prose .katex-display {
-  margin: 0.25rem 0;
+  margin: 0.4rem 0;
   overflow-x: auto;
   overflow-y: hidden;
 }

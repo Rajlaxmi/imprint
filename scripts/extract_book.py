@@ -2380,6 +2380,80 @@ def select_main_content_node(root: DomNode) -> DomNode:
     return best_node
 
 
+def _preprocess_scientific_web_html(raw_html: str):
+    """
+    Normalize pre-rendered KaTeX spans (`<span class="katex">...<annotation encoding="application/x-tex">`)
+    into `\\(...\\)` / `\\[...\\]`, strip `<noscript>` / toggle buttons, convert `N checkmarks` screenreader
+    labels to `✓`, and extract inline Tufte/Distill sidenotes (`<span class="...sidenote...">`) into
+    numbered endnote placeholders.
+    """
+    sidenotes = []
+
+    s = re.sub(r"<noscript\b[^>]*>[\s\S]*?</noscript>", "", raw_html, flags=re.I)
+    s = re.sub(r'<label\b[^>]*class="[^"]*sidenote-number[^"]*"[^>]*>[\s\S]*?</label>', "", s, flags=re.I)
+    s = re.sub(r'<input\b[^>]*class="[^"]*margin-toggle[^"]*"[^>]*/?>', "", s, flags=re.I)
+    s = re.sub(r'<span\b[^>]*class="[^"]*sidenote-citation-separator[^"]*"[^>]*>[\s\S]*?</span>', "", s, flags=re.I)
+
+    def repl_checkmarks(m):
+        cnt = int(m.group(1))
+        return "✓" * cnt if cnt > 0 else "—"
+
+    s = re.sub(
+        r'<span\b[^>]*class="[^"]*priority-screenreader[^"]*"[^>]*>\s*(\d+)\s*checkmarks?\s*</span>',
+        repl_checkmarks,
+        s,
+        flags=re.I,
+    )
+
+    # Convert <span class="katex-display"> and <span class="katex"> using <annotation encoding="application/x-tex">
+    def repl_katex_math(m):
+        block = m.group(0)
+        is_disp = "katex-display" in block[:80]
+        ann = re.search(r'<annotation\b[^>]*encoding="application/x-tex"[^>]*>([\s\S]*?)</annotation>', block, re.I)
+        if not ann:
+            return block
+        tex = html.unescape(ann.group(1)).strip()
+        return f"\\[{html.escape(tex)}\\]" if is_disp else f"\\({html.escape(tex)}\\)"
+
+    s = re.sub(
+        r'<span\b[^>]*class="[^"]*katex-display[^"]*"[^>]*>[\s\S]*?<span\b[^>]*class="[^"]*katex-html[^"]*"[\s\S]*?</span>\s*</span>\s*</span>',
+        repl_katex_math,
+        s,
+        flags=re.I,
+    )
+    # Handle <math>...</math> + adjacent <span class="katex-html">...</span>
+    def repl_math_and_katex_html(m):
+        ann = re.search(r'<annotation\b[^>]*encoding="application/x-tex"[^>]*>([\s\S]*?)</annotation>', m.group(1), re.I)
+        if not ann:
+            return m.group(0)
+        tex = html.unescape(ann.group(1)).strip()
+        return f"\\({html.escape(tex)}\\)"
+
+    s = re.sub(
+        r"(<math\b[\s\S]*?</math>)\s*<span\b[^>]*class=\"[^\"]*katex-html[^\"]*\"[^>]*>(?:<span\b[^>]*>(?:<span\b[^>]*>[\s\S]*?</span>|[^<])*</span>|[^<])*</span>",
+        repl_math_and_katex_html,
+        s,
+        flags=re.I,
+    )
+
+    # Extract simple inline <span ... class="...sidenote...">...</span> (without nested spans) into numbered endnotes
+    def repl_sidenote(m):
+        body = m.group(1).strip()
+        if not strip_tags(body):
+            return ""
+        sidenotes.append(body)
+        idx = len(sidenotes)
+        return f"[[WEBNOTE:{idx}]]"
+
+    s = re.sub(
+        r'<span\b[^>]*class="[^"]*\bsidenote\b[^"]*"[^>]*>((?:(?!</?span\b)[\s\S])*)</span>',
+        repl_sidenote,
+        s,
+        flags=re.I,
+    )
+    return s, sidenotes
+
+
 def extract_html_document(html_path: str) -> dict:
     with open(html_path, "rb") as f:
         raw_html = f.read().decode("utf-8", errors="replace")
@@ -2391,6 +2465,8 @@ def extract_html_document(html_path: str) -> dict:
     end_g = re.search(r"\*\*\*\s*END OF (?:THE|THIS) PROJECT GUTENBERG EBOOK[^*]*\*\*\*", raw_html, re.I)
     if end_g:
         raw_html = raw_html[:end_g.start()]
+
+    raw_html, extracted_sidenotes = _preprocess_scientific_web_html(raw_html)
 
     tree = DomTreeBuilder()
     tree.feed(raw_html)
@@ -2448,8 +2524,57 @@ def extract_html_document(html_path: str) -> dict:
         ch_start = synthetic_page
         words_on_page = 0
         paragraphs = []
+        ch_notes = []
+
+        def inject_webnotes(text_html: str) -> str:
+            def _sub_wn(m):
+                wn_idx = int(m.group(1)) - 1
+                if 0 <= wn_idx < len(extracted_sidenotes):
+                    num = len(ch_notes) + 1
+                    uid = f"en_{ch_num}_{num}"
+                    ch_notes.append({
+                        "uid": uid,
+                        "num": num,
+                        "html": extracted_sidenotes[wn_idx],
+                        "rawText": "",
+                        "anchored": True,
+                        "userAdded": False,
+                    })
+                    return (
+                        f'<sup class="note-ref" data-note-uid="{uid}">'
+                        f'<a href="#ch{ch_num}-note-{num}" id="ch{ch_num}-ref-{num}" '
+                        f'data-note="{num}" aria-label="Note {num}">{num}</a></sup>'
+                    )
+                return ""
+
+            return re.sub(r"\[\[WEBNOTE:(\d+)\]\]", _sub_wn, text_html)
+
         for b_idx, b in enumerate(blks):
-            b_html = re.sub(r"\[\[(?:NOTEREF|FOLIO):[^\]]+\]\]", "", b["html"]).strip()
+            b_type = b["type"]
+            b_html = inject_webnotes(re.sub(r"\[\[(?:NOTEREF|FOLIO):[^\]]+\]\]", "", b.get("html", "")).strip())
+            if b_type == "table" and b.get("rows"):
+                rows = [
+                    {
+                        "header": bool(r.get("header")),
+                        "cells": [inject_webnotes(re.sub(r"\[\[(?:NOTEREF|FOLIO):[^\]]+\]\]", "", c).strip()) for c in r.get("cells", [])],
+                    }
+                    for r in b["rows"]
+                ]
+                paragraphs.append({"type": "table", "rows": rows, "html": b_html})
+                continue
+            if b_type in ("ul", "ol") and b.get("items"):
+                items = [
+                    inject_webnotes(re.sub(r"\[\[(?:NOTEREF|FOLIO):[^\]]+\]\]", "", it).strip())
+                    for it in b["items"]
+                    if strip_tags(it)
+                ]
+                if items:
+                    paragraphs.append({"type": b_type, "items": items, "html": b_html})
+                continue
+            if b_type == "code":
+                if b_html:
+                    paragraphs.append({"type": "code", "html": b_html})
+                continue
             if not strip_tags(b_html):
                 continue
             w_cnt = count_words(b_html)
@@ -2458,7 +2583,7 @@ def extract_html_document(html_path: str) -> dict:
                 if b_idx > 0:
                     synthetic_page += max(1, words_on_page // 310)
                     words_on_page = words_on_page % 310
-            paragraphs.append({"type": b["type"], "html": b_html})
+            paragraphs.append({"type": b_type, "html": b_html})
 
         if not paragraphs:
             continue
@@ -2476,7 +2601,7 @@ def extract_html_document(html_path: str) -> dict:
             "folioEnd": ch_end,
             "wordCount": sum(count_words(p["html"]) for p in paragraphs),
             "paragraphs": paragraphs,
-            "endnotes": [],
+            "endnotes": ch_notes,
         })
 
     if not chapters or sum(c["wordCount"] for c in chapters) < 30:

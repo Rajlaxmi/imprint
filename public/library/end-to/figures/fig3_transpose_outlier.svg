@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 280" width="880" height="280" font-family="system-ui, -apple-system, sans-serif">
+  <rect width="880" height="280" rx="10" fill="#faf7f0" stroke="#dfd8c8" stroke-width="1.5"/>
+  <text x="32" y="34" font-size="12" font-weight="700" fill="#7c7365" letter-spacing="1.2">FIGURE 3 · COARSE 16×16 TILE SCALING VS. 1×16 MICROSCALING UNDER AN OUTLIER</text>
+  <rect x="32" y="52" width="394" height="204" rx="8" fill="#fff" stroke="#27328c" stroke-width="1.4"/>
+  <text x="50" y="78" font-size="14" font-weight="700" fill="#27328c">1×16 Block Scaling (241 / 256 values survive)</text>
+  <text x="50" y="96" font-size="12" fill="#4f4940">Outlier blast radius is contained to its single 1×16 row</text>
+  <g transform="translate(50, 112)">
+    <rect x="0" y="0" width="280" height="18" rx="2" fill="#f3efe6" stroke="#d8d0c0"/>
+    <rect x="92" y="0" width="20" height="18" rx="2" fill="#e12b1d"/>
+    <text x="288" y="13" font-size="11" fill="#b42318">15 neighbors zeroed</text>
+    <rect x="0" y="24" width="280" height="96" rx="3" fill="#3c4ab8" opacity="0.82"/>
+    <text x="140" y="76" text-anchor="middle" font-size="13" font-weight="700" fill="#fff">Other 15 rows (240 values) preserved intact</text>
+  </g>
+  <rect x="454" y="52" width="394" height="204" rx="8" fill="#fff" stroke="#e12b1d" stroke-width="1.4"/>
+  <text x="472" y="78" font-size="14" font-weight="700" fill="#b42318">16×16 Tile Scaling (1 / 256 values survive)</text>
+  <text x="472" y="96" font-size="12" fill="#4f4940">Single outlier dominates the entire 256-element tile scale</text>
+  <g transform="translate(472, 112)">
+    <rect x="0" y="0" width="280" height="120" rx="3" fill="#f3efe6" stroke="#d8d0c0" stroke-dasharray="4 3"/>
+    <rect x="92" y="0" width="20" height="18" rx="2" fill="#e12b1d"/>
+    <text x="140" y="72" text-anchor="middle" font-size="13" font-weight="700" fill="#b42318">255 surrounding elements round down to 0</text>
+  </g>
+</svg>

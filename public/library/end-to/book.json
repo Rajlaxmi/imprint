@@ -1,385 +1,48 @@
 {
   "id": "end-to",
   "title": "End-to-End 4-Bit Training",
-  "subtitle": "",
-  "author": "Thinking Machines Lab",
-  "publisherMeta": "TECHNICAL EDITION",
-  "pubDate": "2025",
+  "subtitle": "Connectionism Technical Report",
+  "author": "Jack Cook · Thinking Machines Lab",
+  "publisherMeta": "THINKING MACHINES LAB",
+  "pubDate": "NOV 2026",
   "balanceDue": "OPEN ACCESS",
-  "tagline": "“HOW CAN WE BENEFIT FROM FASTER ARITHMETIC WITHOUT INTRODUCING ERRORS THAT ”",
+  "tagline": "“FASTER ARITHMETIC WITHOUT IMPAIRING LEARNING.”",
   "sourceFormat": "web",
   "sourceUrl": "https://thinkingmachines.ai/blog/end-to-end-4-bit-training/",
-  "originalFilename": "",
+  "originalFilename": "end-to-end-4-bit-training.html",
   "totalPages": 12,
-  "wordCount": 3419,
+  "wordCount": 3162,
+  "chapterCount": 1,
   "createdAt": 1796336667218,
-  "updatedAt": 1796336723293,
+  "updatedAt": 1796338495831,
+  "mastheadEnriched": true,
   "job": {
     "status": "ready",
     "readable": true,
     "comicMode": "all",
-    "percent": 100,
+    "completedSteps": 6,
+    "totalSteps": 6,
     "comicsDone": 4,
     "comicsTotal": 4,
-    "phase": "Complete — Full text, SVG concept diagrams & Story Comics saved in browser."
+    "chaptersExtracted": 1,
+    "percent": 100,
+    "phase": "Complete — Full prose, KaTeX equations, 7 figures, 2 tables, 17 endnotes & 4 Story Comics verified."
   },
   "chapters": [
     {
       "slug": "chapter-1",
       "num": 1,
-      "chapterLabel": "Chapter One",
+      "partLabel": "",
+      "chapterLabel": "Technical Report",
       "title": "End-to-End 4-Bit Training",
+      "tocTitle": "End-to-End 4-Bit Training",
       "shortTitle": "End-to-End 4-Bit Training",
-      "folioStart": 1,
-      "folioEnd": 12,
-      "wordCount": 3419,
-      "paragraphs": [
-        {
-          "type": "p",
-          "html": "Claude Monet’s <a href=\"https://commons.wikimedia.org/wiki/File:The_Seine_at_V%C3%A9theuil_MET_DT1886.jpg\" target=\"_blank\" rel=\"noopener noreferrer\" class=\"prose-link\"><em>The Seine at Vétheuil</em></a>, “quantized” to 16 colors"
-        },
-        {
-          "type": "p",
-          "html": "Training large language models involves calculating and storing a lot of numbers. Using fewer bits for each value reduces memory usage and allows GPUs to perform calculations faster. However, there is a tradeoff: fewer bits also mean fewer representable numbers, leading to more aggressive rounding. Lower-precision representations ultimately hurt accuracy by adding error to the calculations."
-        },
-        {
-          "type": "p",
-          "html": "For example, suppose we want to store the number 3.2, but the nearest values our numerical format can represent are 3 and 4. Rounding to 3 introduces a <em>quantization error</em> of −0.2-0.2−0.2, the difference between the actual value and the one that can be represented in the quantized format. A single error like this may seem small, but these errors accumulate over training as rounding happens repeatedly across layers and optimization steps, which can impair the learning process."
-        },
-        {
-          "type": "p",
-          "html": "This is the central challenge of low-precision training: how can we benefit from faster arithmetic without introducing errors that interfere with learning?"
-        },
-        {
-          "type": "p",
-          "html": "We manage this tradeoff through our use of three key numerical formats during training: BF16, MXFP8, and NVFP4. Each format’s precision is fixed, but its speed depends on the hardware being used. We train on NVIDIA’s Grace Blackwell Ultra platform, the GB300, which is designed to optimize matrix multiplications with NVFP4. Notably, NVFP4 is stored with 3.6x fewer bits than BF16, but it runs up to 6x faster on GB300s."
-        },
-        {
-          "type": "p",
-          "html": "The NVFP4 acceleration on GB300s is very useful in high-volume inference, where the tradeoff leans in favor of speed. But compared to BF16 and MXFP8, the format greatly increases quantization error. This error matters more at different stages of training, and the tradeoff must be considered for each one separately: forward and backward passes in pretraining and supervised fine-tuning (SFT), sampling and training in reinforcement learning (RL)."
-        },
-        {
-          "type": "p",
-          "html": "Speed matters most in high-volume steps: pretraining, which runs on trillions of tokens, and RL sampling, which generates tens of thousands of tokens in each rollout. Each sampled token also requires loading the model’s weights from global memory, the cost of which scales with the number of bits needed to store the weights."
-        },
-        {
-          "type": "p",
-          "html": "The backward passes that update the weights average over many tokens in a batch, which dilutes the impact of randomly distributed rounding errors. However, backward passes are very sensitive to quantization bias, introduced when values consistently round up or down during quantization. Instead of averaging out, this bias can compound across layers, samples, and training steps."
-        },
-        {
-          "type": "p",
-          "html": "In training Inkling 2 Small, we made the following decisions:"
-        },
-        {
-          "type": "p",
-          "html": "NVFP4 precision in the expert layers for forward passes, bolstered by a dedicated kernel."
-        },
-        {
-          "type": "p",
-          "html": "MXFP8 precision for backward passes with re-quantization and stochastic rounding, techniques for reducing gradient bias."
-        },
-        {
-          "type": "p",
-          "html": "Quantization techniques for accelerating GPU communications, which alleviated a bottleneck that surfaced after we sped up computation."
-        },
-        {
-          "type": "p",
-          "html": "Inkling 2 Small is the largest model we are aware of that was trained <em>end-to-end</em> with a native 4-bit forward pass. We configure numerics in the same way from the start of pretraining through the final RL rollout. This makes training simpler and eliminates the need for calibration when a quantized checkpoint is delivered at the end of training. In our largest jobs, this recipe provides us with an 8% wall-clock speedup in pretraining and a 20% speedup in RL over full MXFP8 training. In this post, we explain the details that made this possible."
-        },
-        {
-          "type": "subhead",
-          "html": "Choosing a target for quantization"
-        },
-        {
-          "type": "p",
-          "html": "Ideally, we would like to reduce precision where it has the least effect on model accuracy, while offering a substantial overall speedup. The layers that best fit this profile are Mixture of Experts (MoE) layers, which are computationally expensive and empirically tend to harm accuracy less than other layers when quantized."
-        },
-        {
-          "type": "p",
-          "html": "Earlier this year, we implemented full MXFP8 training of our MoE layers and found it barely affected our model’s compute efficiency (CE), a measure of how training and evaluation losses change when a new technique is introduced.<a href=\"https://arxiv.org/abs/2506.08027\" target=\"_blank\" rel=\"noopener noreferrer\" class=\"prose-link\">Recipes for Pre-training LLMs with MXFP8</a>, Mishra et al., 2025, <a href=\"https://arxiv.org/abs/2001.08361\" target=\"_blank\" rel=\"noopener noreferrer\" class=\"prose-link\">Scaling Laws for Neural Language Models</a>, Kaplan et al., 2020 However, our initial experiments with full NVFP4 training resulted in very large hits to our model’s CE, degrading accuracy beyond what we were willing to accept."
-        },
-        {
-          "type": "p",
-          "html": "When isolating the effects of NVFP4 quantization in the forward and backward passes, we found that focusing on the forward pass generally offered better tradeoffs between speed and accuracy. But quantizing just the forward pass carries a number of implications for interactions with the backward pass, GPU communications, and more. To understand these, we’ll first examine how NVFP4 works in detail."
-        },
-        {
-          "type": "subhead",
-          "html": "Low-precision formats on Blackwell"
-        },
-        {
-          "type": "p",
-          "html": "Four bits can represent up to 16 different values: in the case of FP4, these are ±{0,0.5,1,1.5,2,3,4,6}\\pm\\{0, 0.5, 1, 1.5, 2, 3, 4, 6\\}±{0,0.5,1,1.5,2,3,4,6}. The obvious limitation is in representing numbers larger than 6, which is solved by <em>block scaling</em>: storing a scale factor that multiplies all values in a consecutive block. NVFP4 scales each block of 16 consecutive values based on the largest one in the block (in absolute terms). If that value is −54-54−54, for example, it would be represented as −6-6−6 with a scale factor of 9, and every value in the block would be rounded based on that scale."
-        },
-        {
-          "type": "p",
-          "html": "Blackwell GPUs also offer microscaling (MX) formats such as MXFP4 and MXFP8, which scale blocks of 32 values.<a href=\"https://www.opencompute.org/documents/ocp-microscaling-formats-mx-v1-0-spec-final-pdf/\" target=\"_blank\" rel=\"noopener noreferrer\" class=\"prose-link\">OCP Microscaling Formats (MX) Specification</a>, Rouhani et al., 2023 The formats used for these scale factors are different as well: NVFP4 scale factors are E4M3, making them more precise but limited in their range, while MXFP4/MXFP8 scale factors are E8M0, far less precise but able to represent a very wide range of values.E4M3 denotes an 8-bit floating point format with one implicit sign bit, four exponent bits, and three mantissa bits. E8M0 has eight exponent bits, no sign bit, and no mantissa bits. The increased precision offered by NVFP4 scale factors tends to represent input data more accurately in LLM workloads, resulting in less quantization error than MXFP4."
-        },
-        {
-          "type": "p",
-          "html": "The tool below demonstrates how NVFP4 block scaling works, and how it results in quantization error:All figures in this post were made with Inkling 2 Small."
-        },
-        {
-          "type": "p",
-          "html": "96×6=576"
-        },
-        {
-          "type": "p",
-          "html": "Quantization error: −17.7"
-        },
-        {
-          "type": "p",
-          "html": "E4M3 scale factor"
-        },
-        {
-          "type": "p",
-          "html": "(−1₂)<sup>0</sup><sup>₂</sup> × 10₂<sup>(</sup><sup>1101</sup><sup>₂</sup><sup> − </sup><sup>0111</sup><sup>₂</sup><sup>)</sup> × 1.100₂"
-        },
-        {
-          "type": "p",
-          "html": "= 96"
-        },
-        {
-          "type": "p",
-          "html": "E2M1 value"
-        },
-        {
-          "type": "p",
-          "html": "(−1₂)<sup>0</sup><sup>₂</sup> × 10₂<sup>(</sup><sup>11</sup><sup>₂</sup><sup> − </sup><sup>01</sup><sup>₂</sup><sup>)</sup> × 1.1₂"
-        },
-        {
-          "type": "p",
-          "html": "= 6"
-        },
-        {
-          "type": "p",
-          "html": "JavaScript is off, so the bits, field boxes and formulas are the precomputed example (593.7 → 96 × 6 = 576) and won’t edit."
-        },
-        {
-          "type": "p",
-          "html": "This combination of FP4 and FP8 allows NVFP4 to represent magnitudes as low as 2−102^{-10}2−10 and as high as 2688. In practice, we will often want to represent values outside of this range, so NVFP4 is generally used with a second outer-level scale factor which is saved in FP32 and is applied across a very large group of values, such as an entire tensor. This allows each quantized value to be reconstructed as xiFP4×xi//16FP8×xFP32x^{\\text{FP4}}_i \\times x^{\\text{FP8}}_{i//16} \\times x^{\\text{FP32}}xiFP4​×xi//16FP8​×xFP32, which effectively allows us to shift the representable range up or down. Setting xFP32x^{\\text{FP32}}xFP32 to 2, for example, shifts the range of representable magnitudes from [2−10,2688][2^{-10}, 2688][2−10,2688] to [2−9,5376][2^{-9}, 5376][2−9,5376], and setting it to 0.5 shifts the range in the opposite direction."
-        },
-        {
-          "type": "subhead",
-          "html": "Block-scaled backward passes"
-        },
-        {
-          "type": "p",
-          "html": "A forward pass through the network multiplies the quantized activations by the quantized weights: y=xqwqTy = x_q w_q^Ty=xq​wqT​. Computing a dot product with NVFP4 takes blocks of 16 values in a row of xqx_qxq​ and a column of wqTw_q^TwqT​, multiplies the pairs, and then multiplies the sum by the scale of each block."
-        },
-        {
-          "type": "p",
-          "html": "To compute the backward pass, we need to transpose the tensors from the forward pass: dx=gwqdx = g w_qdx=gwq​ and dw=gTxqdw = g^T x_qdw=gTxq​. Now, the blocks take 16 values from <em>columns</em> of xqx_qxq​ and <em>rows</em> of wqTw_q^TwqT​: each value is grouped with 15 different neighbors, resulting in different scale factors and different quantized values represented. The following figure shows the impact of flipping block scaling from rows to columns, which in this case causes the majority of values to be rounded to zero."
-        },
-        {
-          "type": "p",
-          "html": "High precision"
-        },
-        {
-          "type": "p",
-          "html": "A 16×16 tile of high-precision data"
-        },
-        {
-          "type": "p",
-          "html": "NVFP4"
-        },
-        {
-          "type": "p",
-          "html": "256 of 256 values survive: each row group fits its own scale"
-        },
-        {
-          "type": "p",
-          "html": "The large row survives: 19 small values survive too; the other 221 round down to zero"
-        },
-        {
-          "type": "p",
-          "html": "JavaScript is off — the toggle needs it; the view above shows the 1×16 grouping, precomputed."
-        },
-        {
-          "type": "p",
-          "html": "This creates a mismatch between the tensors used in the forward and backward passes, which can lead to inaccurate gradient computation. For weight tensors, a straightforward solution is suggested by NVIDIA: rather than computing scale factors for each 1×16 block, they compute a single scale factor based on the largest value in each 16×16 square tile, keeping the scale factors identical when the tensor is transposed.<a href=\"https://arxiv.org/abs/2509.25149\" target=\"_blank\" rel=\"noopener noreferrer\" class=\"prose-link\">Pretraining Large Language Models with NVFP4</a>, NVIDIA et al., 2025; also see the FP8 formulation in <a href=\"https://arxiv.org/abs/2412.19437\" target=\"_blank\" rel=\"noopener noreferrer\" class=\"prose-link\">DeepSeek-V3 Technical Report</a>, DeepSeek-AI et al., 2024."
-        },
-        {
-          "type": "p",
-          "html": "The main drawback of this approach is that it can cause a lot of values to underflow. Increasing the block size from 16 values to 256 makes it highly sensitive to outliers: a single large value among 256 can push the scale factor up, causing the remaining values to be rounded to zero."
-        },
-        {
-          "type": "p",
-          "html": "High precision"
-        },
-        {
-          "type": "p",
-          "html": "A 16×16 tile of high-precision data"
-        },
-        {
-          "type": "p",
-          "html": "NVFP4"
-        },
-        {
-          "type": "p",
-          "html": "241 of 256 values survive: the outlier’s 1×16 group is rounded down to zero around it"
-        },
-        {
-          "type": "p",
-          "html": "Only the outlier survives: all other values round down to zero"
-        },
-        {
-          "type": "p",
-          "html": "JavaScript is off — the toggle needs it; the view above shows the 1×16 grouping, precomputed."
-        },
-        {
-          "type": "p",
-          "html": "We tried this approach but ultimately found computing scale factors over 16×16 tiles to be too coarse, hurting CE beyond what we were willing to accept. For NVFP4 training to work, we needed to quantize weights with 1×16 scale factors while avoiding the mismatch introduced during a block-scaled transpose."
-        },
-        {
-          "type": "subhead",
-          "html": "Re-quantization with stochastic rounding"
-        },
-        {
-          "type": "p",
-          "html": "The use of 16×16 tiles eliminates the mismatch by enabling bitwise-identical representations between the forward and backward passes — wq=(wqT)Tw_q = (w_q^T)^Twq​=(wqT​)T — but perfect identity isn’t strictly necessary. The important requirement is that the tensors used in the forward and backward passes are equal <em>in expectation</em>: E[wq]=E[(wqT)T]E[w_q] = E[(w_q^T)^T]E[wq​]=E[(wqT​)T]. Preserving the expectation addresses the problem of bias in the backward pass, and loosening the constraint on bitwise equality allows for a few different approaches to the transpose problem posed earlier."
-        },
-        {
-          "type": "p",
-          "html": "We opted for a straightforward solution: de-quantizing tensors from the forward pass, transposing them in higher precision, and then re-quantizing them with <em>stochastic rounding</em> (SR). Unlike standard quantization, also known as round-to-nearest quantization, SR rounds each value up or down probabilistically, in inverse proportion to its distance from each neighbor."
-        },
-        {
-          "type": "p",
-          "html": "For example, let’s assume that the forward pass tensor had a value of 5.4, quantized in a block with scale 9. 5.4 divided by 9 equals 0.6, which rounds to the nearest FP4 value of 0.5. The quantized value used in the forward pass is 4.5, which is now the value we want to recover in the backward pass (in expectation)."
-        },
-        {
-          "type": "p",
-          "html": "We can de-quantize this value to have it represented in high precision, but in the backward pass that value is now grouped in a different block. Let’s take its new scale to be 2. If we were re-quantizing with NVFP4, 4.5÷2=2.254.5 \\div 2 = 2.254.5÷2=2.25 would now need to be quantized to FP4. Deterministic rounding would represent it as a 2, for a quantized value of 2⋅2=42 \\cdot 2 = 42⋅2=4. Stochastic rounding instead rounds it to 2 three quarters of the time and to 3, its nearest neighbor from above, a quarter of the time. The value of 4.5 from the forward pass is preserved in expectation after re-quantizing: 2scale⋅(0.75⋅2+0.25⋅3)=4.52_{\\text{scale}} \\cdot (0.75 \\cdot 2 + 0.25 \\cdot 3) = 4.52scale​⋅(0.75⋅2+0.25⋅3)=4.5. Crucially, stochastic rounding is also hardware-accelerated on Blackwell GPUs."
-        },
-        {
-          "type": "p",
-          "html": "In designing this approach we drew inspiration from TetraJet-v2 and Quartet II, which also re-quantize the tensors from the forward pass.<a href=\"https://arxiv.org/abs/2510.27527\" target=\"_blank\" rel=\"noopener noreferrer\" class=\"prose-link\">TetraJet-v2: Accurate NVFP4 Training for Large Language Models with Oscillation Suppression and Outlier Control</a>, Chen et al., 2025, <a href=\"https://arxiv.org/abs/2601.22813\" target=\"_blank\" rel=\"noopener noreferrer\" class=\"prose-link\">Quartet II: Accurate LLM Pre-Training in NVFP4 by Improved Unbiased Gradient Estimation</a>, Panferov et al., 2026 A benefit of applying SR directly to de-quantized values is that it lets us choose any precision during re-quantization. We found that stochastically re-quantizing weights and activations to MXFP8, and then computing gradients using MXFP8 matrix multiplications, offers the best tradeoff between accuracy and speed."
-        },
-        {
-          "type": "subhead",
-          "html": "Quantized communications"
-        },
-        {
-          "type": "p",
-          "html": "With our new NVFP4 matrix multiplications (GEMMs), our MoE layer’s forward pass should theoretically have gotten about three times faster compared to our MXFP8 implementation. But after reducing precision, we noticed we were running up against a bottleneck: communications during expert parallelism."
-        },
-        {
-          "type": "p",
-          "html": "Since MoE layers are often very large, it is common to split up experts between different GPUs. When computing the MoE layer, a small router decides where each token should go, and tokens are then <em>dispatched</em> to the GPUs containing the routed experts. After completing the GEMMs, the computations of these routed experts are returned to the source GPU and <em>combined</em> to create the MoE layer’s final output. On an NVIDIA GB300 NVL72 system, the tokens will typically be sent over NVLink, which has a bandwidth of 900 GB/s in each direction. At the same time, the NVFP4 GEMMs will run at a speed of up to 15 PFLOPS. Dividing one by the other, each GPU could perform as many as 16,000 floating point operations in the time it takes to receive a single byte. Unless every byte that arrives brings at least that much computation with it, the Tensor Cores sit idle waiting on NVLink."
-        },
-        {
-          "type": "p",
-          "html": "We found this imbalance created bottlenecks where either the MoE GEMMs were unable to execute because they were waiting to receive the dispatched tokens, or the following operation (in Inkling 2 Small, short convolutions) was unable to start because it was waiting to receive the combined tokens. During dispatch, we avoid this issue by dispatching tokens in NVFP4. Like TetraJet-v2 and Quartet II, our backward pass is computed using quantized — not high-precision — activations from the forward pass (note the input to the weight gradient, or WGRAD, computation in Figure 4), which reduces the amount of data sent over NVLink enough to alleviate the dispatch bottleneck. During combine, however, the output activations need to remain in higher precision (by default, BF16) to avoid impairing model performance."
-        },
-        {
-          "type": "p",
-          "html": "We alleviate the communications bottleneck by quantizing the data transmitted during combine as well. We initially experimented with quantizing the resulting activations to MXFP8, but found that this impaired performance too much due to MXFP8’s poor representation of outlier values. Instead, we found that performing a 32-dimensional random Hadamard transform (RHT) and then quantizing to block-scaled S2F6, another 8-bit format, resulted in no measurable accuracy degradation during training."
-        },
-        {
-          "type": "p",
-          "html": "Dispatch all-to-all"
-        },
-        {
-          "type": "p",
-          "html": "w13 GEMM"
-        },
-        {
-          "type": "p",
-          "html": "Quantization"
-        },
-        {
-          "type": "p",
-          "html": "w2 GEMM"
-        },
-        {
-          "type": "p",
-          "html": "Combine all-to-all"
-        },
-        {
-          "type": "p",
-          "html": "JavaScript is off — the view shows the 16-bit combine; the toggle needs JavaScript."
-        },
-        {
-          "type": "p",
-          "html": "RHTs apply a rotation which tends to smooth out the input data. This can reduce quantization error when the input data contains outliers. Existing works have shown that in low precision, integer formats can often represent RHT-transformed data with more accuracy than floating-point formats.<a href=\"https://arxiv.org/abs/2510.25602\" target=\"_blank\" rel=\"noopener noreferrer\" class=\"prose-link\">INT v.s. FP: A Comprehensive Study of Fine-Grained Low-bit Quantization Formats</a>, Chen et al., 2025, <a href=\"https://arxiv.org/abs/2509.23202\" target=\"_blank\" rel=\"noopener noreferrer\" class=\"prose-link\">Bridging the Gap Between Promise and Performance for Microscaling FP4 Quantization</a>, Egiazarian et al., 2025 S2F6 is a <a href=\"https://en.wikipedia.org/wiki/Fixed-point_arithmetic\" target=\"_blank\" rel=\"noopener noreferrer\" class=\"prose-link\">fixed-point format</a> with two signed integer bits and six fractional bits, and it can represent linearly interpolated values from −128/64-128/64−128/64 to 127/64127/64127/64, closely resembling an integer format. The figure below shows how the Hadamard transformation smooths out the input data, allowing us to quantize it with a smaller scale factor, which in turn reduces quantization error."
-        },
-        {
-          "type": "p",
-          "html": "High-precision data"
-        },
-        {
-          "type": "p",
-          "html": "After the RHT"
-        },
-        {
-          "type": "p",
-          "html": "Conveniently, Blackwell GPUs contain specialized PTX instructions to efficiently convert data to and from block-scaled S2F6 with FP8 scale factors:<code>cvt.rn.dst.src</code> denotes a data-type conversion from src to dst. See the <a href=\"https://docs.nvidia.com/cuda/parallel-thread-execution/index.html\" target=\"_blank\" rel=\"noopener noreferrer\" class=\"prose-link\">PTX ISA</a> for more detail."
-        },
-        {
-          "type": "p",
-          "html": "This made it possible for us to implement very efficient kernels for this data type. After computing the MoE output on each GPU, in the epilogue of the w2 grouped GEMM, we efficiently compute the RHT and quantize to block-scaled S2F6, using one scale factor for every 32 values. While the data is being received, it is then de-quantized and aggregated on the fly, after which the RHT is inverted. This reduces the volume of data transmitted during combine from 16 bits per value to 8.25 bits per value, reducing the combine tail and speeding up the MoE layer as can be seen in Figure 5."
-        },
-        {
-          "type": "subhead",
-          "html": "Kernels for low-precision training"
-        },
-        {
-          "type": "p",
-          "html": "Taking full advantage of NVFP4 requires specialized kernels which we’ve developed in-house for our low-precision recipes. Our MoE fusion kernel stack is codenamed BBBK, the Big Beautiful Blackwell Kernel. It powers training and inference with peak hardware utilization while maintaining fully deterministic computation."
-        },
-        {
-          "type": "p",
-          "html": "The process for computing MoE layers is generally dominated by matrix multiplications. We saturate the Tensor Cores using the largest 2SM UMMA instruction unique to GB300 (K=96), fed by a 6-stage multiplicand pipeline and a 7-stage scale factor pipeline. Our precision recipes, however, also place heavy demands on the GPU’s arithmetic logic units (ALUs). Even when the Tensor Cores are saturated, kernels can stall on ALU-heavy steps such as computing scale factors, re-quantizing weights, applying stochastic rounding, and coalescing data transfers."
-        },
-        {
-          "type": "p",
-          "html": "To eliminate these stalls, BBBK keeps as many hardware pipelines simultaneously saturated as possible. For example, we fuse the RHT and S2F6 quantization directly into the w2 GEMM epilogue. More broadly, we pair aggressive epilogue fusion with ALU vectorization, instruction scheduling, register planning and packing, and speculative megakernel scheduling. In training, BBBK simultaneously saturates NVLink, the ALUs, and the Tensor Cores, while in RL sampling it reaches the latency floor set by NVLink and HBM."
-        },
-        {
-          "type": "subhead",
-          "html": "Recipe details"
-        },
-        {
-          "type": "p",
-          "html": "We took inspiration from several other existing works on NVFP4 training to round out our recipe. We keep the last 16.6% of layers in higher precision, which we compute in MXFP8 rather than BF16.NVIDIA’s recipe sets this proportion to 15%, but in our pretraining ladder, we scale layer count by a factor of 6, so setting the proportion to ⅙ works nicely in our setup. When quantizing activations, we use Four Over Six (4/6), a technique which selects between two scale factors during NVFP4 quantization in order to reduce quantization error.<a href=\"https://arxiv.org/abs/2512.02010\" target=\"_blank\" rel=\"noopener noreferrer\" class=\"prose-link\">Four Over Six: More Accurate NVFP4 Quantization with Adaptive Block Scaling</a>, Cook et al., 2025; also see <a href=\"https://humansand.ai/blog/nvfp4-rl?v=3#four-over-six-for-rl-weights-and-activations\" target=\"_blank\" rel=\"noopener noreferrer\" class=\"prose-link\">Ziang Li’s writeup</a> for a nice explanation of the technique. We forgo 4/6 when quantizing weights."
-        },
-        {
-          "type": "p",
-          "html": "Drawing inspiration from Composer 2, we use per-expert outer scales when quantizing weights and per-token outer scales when quantizing activations, allowing for higher efficiency, batch-invariance, and no worry about causality leakage.<a href=\"https://arxiv.org/abs/2603.24477\" target=\"_blank\" rel=\"noopener noreferrer\" class=\"prose-link\">Composer 2 Technical Report</a>, Cursor et al., 2026 In our largest training jobs, this recipe has worked without changes during both SFT and RL. In pretraining Inkling 2 Small it costs about 2% in compute efficiency, meaning the model reaches the loss it would have reached with about 2% fewer FLOPs if trained in MXFP8, in exchange for the speedup provided by NVFP4. In RL the gain was much larger: a substantial end-to-end speedup with no discernible difference in reward."
-        },
-        {
-          "type": "subhead",
-          "html": "Closing thoughts"
-        },
-        {
-          "type": "p",
-          "html": "A decade ago, it was unclear whether neural networks could be trained using fewer than 32 bits per parameter: the default format remained FP32 as recently as 2020, when BF16 first came to NVIDIA GPUs with Ampere.<a href=\"https://developer.nvidia.com/blog/nvidia-ampere-architecture-in-depth/\" target=\"_blank\" rel=\"noopener noreferrer\" class=\"prose-link\">NVIDIA Ampere Architecture In-Depth</a>, Krashinsky et al., 2020 Today, we often find ourselves referring to BF16 as “high precision,” and we have found robust use cases for training with 8-bit and even 4-bit formats! We’re inspired by NVIDIA’s forward-thinking hardware design that has made these advancements possible. We will continue to push forward: we are actively exploring recipes that enable FP4 computation of the backward pass, as well as how our recipes will evolve on NVIDIA’s latest Vera Rubin systems."
-        },
-        {
-          "type": "p",
-          "html": "The acceleration of both our pre- and post-training is the result of a constellation of improvements in science and engineering, touching every part of the stack and compounding on each other. Months ago, a training run of a model similar in size to Inkling 2 Small took several weeks; Inkling 2 Small was pretrained in just 68 hours on GB300 NVL72 racks. Our numerics recipe is just one piece of these many improvements, and one we’re continuing to iterate on."
-        },
-        {
-          "type": "p",
-          "html": "We are learning new lessons with every experiment and training run, and we look forward to sharing more of these with you in future posts."
-        },
-        {
-          "type": "subhead",
-          "html": "Citation"
-        },
-        {
-          "type": "p",
-          "html": "Please cite this work as:"
-        },
-        {
-          "type": "p",
-          "html": "Or use the BibTeX citation:"
-        }
-      ],
-      "endnotes": [],
-      "receiptItem": "CHAPTER ONE",
-      "receiptFolio": "4 SECTIONS · 3,419 WORDS",
-      "receiptNotes": "INLINE EDITION",
-      "receiptTagline": "“END‑TO‑END 4‑BIT TRAINING”",
+      "subtitle": "",
+      "wordCount": 3162,
+      "receiptItem": "TECHNICAL REPORT",
+      "receiptFolio": "4 SECTIONS · 3,162 WORDS",
+      "receiptNotes": "NOS. 01–16",
+      "receiptTagline": "“NATIVE 4-BIT FORWARD PASSES FROM PRETRAINING THROUGH RL.”",
       "summaryBullets": [
         "Native FP4 Training: Inkling 2 Small is trained end-to-end with native NVFP4 forward passes from pretraining through RL rollouts.",
         "Two-Level Block Scaling: NVFP4 pairs 16-element FP4 blocks with FP8 scale factors and an outer tensor scale factor to span wide dynamic ranges.",
@@ -387,14 +50,13 @@
         "BBBK Kernel Stack: Custom MoE fused kernels on Blackwell architecture unlock peak tensor core speedups and efficient communication."
       ],
       "aiThemes": "Thinking Machines Lab presents an end-to-end training pipeline using 4-bit floating point precision (NVFP4) across all training phases, from trillion-token pretraining to RL rollouts. While 4-bit representation introduces severe precision limits and dynamic range challenges, two-level microscaling combined with 1x16 block scales stabilizes training. To overcome transposition issues during the backward pass without suffering from coarse 16x16 tile scaling, the framework de-quantizes, transposes in high precision, and re-quantizes with stochastic rounding. Integrated with specialized Blackwell kernels (BBBK) and randomized Hadamard transforms, the recipe matches standard compute efficiency while dramatically cutting memory footprint and boosting GEMM throughput.",
+      "epigraphs": [],
       "sections": [
         {
           "id": "ch1-section-1",
           "num": 1,
           "roman": "I",
           "startParagraphIndex": 0,
-          "pageStart": 1,
-          "pageEnd": 12,
           "title": "Low-Precision Dilemma and Inkling 2",
           "subtitle": "Unlocking arithmetic speed without sacrificing model learning",
           "takeawayLead": "SPEED VS PRECISION",
@@ -433,7 +95,7 @@
             "3. Loss Parity",
             "4. Memory Relief"
           ],
-          "comicUrl": "library/end-to/comics/ch1_sec1.jpg",
+          "comicUrl": "library/end-to/comics/ch1_sec1.jpg?v=34",
           "comicStatus": "ready",
           "enriched": true
         },
@@ -441,9 +103,7 @@
           "id": "ch1-section-2",
           "num": 2,
           "roman": "II",
-          "startParagraphIndex": 18,
-          "pageStart": 1,
-          "pageEnd": 12,
+          "startParagraphIndex": 17,
           "title": "Microscaling and NVFP4 Representation",
           "subtitle": "Combining FP4 values with two-level scale factors",
           "takeawayLead": "BLOCK MICROSCALING",
@@ -482,7 +142,7 @@
             "3. Outlier Shock",
             "4. Extreme Range"
           ],
-          "comicUrl": "library/end-to/comics/ch1_sec2.jpg",
+          "comicUrl": "library/end-to/comics/ch1_sec2.jpg?v=34",
           "comicStatus": "ready",
           "enriched": true
         },
@@ -490,9 +150,7 @@
           "id": "ch1-section-3",
           "num": 3,
           "roman": "III",
-          "startParagraphIndex": 33,
-          "pageStart": 1,
-          "pageEnd": 12,
+          "startParagraphIndex": 23,
           "title": "The Transposition Problem and Solution",
           "subtitle": "Handling backward pass alignment through stochastic rounding",
           "takeawayLead": "STOCHASTIC RE-QUANTIZATION",
@@ -531,7 +189,7 @@
             "3. Coarse Zeroing",
             "4. Stochastic Rounding"
           ],
-          "comicUrl": "library/end-to/comics/ch1_sec3.jpg",
+          "comicUrl": "library/end-to/comics/ch1_sec3.jpg?v=34",
           "comicStatus": "ready",
           "enriched": true
         },
@@ -539,9 +197,7 @@
           "id": "ch1-section-4",
           "num": 4,
           "roman": "IV",
-          "startParagraphIndex": 57,
-          "pageStart": 1,
-          "pageEnd": 12,
+          "startParagraphIndex": 38,
           "title": "MoE Systems and Blackwell Kernels",
           "subtitle": "Accelerating distributed routing and GEMMs with BBBK",
           "takeawayLead": "CUSTOM BLACKWELL KERNELS",
@@ -580,12 +236,553 @@
             "3. RHT Smoothing",
             "4. Efficient Training"
           ],
-          "comicUrl": "library/end-to/comics/ch1_sec4.jpg",
+          "comicUrl": "library/end-to/comics/ch1_sec4.jpg?v=34",
           "comicStatus": "ready",
           "enriched": true
         }
       ],
+      "paragraphs": [
+        {
+          "type": "figure",
+          "src": "library/end-to/figures/monet_cover.svg",
+          "caption": "Claude Monet’s The Seine at Vétheuil , “quantized” to 16 colors",
+          "captionHtml": "Claude Monet’s <a href=\"https://commons.wikimedia.org/wiki/File:The_Seine_at_V%C3%A9theuil_MET_DT1886.jpg\" target=\"_blank\" rel=\"noopener noreferrer\" class=\"prose-link\"><em>The Seine at Vétheuil</em></a>, “quantized” to 16 colors",
+          "html": "Claude Monet’s The Seine at Vétheuil , “quantized” to 16 colors"
+        },
+        {
+          "type": "p",
+          "html": "Training large language models involves calculating and storing a lot of numbers. Using fewer bits for each value reduces memory usage and allows GPUs to perform calculations faster. However, there is a tradeoff: fewer bits also mean fewer representable numbers, leading to more aggressive rounding. Lower-precision representations ultimately hurt accuracy by adding error to the calculations."
+        },
+        {
+          "type": "p",
+          "html": "For example, suppose we want to store the number 3.2, but the nearest values our numerical format can represent are 3 and 4. Rounding to 3 introduces a <em>quantization error</em> of \\(-0.2\\), the difference between the actual value and the one that can be represented in the quantized format. A single error like this may seem small, but these errors accumulate over training as rounding happens repeatedly across layers and optimization steps, which can impair the learning process."
+        },
+        {
+          "type": "p",
+          "html": "This is the central challenge of low-precision training: how can we benefit from faster arithmetic without introducing errors that interfere with learning?"
+        },
+        {
+          "type": "p",
+          "html": "We manage this tradeoff through our use of three key numerical formats during training: BF16, MXFP8, and NVFP4. Each format’s precision is fixed, but its speed depends on the hardware being used. We train on NVIDIA’s Grace Blackwell Ultra platform, the GB300, which is designed to optimize matrix multiplications with NVFP4. Notably, NVFP4 is stored with 3.6x fewer bits than BF16, but it runs up to 6x faster on GB300s."
+        },
+        {
+          "type": "table",
+          "caption": "Numerical formats",
+          "rows": [
+            {
+              "header": true,
+              "cells": [
+                "Numerical format",
+                "Bits per value",
+                "GB300 PFLOPS"
+              ]
+            },
+            {
+              "header": false,
+              "cells": [
+                "<strong>NVFP4</strong>",
+                "(4 × 16 + 8) ÷ 16 = 4.5",
+                "<strong>15</strong>"
+              ]
+            },
+            {
+              "header": false,
+              "cells": [
+                "<strong>MXFP8</strong>",
+                "(8 × 32 + 8) ÷ 32 = 8.25",
+                "5"
+              ]
+            },
+            {
+              "header": false,
+              "cells": [
+                "<strong>BF16</strong>",
+                "16",
+                "2.5"
+              ]
+            }
+          ],
+          "html": "Numerical format | Bits per value | GB300 PFLOPS | NVFP4 | (4 × 16 + 8) ÷ 16 = 4.5 | 15 | MXFP8 | (8 × 32 + 8) ÷ 32 = 8.25 | 5 | BF16 | 16 | 2.5"
+        },
+        {
+          "type": "p",
+          "html": "The NVFP4 acceleration on GB300s is very useful in high-volume inference, where the tradeoff leans in favor of speed. But compared to BF16 and MXFP8, the format greatly increases quantization error. This error matters more at different stages of training, and the tradeoff must be considered for each one separately: forward and backward passes in pretraining and supervised fine-tuning (SFT), sampling and training in reinforcement learning (RL)."
+        },
+        {
+          "type": "table",
+          "caption": "Our priorities during different stages of training",
+          "rows": [
+            {
+              "header": true,
+              "cells": [
+                "Training Stage",
+                "Minimizing error",
+                "Minimizing bias",
+                "Increasing speed",
+                "Reducing memory footprint"
+              ]
+            },
+            {
+              "header": false,
+              "cells": [
+                "<strong>Pretraining forward</strong>",
+                "✓✓✓",
+                "—",
+                "✓✓",
+                "—"
+              ]
+            },
+            {
+              "header": false,
+              "cells": [
+                "<strong>Pretraining backward</strong>",
+                "✓",
+                "✓✓✓",
+                "✓✓",
+                "—"
+              ]
+            },
+            {
+              "header": false,
+              "cells": [
+                "<strong>RL sampler</strong>",
+                "✓✓✓",
+                "—",
+                "✓✓✓",
+                "✓✓✓"
+              ]
+            },
+            {
+              "header": false,
+              "cells": [
+                "<strong>RL trainer</strong>",
+                "✓",
+                "✓✓✓",
+                "✓",
+                "—"
+              ]
+            }
+          ],
+          "html": "Training Stage | Minimizing error | Minimizing bias | Increasing speed | Reducing memory footprint | Pretraining forward | ✓✓✓ | — | ✓✓ | — | Pretraining backward | ✓ | ✓✓✓ | ✓✓ | — | RL sampler | ✓✓✓ | — | ✓✓✓ | ✓✓✓ | RL trainer | ✓ | ✓✓✓ | ✓ | —"
+        },
+        {
+          "type": "p",
+          "html": "Speed matters most in high-volume steps: pretraining, which runs on trillions of tokens, and RL sampling, which generates tens of thousands of tokens in each rollout. Each sampled token also requires loading the model’s weights from global memory, the cost of which scales with the number of bits needed to store the weights."
+        },
+        {
+          "type": "p",
+          "html": "The backward passes that update the weights average over many tokens in a batch, which dilutes the impact of randomly distributed rounding errors. However, backward passes are very sensitive to quantization bias, introduced when values consistently round up or down during quantization. Instead of averaging out, this bias can compound across layers, samples, and training steps."
+        },
+        {
+          "type": "p",
+          "html": "In training Inkling 2 Small, we made the following decisions:"
+        },
+        {
+          "type": "ul",
+          "items": [
+            "NVFP4 precision in the expert layers for forward passes, bolstered by a dedicated kernel.",
+            "MXFP8 precision for backward passes with re-quantization and stochastic rounding, techniques for reducing gradient bias.",
+            "Quantization techniques for accelerating GPU communications, which alleviated a bottleneck that surfaced after we sped up computation."
+          ],
+          "html": "NVFP4 precision in the expert layers for forward passes, bolstered by a dedicated kernel. MXFP8 precision for backward passes with re-quantization and stochastic rounding, techniques for reducing gradient bias. Quantization techniques for accelerating GPU communications, which alleviated a bottleneck that surfaced after we sped up computation."
+        },
+        {
+          "type": "p",
+          "html": "Inkling 2 Small is the largest model we are aware of that was trained <em>end-to-end</em> with a native 4-bit forward pass. We configure numerics in the same way from the start of pretraining through the final RL rollout. This makes training simpler and eliminates the need for calibration when a quantized checkpoint is delivered at the end of training. In our largest jobs, this recipe provides us with an 8% wall-clock speedup in pretraining and a 20% speedup in RL over full MXFP8 training. In this post, we explain the details that made this possible."
+        },
+        {
+          "type": "subhead",
+          "html": "Choosing a target for quantization"
+        },
+        {
+          "type": "p",
+          "html": "Ideally, we would like to reduce precision where it has the least effect on model accuracy, while offering a substantial overall speedup. The layers that best fit this profile are Mixture of Experts (MoE) layers, which are computationally expensive and empirically tend to harm accuracy less than other layers when quantized."
+        },
+        {
+          "type": "p",
+          "html": "Earlier this year, we implemented full MXFP8 training of our MoE layers and found it barely affected our model’s compute efficiency (CE), a measure of how training and evaluation losses change when a new technique is introduced.<sup class=\"note-ref\" data-note-uid=\"en_1_1\"><a href=\"#ch1-note-1\" id=\"ch1-ref-1\" data-note=\"1\" aria-label=\"Note 1\">1</a></sup><sup class=\"note-ref\" data-note-uid=\"en_1_2\"><a href=\"#ch1-note-2\" id=\"ch1-ref-2\" data-note=\"2\" aria-label=\"Note 2\">2</a></sup> However, our initial experiments with full NVFP4 training resulted in very large hits to our model’s CE, degrading accuracy beyond what we were willing to accept."
+        },
+        {
+          "type": "p",
+          "html": "When isolating the effects of NVFP4 quantization in the forward and backward passes, we found that focusing on the forward pass generally offered better tradeoffs between speed and accuracy. But quantizing just the forward pass carries a number of implications for interactions with the backward pass, GPU communications, and more. To understand these, we’ll first examine how NVFP4 works in detail."
+        },
+        {
+          "type": "subhead",
+          "html": "Low-precision formats on Blackwell"
+        },
+        {
+          "type": "p",
+          "html": "Four bits can represent up to 16 different values: in the case of FP4, these are \\(\\pm\\{0, 0.5, 1, 1.5, 2, 3, 4, 6\\}\\). The obvious limitation is in representing numbers larger than 6, which is solved by <em>block scaling</em>: storing a scale factor that multiplies all values in a consecutive block. NVFP4 scales each block of 16 consecutive values based on the largest one in the block (in absolute terms). If that value is \\(-54\\), for example, it would be represented as \\(-6\\) with a scale factor of 9, and every value in the block would be rounded based on that scale."
+        },
+        {
+          "type": "p",
+          "html": "Blackwell GPUs also offer microscaling (MX) formats such as MXFP4 and MXFP8, which scale blocks of 32 values.<sup class=\"note-ref\" data-note-uid=\"en_1_3\"><a href=\"#ch1-note-3\" id=\"ch1-ref-3\" data-note=\"3\" aria-label=\"Note 3\">3</a></sup> The formats used for these scale factors are different as well: NVFP4 scale factors are E4M3, making them more precise but limited in their range, while MXFP4/MXFP8 scale factors are E8M0, far less precise but able to represent a very wide range of values.<sup class=\"note-ref\" data-note-uid=\"en_1_4\"><a href=\"#ch1-note-4\" id=\"ch1-ref-4\" data-note=\"4\" aria-label=\"Note 4\">4</a></sup> The increased precision offered by NVFP4 scale factors tends to represent input data more accurately in LLM workloads, resulting in less quantization error than MXFP4."
+        },
+        {
+          "type": "p",
+          "html": "The tool below demonstrates how NVFP4 block scaling works, and how it results in quantization error:<sup class=\"note-ref\" data-note-uid=\"en_1_5\"><a href=\"#ch1-note-5\" id=\"ch1-ref-5\" data-note=\"5\" aria-label=\"Note 5\">5</a></sup>"
+        },
+        {
+          "type": "figure",
+          "src": "library/end-to/figures/fig1_nvfp4_bits.svg",
+          "caption": "Figure 1: An NVFP4 value reconstructed from an FP4 number and an FP8 scale factor. Inspired by float.exposed .",
+          "captionHtml": "<strong>Figure 1.</strong> An NVFP4 value reconstructed from an FP4 number and an FP8 scale factor. Inspired by <a href=\"https://float.exposed\" target=\"_blank\" rel=\"noopener noreferrer\" class=\"prose-link\">float.exposed</a>.",
+          "html": "Figure 1: An NVFP4 value reconstructed from an FP4 number and an FP8 scale factor. Inspired by float.exposed ."
+        },
+        {
+          "type": "p",
+          "html": "This combination of FP4 and FP8 allows NVFP4 to represent magnitudes as low as \\(2^{-10}\\) and as high as 2688. In practice, we will often want to represent values outside of this range, so NVFP4 is generally used with a second outer-level scale factor which is saved in FP32 and is applied across a very large group of values, such as an entire tensor. This allows each quantized value to be reconstructed as \\(x^{\\text{FP4}}_i \\times x^{\\text{FP8}}_{i//16} \\times x^{\\text{FP32}}\\), which effectively allows us to shift the representable range up or down. Setting \\(x^{\\text{FP32}}\\) to 2, for example, shifts the range of representable magnitudes from \\([2^{-10}, 2688]\\) to \\([2^{-9}, 5376]\\), and setting it to 0.5 shifts the range in the opposite direction."
+        },
+        {
+          "type": "subhead",
+          "html": "Block-scaled backward passes"
+        },
+        {
+          "type": "p",
+          "html": "A forward pass through the network multiplies the quantized activations by the quantized weights: \\(y = x_q w_q^T\\). Computing a dot product with NVFP4 takes blocks of 16 values in a row of \\(x_q\\) and a column of \\(w_q^T\\), multiplies the pairs, and then multiplies the sum by the scale of each block."
+        },
+        {
+          "type": "p",
+          "html": "To compute the backward pass, we need to transpose the tensors from the forward pass: \\(dx = g w_q\\) and \\(dw = g^T x_q\\). Now, the blocks take 16 values from <em>columns</em> of \\(x_q\\) and <em>rows</em> of \\(w_q^T\\): each value is grouped with 15 different neighbors, resulting in different scale factors and different quantized values represented. The following figure shows the impact of flipping block scaling from rows to columns, which in this case causes the majority of values to be rounded to zero."
+        },
+        {
+          "type": "figure",
+          "src": "library/end-to/figures/fig2_transpose_row.svg",
+          "caption": "Figure 2: Quantizing a similar tile with a full row of large values. A separate 1×16 scale for each row preserves every value; using a 16×1 scale for each column instead lets the large row set each column’s scale, and most of the small values flush to zero. Logarithmic height scale, small-value differences expanded.",
+          "captionHtml": "<strong>Figure 2.</strong> Quantizing a similar tile with a full row of large values. A separate 1×16 scale for each row preserves every value; using a 16×1 scale for each column instead lets the large row set each column’s scale, and most of the small values flush to zero. Logarithmic height scale, small-value differences expanded.",
+          "html": "Figure 2: Quantizing a similar tile with a full row of large values. A separate 1×16 scale for each row preserves every value; using a 16×1 scale for each column instead lets the large row set each column’s scale, and most of the small values flush to zero. Logarithmic height scale, small-value differences expanded."
+        },
+        {
+          "type": "p",
+          "html": "This creates a mismatch between the tensors used in the forward and backward passes, which can lead to inaccurate gradient computation. For weight tensors, a straightforward solution is suggested by NVIDIA: rather than computing scale factors for each 1×16 block, they compute a single scale factor based on the largest value in each 16×16 square tile, keeping the scale factors identical when the tensor is transposed.<sup class=\"note-ref\" data-note-uid=\"en_1_6\"><a href=\"#ch1-note-6\" id=\"ch1-ref-6\" data-note=\"6\" aria-label=\"Note 6\">6</a></sup>"
+        },
+        {
+          "type": "p",
+          "html": "The main drawback of this approach is that it can cause a lot of values to underflow. Increasing the block size from 16 values to 256 makes it highly sensitive to outliers: a single large value among 256 can push the scale factor up, causing the remaining values to be rounded to zero."
+        },
+        {
+          "type": "figure",
+          "src": "library/end-to/figures/fig3_transpose_outlier.svg",
+          "caption": "Figure 3: Quantizing a tile with one large outlier. Using a separate scale for each 1×16 group limits the loss of small values compared with a single scale for the entire 16×16 tile. Logarithmic height scale, small-value differences expanded.",
+          "captionHtml": "<strong>Figure 3.</strong> Quantizing a tile with one large outlier. Using a separate scale for each 1×16 group limits the loss of small values compared with a single scale for the entire 16×16 tile. Logarithmic height scale, small-value differences expanded.",
+          "html": "Figure 3: Quantizing a tile with one large outlier. Using a separate scale for each 1×16 group limits the loss of small values compared with a single scale for the entire 16×16 tile. Logarithmic height scale, small-value differences expanded."
+        },
+        {
+          "type": "p",
+          "html": "We tried this approach but ultimately found computing scale factors over 16×16 tiles to be too coarse, hurting CE beyond what we were willing to accept. For NVFP4 training to work, we needed to quantize weights with 1×16 scale factors while avoiding the mismatch introduced during a block-scaled transpose."
+        },
+        {
+          "type": "subhead",
+          "html": "Re-quantization with stochastic rounding"
+        },
+        {
+          "type": "p",
+          "html": "The use of 16×16 tiles eliminates the mismatch by enabling bitwise-identical representations between the forward and backward passes — \\(w_q = (w_q^T)^T\\) — but perfect identity isn’t strictly necessary. The important requirement is that the tensors used in the forward and backward passes are equal <em>in expectation</em>: \\(E[w_q] = E[(w_q^T)^T]\\). Preserving the expectation addresses the problem of bias in the backward pass, and loosening the constraint on bitwise equality allows for a few different approaches to the transpose problem posed earlier."
+        },
+        {
+          "type": "p",
+          "html": "We opted for a straightforward solution: de-quantizing tensors from the forward pass, transposing them in higher precision, and then re-quantizing them with <em>stochastic rounding</em> (SR). Unlike standard quantization, also known as round-to-nearest quantization, SR rounds each value up or down probabilistically, in inverse proportion to its distance from each neighbor."
+        },
+        {
+          "type": "p",
+          "html": "For example, let’s assume that the forward pass tensor had a value of 5.4, quantized in a block with scale 9. 5.4 divided by 9 equals 0.6, which rounds to the nearest FP4 value of 0.5. The quantized value used in the forward pass is 4.5, which is now the value we want to recover in the backward pass (in expectation)."
+        },
+        {
+          "type": "p",
+          "html": "We can de-quantize this value to have it represented in high precision, but in the backward pass that value is now grouped in a different block. Let’s take its new scale to be 2. If we were re-quantizing with NVFP4, \\(4.5 \\div 2 = 2.25\\) would now need to be quantized to FP4. Deterministic rounding would represent it as a 2, for a quantized value of \\(2 \\cdot 2 = 4\\). Stochastic rounding instead rounds it to 2 three quarters of the time and to 3, its nearest neighbor from above, a quarter of the time. The value of 4.5 from the forward pass is preserved in expectation after re-quantizing: \\(2_{\\text{scale}} \\cdot (0.75 \\cdot 2 + 0.25 \\cdot 3) = 4.5\\). Crucially, stochastic rounding is also hardware-accelerated on Blackwell GPUs."
+        },
+        {
+          "type": "p",
+          "html": "In designing this approach we drew inspiration from TetraJet-v2 and Quartet II, which also re-quantize the tensors from the forward pass.<sup class=\"note-ref\" data-note-uid=\"en_1_7\"><a href=\"#ch1-note-7\" id=\"ch1-ref-7\" data-note=\"7\" aria-label=\"Note 7\">7</a></sup><sup class=\"note-ref\" data-note-uid=\"en_1_8\"><a href=\"#ch1-note-8\" id=\"ch1-ref-8\" data-note=\"8\" aria-label=\"Note 8\">8</a></sup> A benefit of applying SR directly to de-quantized values is that it lets us choose any precision during re-quantization. We found that stochastically re-quantizing weights and activations to MXFP8, and then computing gradients using MXFP8 matrix multiplications, offers the best tradeoff between accuracy and speed."
+        },
+        {
+          "type": "figure",
+          "src": "library/end-to/figures/fig4_quantized_linear_layer.svg",
+          "caption": "Figure 4: Our quantized linear layer: NVFP4 computation in the forward pass and MXFP8 computation in the backward pass, with stochastic rounding when re-quantizing saved activations and weights.",
+          "captionHtml": "<strong>Figure 4.</strong> Our quantized linear layer: NVFP4 computation in the forward pass and MXFP8 computation in the backward pass, with stochastic rounding when re-quantizing saved activations and weights.",
+          "html": "Figure 4: Our quantized linear layer: NVFP4 computation in the forward pass and MXFP8 computation in the backward pass, with stochastic rounding when re-quantizing saved activations and weights."
+        },
+        {
+          "type": "subhead",
+          "html": "Quantized communications"
+        },
+        {
+          "type": "p",
+          "html": "With our new NVFP4 matrix multiplications (GEMMs), our MoE layer’s forward pass should theoretically have gotten about three times faster compared to our MXFP8 implementation. But after reducing precision, we noticed we were running up against a bottleneck: communications during expert parallelism."
+        },
+        {
+          "type": "p",
+          "html": "Since MoE layers are often very large, it is common to split up experts between different GPUs. When computing the MoE layer, a small router decides where each token should go, and tokens are then <em>dispatched</em> to the GPUs containing the routed experts. After completing the GEMMs, the computations of these routed experts are returned to the source GPU and <em>combined</em> to create the MoE layer’s final output. On an NVIDIA GB300 NVL72 system, the tokens will typically be sent over NVLink, which has a bandwidth of 900 GB/s in each direction. At the same time, the NVFP4 GEMMs will run at a speed of up to 15 PFLOPS. Dividing one by the other, each GPU could perform as many as 16,000 floating point operations in the time it takes to receive a single byte. Unless every byte that arrives brings at least that much computation with it, the Tensor Cores sit idle waiting on NVLink."
+        },
+        {
+          "type": "p",
+          "html": "We found this imbalance created bottlenecks where either the MoE GEMMs were unable to execute because they were waiting to receive the dispatched tokens, or the following operation (in Inkling 2 Small, short convolutions) was unable to start because it was waiting to receive the combined tokens. During dispatch, we avoid this issue by dispatching tokens in NVFP4. Like TetraJet-v2 and Quartet II, our backward pass is computed using quantized — not high-precision — activations from the forward pass (note the input to the weight gradient, or WGRAD, computation in Figure 4), which reduces the amount of data sent over NVLink enough to alleviate the dispatch bottleneck. During combine, however, the output activations need to remain in higher precision (by default, BF16) to avoid impairing model performance."
+        },
+        {
+          "type": "p",
+          "html": "We alleviate the communications bottleneck by quantizing the data transmitted during combine as well. We initially experimented with quantizing the resulting activations to MXFP8, but found that this impaired performance too much due to MXFP8’s poor representation of outlier values. Instead, we found that performing a 32-dimensional random Hadamard transform (RHT) and then quantizing to block-scaled S2F6, another 8-bit format, resulted in no measurable accuracy degradation during training."
+        },
+        {
+          "type": "figure",
+          "src": "library/end-to/figures/fig5_moe_expert_waves.svg",
+          "caption": "Figure 5: Fine-grained overlapping and expert waves, as in DeepSeek-V4. 9 Quantizing data during combine speeds up the MoE by reducing the tail of combine on the right side of the figure.",
+          "captionHtml": "<strong>Figure 5.</strong> Fine-grained overlapping and expert waves, as in DeepSeek-V4.<sup class=\"note-ref\" data-note-uid=\"en_1_9\"><a href=\"#ch1-note-9\" id=\"ch1-ref-9\" data-note=\"9\" aria-label=\"Note 9\">9</a></sup> Quantizing data during combine speeds up the MoE by reducing the tail of combine on the right side of the figure.",
+          "html": "Figure 5: Fine-grained overlapping and expert waves, as in DeepSeek-V4. 9 Quantizing data during combine speeds up the MoE by reducing the tail of combine on the right side of the figure."
+        },
+        {
+          "type": "p",
+          "html": "RHTs apply a rotation which tends to smooth out the input data. This can reduce quantization error when the input data contains outliers. Existing works have shown that in low precision, integer formats can often represent RHT-transformed data with more accuracy than floating-point formats.<sup class=\"note-ref\" data-note-uid=\"en_1_10\"><a href=\"#ch1-note-10\" id=\"ch1-ref-10\" data-note=\"10\" aria-label=\"Note 10\">10</a></sup><sup class=\"note-ref\" data-note-uid=\"en_1_11\"><a href=\"#ch1-note-11\" id=\"ch1-ref-11\" data-note=\"11\" aria-label=\"Note 11\">11</a></sup> S2F6 is a <a href=\"https://en.wikipedia.org/wiki/Fixed-point_arithmetic\" target=\"_blank\" rel=\"noopener noreferrer\" class=\"prose-link\">fixed-point format</a> with two signed integer bits and six fractional bits, and it can represent linearly interpolated values from \\(-128/64\\) to \\(127/64\\), closely resembling an integer format. The figure below shows how the Hadamard transformation smooths out the input data, allowing us to quantize it with a smaller scale factor, which in turn reduces quantization error."
+        },
+        {
+          "type": "figure",
+          "src": "library/end-to/figures/fig6_rht_smoothing.svg",
+          "caption": "Figure 6: A random Hadamard transform spreads values more evenly while preserving total energy, and as an orthogonal transformation, it can later be inverted exactly to recover the original data. Red points track the values that were outliers before the transform.",
+          "captionHtml": "<strong>Figure 6.</strong> A random Hadamard transform spreads values more evenly while preserving total energy, and as an orthogonal transformation, it can later be inverted exactly to recover the original data. Red points track the values that were outliers before the transform.",
+          "html": "Figure 6: A random Hadamard transform spreads values more evenly while preserving total energy, and as an orthogonal transformation, it can later be inverted exactly to recover the original data. Red points track the values that were outliers before the transform."
+        },
+        {
+          "type": "p",
+          "html": "Conveniently, Blackwell GPUs contain specialized PTX instructions to efficiently convert data to and from block-scaled S2F6 with FP8 scale factors:<sup class=\"note-ref\" data-note-uid=\"en_1_12\"><a href=\"#ch1-note-12\" id=\"ch1-ref-12\" data-note=\"12\" aria-label=\"Note 12\">12</a></sup>"
+        },
+        {
+          "type": "code",
+          "html": "cvt.frnd2.satfinite{.relu}{.scaled::n2::ue8m0}.s2f6x2.f32\n    d, a, b{, scale-factor};\ncvt.frnd2.satfinite{.relu}{.scaled::n2::ue8m0}.s2f6x2.bf16x2\n    d, a{, scale-factor};\ncvt.rn{.satfinite}{.relu}{.scaled::n2::ue8m0}.bf16x2.s2f6x2\n    d, a{, scale-factor};"
+        },
+        {
+          "type": "p",
+          "html": "This made it possible for us to implement very efficient kernels for this data type. After computing the MoE output on each GPU, in the epilogue of the w2 grouped GEMM, we efficiently compute the RHT and quantize to block-scaled S2F6, using one scale factor for every 32 values. While the data is being received, it is then de-quantized and aggregated on the fly, after which the RHT is inverted. This reduces the volume of data transmitted during combine from 16 bits per value to 8.25 bits per value, reducing the combine tail and speeding up the MoE layer as can be seen in Figure 5."
+        },
+        {
+          "type": "subhead",
+          "html": "Kernels for low-precision training"
+        },
+        {
+          "type": "p",
+          "html": "Taking full advantage of NVFP4 requires specialized kernels which we’ve developed in-house for our low-precision recipes. Our MoE fusion kernel stack is codenamed BBBK, the Big Beautiful Blackwell Kernel. It powers training and inference with peak hardware utilization while maintaining fully deterministic computation."
+        },
+        {
+          "type": "p",
+          "html": "The process for computing MoE layers is generally dominated by matrix multiplications. We saturate the Tensor Cores using the largest 2SM UMMA instruction unique to GB300 (K=96), fed by a 6-stage multiplicand pipeline and a 7-stage scale factor pipeline. Our precision recipes, however, also place heavy demands on the GPU’s arithmetic logic units (ALUs). Even when the Tensor Cores are saturated, kernels can stall on ALU-heavy steps such as computing scale factors, re-quantizing weights, applying stochastic rounding, and coalescing data transfers."
+        },
+        {
+          "type": "p",
+          "html": "To eliminate these stalls, BBBK keeps as many hardware pipelines simultaneously saturated as possible. For example, we fuse the RHT and S2F6 quantization directly into the w2 GEMM epilogue. More broadly, we pair aggressive epilogue fusion with ALU vectorization, instruction scheduling, register planning and packing, and speculative megakernel scheduling. In training, BBBK simultaneously saturates NVLink, the ALUs, and the Tensor Cores, while in RL sampling it reaches the latency floor set by NVLink and HBM."
+        },
+        {
+          "type": "subhead",
+          "html": "Recipe details"
+        },
+        {
+          "type": "p",
+          "html": "We took inspiration from several other existing works on NVFP4 training to round out our recipe. We keep the last 16.6% of layers in higher precision, which we compute in MXFP8 rather than BF16.<sup class=\"note-ref\" data-note-uid=\"en_1_13\"><a href=\"#ch1-note-13\" id=\"ch1-ref-13\" data-note=\"13\" aria-label=\"Note 13\">13</a></sup> When quantizing activations, we use Four Over Six (4/6), a technique which selects between two scale factors during NVFP4 quantization in order to reduce quantization error.<sup class=\"note-ref\" data-note-uid=\"en_1_14\"><a href=\"#ch1-note-14\" id=\"ch1-ref-14\" data-note=\"14\" aria-label=\"Note 14\">14</a></sup> We forgo 4/6 when quantizing weights."
+        },
+        {
+          "type": "p",
+          "html": "Drawing inspiration from Composer 2, we use per-expert outer scales when quantizing weights and per-token outer scales when quantizing activations, allowing for higher efficiency, batch-invariance, and no worry about causality leakage.<sup class=\"note-ref\" data-note-uid=\"en_1_15\"><a href=\"#ch1-note-15\" id=\"ch1-ref-15\" data-note=\"15\" aria-label=\"Note 15\">15</a></sup> In our largest training jobs, this recipe has worked without changes during both SFT and RL. In pretraining Inkling 2 Small it costs about 2% in compute efficiency, meaning the model reaches the loss it would have reached with about 2% fewer FLOPs if trained in MXFP8, in exchange for the speedup provided by NVFP4. In RL the gain was much larger: a substantial end-to-end speedup with no discernible difference in reward."
+        },
+        {
+          "type": "subhead",
+          "html": "Closing thoughts"
+        },
+        {
+          "type": "p",
+          "html": "A decade ago, it was unclear whether neural networks could be trained using fewer than 32 bits per parameter: the default format remained FP32 as recently as 2020, when BF16 first came to NVIDIA GPUs with Ampere.<sup class=\"note-ref\" data-note-uid=\"en_1_16\"><a href=\"#ch1-note-16\" id=\"ch1-ref-16\" data-note=\"16\" aria-label=\"Note 16\">16</a></sup> Today, we often find ourselves referring to BF16 as “high precision,” and we have found robust use cases for training with 8-bit and even 4-bit formats! We’re inspired by NVIDIA’s forward-thinking hardware design that has made these advancements possible. We will continue to push forward: we are actively exploring recipes that enable FP4 computation of the backward pass, as well as how our recipes will evolve on NVIDIA’s latest Vera Rubin systems."
+        },
+        {
+          "type": "p",
+          "html": "The acceleration of both our pre- and post-training is the result of a constellation of improvements in science and engineering, touching every part of the stack and compounding on each other. Months ago, a training run of a model similar in size to Inkling 2 Small took several weeks; Inkling 2 Small was pretrained in just 68 hours on GB300 NVL72 racks. Our numerics recipe is just one piece of these many improvements, and one we’re continuing to iterate on."
+        },
+        {
+          "type": "p",
+          "html": "We are learning new lessons with every experiment and training run, and we look forward to sharing more of these with you in future posts."
+        },
+        {
+          "type": "subhead",
+          "html": "Citation"
+        },
+        {
+          "type": "p",
+          "html": "Please cite this work as:"
+        },
+        {
+          "type": "code",
+          "html": "Cook, Jack and Thinking Machines Lab, \"End‑to‑End 4‑Bit Training\",\nThinking Machines Lab: Connectionism, Nov 2026."
+        },
+        {
+          "type": "p",
+          "html": "Or use the BibTeX citation:"
+        },
+        {
+          "type": "code",
+          "html": "@article{cook2026lowprecision,\n  author = {Jack Cook and Thinking Machines Lab},\n  title = {End‑to‑End 4‑Bit Training},\n  journal = {Thinking Machines Lab: Connectionism},\n  year = {2026},\n  note = {https://thinkingmachines.ai/blog/end-to-end-4-bit-training/},\n}"
+        }
+      ],
+      "endnotes": [
+        {
+          "uid": "en_1_1",
+          "num": 1,
+          "html": "<a href=\"https://arxiv.org/abs/2506.08027\" target=\"_blank\" rel=\"noopener noreferrer\" class=\"prose-link\">Recipes for Pre-training LLMs with MXFP8</a>, Mishra et al., 2025",
+          "rawText": "",
+          "anchored": true,
+          "userAdded": false
+        },
+        {
+          "uid": "en_1_2",
+          "num": 2,
+          "html": "<a href=\"https://arxiv.org/abs/2001.08361\" target=\"_blank\" rel=\"noopener noreferrer\" class=\"prose-link\">Scaling Laws for Neural Language Models</a>, Kaplan et al., 2020",
+          "rawText": "",
+          "anchored": true,
+          "userAdded": false
+        },
+        {
+          "uid": "en_1_3",
+          "num": 3,
+          "html": "<a href=\"https://www.opencompute.org/documents/ocp-microscaling-formats-mx-v1-0-spec-final-pdf/\" target=\"_blank\" rel=\"noopener noreferrer\" class=\"prose-link\">OCP Microscaling Formats (MX) Specification</a>, Rouhani et al., 2023",
+          "rawText": "",
+          "anchored": true,
+          "userAdded": false
+        },
+        {
+          "uid": "en_1_4",
+          "num": 4,
+          "html": "E4M3 denotes an 8-bit floating point format with one implicit sign bit, four exponent bits, and three mantissa bits. E8M0 has eight exponent bits, no sign bit, and no mantissa bits.",
+          "rawText": "",
+          "anchored": true,
+          "userAdded": false
+        },
+        {
+          "uid": "en_1_5",
+          "num": 5,
+          "html": "All figures in this post were made with Inkling 2 Small.",
+          "rawText": "",
+          "anchored": true,
+          "userAdded": false
+        },
+        {
+          "uid": "en_1_6",
+          "num": 6,
+          "html": "<a href=\"https://arxiv.org/abs/2509.25149\" target=\"_blank\" rel=\"noopener noreferrer\" class=\"prose-link\">Pretraining Large Language Models with NVFP4</a>, NVIDIA et al., 2025; also see the FP8 formulation in <a href=\"https://arxiv.org/abs/2412.19437\" target=\"_blank\" rel=\"noopener noreferrer\" class=\"prose-link\">DeepSeek-V3 Technical Report</a>, DeepSeek-AI et al., 2024.",
+          "rawText": "",
+          "anchored": true,
+          "userAdded": false
+        },
+        {
+          "uid": "en_1_7",
+          "num": 7,
+          "html": "<a href=\"https://arxiv.org/abs/2510.27527\" target=\"_blank\" rel=\"noopener noreferrer\" class=\"prose-link\">TetraJet-v2: Accurate NVFP4 Training for Large Language Models with Oscillation Suppression and Outlier Control</a>, Chen et al., 2025",
+          "rawText": "",
+          "anchored": true,
+          "userAdded": false
+        },
+        {
+          "uid": "en_1_8",
+          "num": 8,
+          "html": "<a href=\"https://arxiv.org/abs/2601.22813\" target=\"_blank\" rel=\"noopener noreferrer\" class=\"prose-link\">Quartet II: Accurate LLM Pre-Training in NVFP4 by Improved Unbiased Gradient Estimation</a>, Panferov et al., 2026",
+          "rawText": "",
+          "anchored": true,
+          "userAdded": false
+        },
+        {
+          "uid": "en_1_9",
+          "num": 9,
+          "html": "<a href=\"https://arxiv.org/abs/2606.19348\" target=\"_blank\" rel=\"noopener noreferrer\" class=\"prose-link\">DeepSeek-V4: Towards Highly Efficient Million-Token Context Intelligence</a>, DeepSeek-AI et al., 2026",
+          "rawText": "",
+          "anchored": true,
+          "userAdded": false
+        },
+        {
+          "uid": "en_1_10",
+          "num": 10,
+          "html": "<a href=\"https://arxiv.org/abs/2510.25602\" target=\"_blank\" rel=\"noopener noreferrer\" class=\"prose-link\">INT v.s. FP: A Comprehensive Study of Fine-Grained Low-bit Quantization Formats</a>, Chen et al., 2025",
+          "rawText": "",
+          "anchored": true,
+          "userAdded": false
+        },
+        {
+          "uid": "en_1_11",
+          "num": 11,
+          "html": "<a href=\"https://arxiv.org/abs/2509.23202\" target=\"_blank\" rel=\"noopener noreferrer\" class=\"prose-link\">Bridging the Gap Between Promise and Performance for Microscaling FP4 Quantization</a>, Egiazarian et al., 2025",
+          "rawText": "",
+          "anchored": true,
+          "userAdded": false
+        },
+        {
+          "uid": "en_1_12",
+          "num": 12,
+          "html": "<code>cvt.rn.dst.src</code> denotes a data-type conversion from src to dst. See the <a href=\"https://docs.nvidia.com/cuda/parallel-thread-execution/index.html\" target=\"_blank\" rel=\"noopener noreferrer\" class=\"prose-link\">PTX ISA</a> for more detail.",
+          "rawText": "",
+          "anchored": true,
+          "userAdded": false
+        },
+        {
+          "uid": "en_1_13",
+          "num": 13,
+          "html": "NVIDIA’s recipe sets this proportion to 15%, but in our pretraining ladder, we scale layer count by a factor of 6, so setting the proportion to ⅙ works nicely in our setup.",
+          "rawText": "",
+          "anchored": true,
+          "userAdded": false
+        },
+        {
+          "uid": "en_1_14",
+          "num": 14,
+          "html": "<a href=\"https://arxiv.org/abs/2512.02010\" target=\"_blank\" rel=\"noopener noreferrer\" class=\"prose-link\">Four Over Six: More Accurate NVFP4 Quantization with Adaptive Block Scaling</a>, Cook et al., 2025; also see <a href=\"https://humansand.ai/blog/nvfp4-rl?v=3#four-over-six-for-rl-weights-and-activations\" target=\"_blank\" rel=\"noopener noreferrer\" class=\"prose-link\">Ziang Li’s writeup</a> for a nice explanation of the technique.",
+          "rawText": "",
+          "anchored": true,
+          "userAdded": false
+        },
+        {
+          "uid": "en_1_15",
+          "num": 15,
+          "html": "<a href=\"https://arxiv.org/abs/2603.24477\" target=\"_blank\" rel=\"noopener noreferrer\" class=\"prose-link\">Composer 2 Technical Report</a>, Cursor et al., 2026",
+          "rawText": "",
+          "anchored": true,
+          "userAdded": false
+        },
+        {
+          "uid": "en_1_16",
+          "num": 16,
+          "html": "<a href=\"https://developer.nvidia.com/blog/nvidia-ampere-architecture-in-depth/\" target=\"_blank\" rel=\"noopener noreferrer\" class=\"prose-link\">NVIDIA Ampere Architecture In-Depth</a>, Krashinsky et al., 2020",
+          "rawText": "",
+          "anchored": true,
+          "userAdded": false
+        }
+      ],
       "enriched": true
     }
-  ]
+  ],
+  "verification": {
+    "status": "verified",
+    "sourceFormat": "web",
+    "sourceMatchOk": true,
+    "tocComplete": true,
+    "sectionsContiguous": true,
+    "summariesComplete": true,
+    "assetsOk": true,
+    "expectedChapters": 1,
+    "chapterCount": 1,
+    "sectionCount": 4,
+    "summaryCount": 1,
+    "figuresOk": 7,
+    "figuresTotal": 7,
+    "comicsOk": 4,
+    "comicsTotal": 4,
+    "wordCoveragePct": 100,
+    "repairedCount": 0,
+    "domVerified": true,
+    "domReport": {
+      "ok": true,
+      "tocChaptersRendered": 1,
+      "expectedChapters": 1,
+      "brokenTocLinks": 0,
+      "summariesRendered": 1,
+      "renderedBlocks": 65,
+      "expectedBlocks": 65,
+      "imagesTotal": 7,
+      "imagesLoaded": 7,
+      "imagesBroken": 0,
+      "verifiedAt": 1796338495831
+    },
+    "warnings": [],
+    "checkedAt": 1796338495824
+  }
 }

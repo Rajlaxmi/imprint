@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 250" width="880" height="250" font-family="system-ui, -apple-system, sans-serif">
+  <rect width="880" height="250" rx="10" fill="#faf7f0" stroke="#dfd8c8" stroke-width="1.5"/>
+  <text x="30" y="34" font-size="12" font-weight="700" fill="#7c7365" letter-spacing="1.2">FIGURE 5 · MOE EXPERT-PARALLEL OVERLAPPING WAVES: 16-BIT BF16 COMBINE VS. 8-BIT S2F6 COMBINE</text>
+
+  <!-- Row 1: 16-bit combine -->
+  <text x="30" y="72" font-size="13" font-weight="700" fill="#b42318">Baseline (16-bit BF16 Combine — NVLink-bound tail stalls):</text>
+  <g transform="translate(30, 84)">
+    <rect x="0" y="0" width="90" height="36" rx="5" fill="#dce3ff" stroke="#27328c"/><text x="45" y="22" text-anchor="middle" font-size="11" font-weight="700" fill="#27328c">Dispatch (FP4)</text>
+    <rect x="96" y="0" width="130" height="36" rx="5" fill="#27328c"/><text x="161" y="22" text-anchor="middle" font-size="11" font-weight="700" fill="#fff">w13 · Q · w2 Wave 1</text>
+    <rect x="232" y="0" width="200" height="36" rx="5" fill="#ffe4e1" stroke="#e12b1d"/><text x="332" y="22" text-anchor="middle" font-size="11" font-weight="700" fill="#b42318">16-bit Combine (16 b/val)</text>
+    <rect x="438" y="0" width="130" height="36" rx="5" fill="#27328c" opacity="0.88"/><text x="503" y="22" text-anchor="middle" font-size="11" font-weight="700" fill="#fff">w13 · Q · w2 Wave 2</text>
+    <rect x="574" y="0" width="246" height="36" rx="5" fill="#ffe4e1" stroke="#e12b1d" stroke-width="1.4"/><text x="697" y="22" text-anchor="middle" font-size="11" font-weight="700" fill="#b42318">Long 16-bit Combine Tail Stall</text>
+  </g>
+
+  <!-- Row 2: 8-bit RHT + S2F6 combine -->
+  <text x="30" y="158" font-size="13" font-weight="700" fill="#1b6e44">BBBK Fused Epilogue (RHT + 8.25-bit Block-Scaled S2F6 Combine):</text>
+  <g transform="translate(30, 170)">
+    <rect x="0" y="0" width="90" height="36" rx="5" fill="#dce3ff" stroke="#27328c"/><text x="45" y="22" text-anchor="middle" font-size="11" font-weight="700" fill="#27328c">Dispatch (FP4)</text>
+    <rect x="96" y="0" width="130" height="36" rx="5" fill="#27328c"/><text x="161" y="22" text-anchor="middle" font-size="11" font-weight="700" fill="#fff">w13 · Q · w2 + RHT</text>
+    <rect x="232" y="0" width="115" height="36" rx="5" fill="#dcfce7" stroke="#1b6e44"/><text x="289" y="22" text-anchor="middle" font-size="11" font-weight="700" fill="#1b6e44">S2F6 Combine</text>
+    <rect x="353" y="0" width="130" height="36" rx="5" fill="#27328c"/><text x="418" y="22" text-anchor="middle" font-size="11" font-weight="700" fill="#fff">w13 · Q · w2 + RHT</text>
+    <rect x="489" y="0" width="120" height="36" rx="5" fill="#dcfce7" stroke="#1b6e44" stroke-width="1.4"/><text x="549" y="22" text-anchor="middle" font-size="11" font-weight="700" fill="#1b6e44">8.25 b/val Combine</text>
+    <text x="628" y="23" font-size="12" font-weight="700" fill="#1b6e44">← ~2× faster combine tail!</text>
+  </g>
+</svg>

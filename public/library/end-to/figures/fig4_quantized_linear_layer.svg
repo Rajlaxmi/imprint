@@ -1,0 +1,53 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 330" width="920" height="330" font-family="system-ui, -apple-system, sans-serif">
+  <rect width="920" height="330" rx="10" fill="#faf7f0" stroke="#dfd8c8" stroke-width="1.5"/>
+  <text x="30" y="34" font-size="12" font-weight="700" fill="#7c7365" letter-spacing="1.2">FIGURE 4 · QUANTIZED LINEAR LAYER: NVFP4 FORWARD &amp; STOCHASTICALLY RE-QUANTIZED MXFP8 BACKWARD</text>
+
+  <!-- Forward Row -->
+  <rect x="30" y="58" width="150" height="58" rx="7" fill="#fff" stroke="#9a8f7e"/>
+  <text x="105" y="83" text-anchor="middle" font-size="12" font-weight="700" fill="#1d1b18">BF16 Activations (x)</text>
+  <text x="105" y="101" text-anchor="middle" font-size="11" fill="#6f675b">From layer i − 1</text>
+
+  <text x="196" y="92" font-size="18" fill="#6f675b">→</text>
+
+  <rect x="216" y="58" width="190" height="58" rx="7" fill="#eef2ff" stroke="#27328c" stroke-width="1.4"/>
+  <text x="311" y="83" text-anchor="middle" font-size="12" font-weight="700" fill="#27328c">Quantize to NVFP4 (x_q)</text>
+  <text x="311" y="101" text-anchor="middle" font-size="11" fill="#27328c">Per-token + Four-Over-Six (4/6)</text>
+
+  <text x="422" y="92" font-size="18" fill="#27328c">→</text>
+
+  <rect x="442" y="54" width="220" height="66" rx="8" fill="#27328c"/>
+  <text x="552" y="82" text-anchor="middle" font-size="14" font-weight="700" fill="#fff">FPROP · NVFP4 GEMM</text>
+  <text x="552" y="103" text-anchor="middle" font-size="11" fill="#dce3ff">y = x_q · w_q^T (15 PFLOPS on GB300)</text>
+
+  <text x="678" y="92" font-size="18" fill="#27328c">→</text>
+
+  <rect x="698" y="58" width="190" height="58" rx="7" fill="#fff" stroke="#9a8f7e"/>
+  <text x="793" y="83" text-anchor="middle" font-size="12" font-weight="700" fill="#1d1b18">Output Activations (y)</text>
+  <text x="793" y="101" text-anchor="middle" font-size="11" fill="#6f675b">To layer i + 1</text>
+
+  <!-- Weights & Requantize Bridge -->
+  <rect x="216" y="142" width="190" height="54" rx="7" fill="#eef2ff" stroke="#27328c"/>
+  <text x="311" y="165" text-anchor="middle" font-size="12" font-weight="700" fill="#27328c">Weights → NVFP4 (w_q)</text>
+  <text x="311" y="182" text-anchor="middle" font-size="11" fill="#4f4940">1×16 + per-expert outer scale</text>
+
+  <text x="422" y="174" font-size="18" fill="#e12b1d">→</text>
+
+  <rect x="442" y="140" width="446" height="58" rx="7" fill="#fff3f1" stroke="#e12b1d" stroke-width="1.4"/>
+  <text x="665" y="165" text-anchor="middle" font-size="12" font-weight="700" fill="#b42318">De-quantize w_q &amp; x_q → High-Precision Transpose → Stochastic Rounding to MXFP8</text>
+  <text x="665" y="184" text-anchor="middle" font-size="11" fill="#6f675b">Preserves exact expectation E[(w_q^T)^T] = E[w_q] without 16×16 tile underflow</text>
+
+  <!-- Backward Row -->
+  <rect x="30" y="230" width="190" height="64" rx="7" fill="#fff" stroke="#9a8f7e"/>
+  <text x="125" y="257" text-anchor="middle" font-size="12" font-weight="700" fill="#1d1b18">Upstream Gradients (g)</text>
+  <text x="125" y="276" text-anchor="middle" font-size="11" fill="#6f675b">Quantized to MXFP8 + SR</text>
+
+  <text x="236" y="266" font-size="18" fill="#b42318">→</text>
+
+  <rect x="256" y="230" width="290" height="64" rx="8" fill="#e12b1d"/>
+  <text x="401" y="257" text-anchor="middle" font-size="13" font-weight="700" fill="#fff">DGRAD · MXFP8 GEMM (dx = g · w_q)</text>
+  <text x="401" y="277" text-anchor="middle" font-size="11" fill="#ffe4e1">Unbiased activation gradients</text>
+
+  <rect x="572" y="230" width="316" height="64" rx="8" fill="#b42318"/>
+  <text x="730" y="257" text-anchor="middle" font-size="13" font-weight="700" fill="#fff">WGRAD · MXFP8 GEMM (dw = g^T · x_q)</text>
+  <text x="730" y="277" text-anchor="middle" font-size="11" fill="#ffe4e1">Uses quantized forward x_q from NVLink</text>
+</svg>
