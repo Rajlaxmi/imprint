@@ -1,4 +1,5 @@
 {
+  "id": "debt-5000-years",
   "chapters": {
     "chapter-1": {
       "annotations": [
@@ -129,7 +130,7 @@
           "role": "user",
           "content": "Explain Graeber’s core argument in this passage and how it connects to my notes.",
           "highlightQuote": "IMF-imposed austerity programs",
-          "highlightLoc": "Section I",
+          "highlightLoc": "I · p. 5",
           "notesCount": 0,
           "createdAt": 1795564198750,
           "bookId": "debt-5000-years"
@@ -329,7 +330,7 @@
           "role": "user",
           "content": "how can i follow these over news? how would an economist better understand this situation?",
           "highlightQuote": "The U.S. foreign debt, though, takes the form of treasury bonds held by institutional investors in countries (Germany, Japan, South Korea, Taiwan, Thailand, the Gulf States) that are in most cases, effectively, U.S. military protectorates, most covered in U.S. bases full of arms and equipment paid for with that very deficit spending",
-          "highlightLoc": "Section II",
+          "highlightLoc": "II · p. 6",
           "notesCount": 0,
           "createdAt": 1795566156036,
           "bookId": "debt-5000-years"
@@ -413,7 +414,7 @@
           "start": 1857,
           "end": 1933,
           "quote": "history of coinage, with barely any discussion of credit arrangements at all",
-          "locLabel": "Section I",
+          "locLabel": "I · p. 21",
           "color": "amber",
           "note": "",
           "source": "user",

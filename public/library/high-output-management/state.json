@@ -1,3 +1,83 @@
 {
-  "chapters": {}
+  "id": "high-output-management",
+  "chapters": {
+    "chapter-1": {
+      "annotations": [
+        {
+          "id": "hl_mx49946c_mbpm",
+          "bookId": "high-output-management",
+          "start": 5216,
+          "end": 5349,
+          "quote": "When products and services become largely indistinguishable from each other, all there is by the way of competitive advantage is time",
+          "locLabel": "Intro · Sec. I",
+          "color": "amber",
+          "note": "",
+          "source": "user",
+          "modelLabel": "",
+          "promptQuestion": "",
+          "linkedHighlightId": null,
+          "createdAt": 1796102833764
+        }
+      ],
+      "chatMessages": [
+        {
+          "id": "msg_u_1796098983891",
+          "role": "user",
+          "content": "What does DRAM look like?",
+          "highlightQuote": "",
+          "highlightLoc": "",
+          "notesCount": 0,
+          "createdAt": 1796098983891,
+          "bookId": "high-output-management"
+        },
+        {
+          "id": "msg_a_1796098983892",
+          "role": "assistant",
+          "content": "What DRAM looks like depends on whether you are picturing the **1970s–1980s era** Andy Grove is writing about, or the **modern memory** inside your computer today.\n\n### 1. In Grove’s Era (1970s–1980s): The \"Centipede\" Chip\nWhen Intel pioneered DRAM and later battled Japanese manufacturers in the mid-1980s, DRAM was sold primarily as individual chips in a **DIP (Dual In-line Package)**. \n\n* **Appearance:** Picture a tiny, flat black plastic (or white/grey ceramic) rectangle—roughly the length of a fingernail to half a stick of gum—with two neat rows of thin silver metal pins sticking down from either side. People often describe them as looking like tiny metallic centipedes or bugs.\n* **Inside a computer:** On early personal computer motherboards, you would see rows of these identical black chips lined up side-by-side in neat grids, each plugged directly into sockets on the green circuit board.\n* **See an example:** Intel’s iconic first commercial DRAM—the **Intel 1103**, which launched in 1970 and helped establish Intel as a powerhouse—was an 18-pin ceramic DIP chip. You can see a photograph of one here: [Intel C1103 DRAM on Wikimedia Commons](https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQHSVB0gzrRy4FM_VUf5b7Zo24ByJOyrYES8yg4R-g7StVZO8m3o-1ZL-iVd_xmUsYb45EwKStINlqIRkIHeGosAQoIm7cR5CwCMNMEwNu5PavWnqiWkRXpcSuzSJpgZ9SJOAzbTQMauV-pnuCh6).\n\n### 2. Today: The \"Stick of RAM\" (DIMMs)\nStarting in the mid-to-late 1980s, manufacturers began grouping individual DRAM chips onto small removable circuit boards—first **SIMMs** (Single In-line Memory Modules), and later today's **DIMMs** (Dual In-line Memory Modules).\n\n* **Appearance:** When you look inside a modern desktop PC, DRAM appears as a sleek, narrow rectangular board (about 5 inches long) with a row of shiny gold metal contacts along the bottom edge and a small alignment notch. Mounted in a row along the face of that green or black board are usually 8 to 16 flat, matte-black squares.\n* **The actual DRAM:** Those individual flat black squares are the modern DRAM chips—the \"centipede\" legs are gone, replaced by microscopic solder balls tucked underneath. (In smartphones and ultrathin laptops, those black chips are soldered directly onto the main board without the removable stick.)\n* **See an example:** Here is a photo of a modern desktop memory stick showing the row of black DRAM chips mounted on the circuit board: [DDR4 DIMM Memory Module on Wikimedia Commons](https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQGQ7QOgsLRGFhPDeUuhKhUzI_PacZ0BcTcc13-nWqcL5tseYHp6POQcPbZT6dmh-UvWaz87om-YTlS-tFvFKPDh9l4xeZcvnMfXz-9f7NvIvBiLxBZ8rrsnlmE3ua_Gex7krHoSYqsT3YcZHEJHUAlzNlndDRfpz8byl5_mr2W2sIVnXea0pZg=).\n\n### 3. Under the Hood (and Why It Matters to Grove's Story)\nIf you cracked open that black plastic shell and looked at the tiny silicon sliver inside under a microscope, DRAM looks like an ultra-dense, perfectly repeating **checkerboard**. It is organized into huge rectangular grids of rows and columns made up of microscopic storage cells.\n\nThat uniform, grid-like physical nature is actually a big clue to the business crisis Grove describes in this chapter. Because DRAM is a standardized, interchangeable component—one company’s 64-kilobit DRAM chip looked and functioned almost identically to another’s—it rapidly became a **commodity**. Once Japanese firms perfected their manufacturing quality and drove down costs, Intel couldn't easily stand out on design alone, forcing the agonizing pivot toward microprocessors (whose intricate, proprietary architectures were far harder to copy).",
+          "highlightLoc": "Gemini 4 Neon",
+          "sources": [
+            {
+              "title": "allaboutcircuits.com",
+              "uri": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQFDMflA9Vp4oDp-T96LKlMUNucqMh_BBDvfWM-nMfjKr-CxxqjPkROzR6o0DYLtK9yxc1BU80dK3pqkH6_2T2NeW1eAXp7AtR3iulRFq-9LQ9N98wF5QoXgEgLVdC3HQXMIJ7O5ToQsDjGJ216bd72xmL5tKbx7mHdEjffZOXceQrjBb1JFzvPQRjqPP5k8wGWs8m_j6DGRCLs="
+            },
+            {
+              "title": "stackademic.com",
+              "uri": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQF0yMEkk88CuIXtv7WCrm-aqHaDQZ9lf_0pvaWeO1kIBnPPY-h0TrTWUc9VoFZqgGs2Vdz4Y30qZgNynnXFd7X0Kf1yLvVG5t819bGYTXqrFrLxAC7bg-IQ0vJxNxGcwxCiw22w8v4sL4QgIuhlKF2bhA_2NhbpfOTFGKkA5pqg5Q_NOiAy_edqLA7gpGVS42bVDVts2aQPY0AvCbvkvh27DC3FG2DlPXPGg1X2URJNpA_3Lu0qpxap-8He6Q=="
+            },
+            {
+              "title": "wikimedia.org",
+              "uri": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQHSVB0gzrRy4FM_VUf5b7Zo24ByJOyrYES8yg4R-g7StVZO8m3o-1ZL-iVd_xmUsYb45EwKStINlqIRkIHeGosAQoIm7cR5CwCMNMEwNu5PavWnqiWkRXpcSuzSJpgZ9SJOAzbTQMauV-pnuCh6"
+            },
+            {
+              "title": "utmel.com",
+              "uri": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQERWMriFZqwoZRySU5BtWsmGB9X3yEIiJCYZ60Vtqq-to9rOpmfM5d6j7w7iiN1EhGoZgOITBGEbe6OL4tqAxcdXkFEh7d-Mm1-rHSkrf2GtmLy7SebNZl8PGqU8Ozq_-Rr-wPGj7GZ76rhhmt_nYOFxyNs9UO33DHpB2mcRCb3-vrwej55cHPhvV6a10S98O6jzKSYTMiehmWxkFxz4BANdco="
+            },
+            {
+              "title": "corsair.com",
+              "uri": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQERjv95euJXcBxdfSuAV2vaM4uLqsgB4iYog7pSlTOtg3LDyspQ1XoGdTHpNgEDKJNVD0k8dSV-07VpAndnRuwnmwP_z_enOCEaTmu4qX62E22rGCIeWZAQWNM4GiVUqOKyeofbxKIYIGXWcsrqZlArEJTNGRVv7vDNV3Ny6E7niJR_n2joPIM49BWJnshCpE7q8edG8W4zwFq1k0u_qMYfmEGwgziypgYJgy-2XYOG2w=="
+            },
+            {
+              "title": "allaboutcircuits.com",
+              "uri": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQECStwZzyx34YEJZYJ8C2rducOHS-J36J6Qxrw-aVaoFfN5Acr7LbUz5hnOfNAtOkUE7C7qJ2Bh08xZertZcJyZCanwhyhdww9tSd4km2rU5uqFFgLtpqqmXtj5jKJouLDmpfWqe1t4BMEJ88ukgKCmqV9cUeQXY-oF4dM0tg99TJn1-5PGZNgAWkK3fdFMXuIxnewmTPL9k3bP35o="
+            },
+            {
+              "title": "wikimedia.org",
+              "uri": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQGQ7QOgsLRGFhPDeUuhKhUzI_PacZ0BcTcc13-nWqcL5tseYHp6POQcPbZT6dmh-UvWaz87om-YTlS-tFvFKPDh9l4xeZcvnMfXz-9f7NvIvBiLxBZ8rrsnlmE3ua_Gex7krHoSYqsT3YcZHEJHUAlzNlndDRfpz8byl5_mr2W2sIVnXea0pZg="
+            },
+            {
+              "title": "medium.com",
+              "uri": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQGmpzEcVFCI3IO1IK4a7VxPYCWawZz65AZms7DB61VpYtf5vdIzpzXIryNae-6bdk4DFQW6SbXS5w5pJ01F28USSlxNaXv0odXesBMZRwGRHfG0m1Md1aMiJb76tS2xSTm49N0HLDPIuDCsqD8CISNrcbm-86jzlKujvniXcjdzUA9i_RqPvrNy55num4oI2jMLhCNaaLa3lFNsyXqtDcyWnUrTRH515A5Xae02YJ3RRr-qLs9GI8h2Mkfp"
+            }
+          ],
+          "searchQueries": [
+            "what does DRAM look like DIP SIMM DIMM",
+            "Intel 1103 DRAM chip photo Wikimedia Commons",
+            "Wikimedia Commons DDR4 DIMM photo"
+          ],
+          "createdAt": 1796098983892,
+          "bookId": "high-output-management"
+        }
+      ]
+    }
+  }
 }
