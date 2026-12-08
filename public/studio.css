@@ -801,6 +801,8 @@ html[data-theme="night"] .pdf-figure {
 .endnotes-toolbar__hint {
   font-size: 0.68rem;
   color: var(--ink-muted);
+  min-width: 0;
+  padding-right: 0.25rem;
 }
 
 .rail-endnotes-item__row {

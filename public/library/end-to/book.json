@@ -14,7 +14,7 @@
   "wordCount": 3162,
   "chapterCount": 1,
   "createdAt": 1796336667218,
-  "updatedAt": 1796338495831,
+  "updatedAt": 1796339116428,
   "mastheadEnriched": true,
   "job": {
     "status": "ready",
@@ -778,9 +778,9 @@
       "renderedBlocks": 65,
       "expectedBlocks": 65,
       "imagesTotal": 7,
-      "imagesLoaded": 7,
+      "imagesLoaded": 0,
       "imagesBroken": 0,
-      "verifiedAt": 1796338495831
+      "verifiedAt": 1796339116428
     },
     "warnings": [],
     "checkedAt": 1796338495824

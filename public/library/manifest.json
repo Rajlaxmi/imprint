@@ -1,7 +1,36 @@
 {
   "version": 1,
-  "updatedAt": 1796338495836,
+  "updatedAt": 1796711610992,
   "books": [
+    {
+      "id": "why-nations-fail",
+      "title": "Why Nations Fail",
+      "subtitle": "The Origins of Power, Prosperity, and Poverty",
+      "author": "Daron Acemoglu & James A. Robinson",
+      "publisherMeta": "CROWN PUBLISHERS · NEW YORK",
+      "pubDate": "2012",
+      "tagline": "“NATIONS FAIL TODAY BECAUSE THEIR EXTRACTIVE ECONOMIC INSTITUTIONS DO NOT CREATE INCENTIVES.”",
+      "sourceFormat": "pdf",
+      "sourceUrl": "",
+      "originalFilename": "Why-Nations-Fail_-The-Origins-o-Daron-Acemoglu.pdf",
+      "chapterCount": 17,
+      "wordCount": 157041,
+      "totalPages": 579,
+      "createdAt": 1796711232975,
+      "updatedAt": 1796711610776,
+      "job": {
+        "status": "ready",
+        "readable": true,
+        "comicMode": "all",
+        "completedSteps": 96,
+        "totalSteps": 96,
+        "comicsDone": 78,
+        "comicsTotal": 78,
+        "percent": 100,
+        "phase": "Interactive visual edition ready & verified against source."
+      },
+      "previewComicUrl": "library/why-nations-fail/comics/ch1_sec1.jpg?v=1"
+    },
     {
       "id": "end-to",
       "title": "End-to-End 4-Bit Training",
@@ -17,7 +46,7 @@
       "wordCount": 3162,
       "totalPages": 12,
       "createdAt": 1796336667218,
-      "updatedAt": 1796338495831,
+      "updatedAt": 1796339116428,
       "job": {
         "status": "ready",
         "readable": true,

@@ -723,9 +723,10 @@
 
   function clampRightRailPx(px) {
     const leftApprox = prefs.leftRail === "hide" ? 0 : Math.min(384, Math.max(232, Math.round(window.innerWidth * 0.2)));
-    const maxByCenter = window.innerWidth - leftApprox - 380;
-    const maxAllowed = Math.max(255, Math.min(Math.floor(window.innerWidth * 0.65), maxByCenter));
-    return Math.max(255, Math.min(maxAllowed, Math.round(px)));
+    const centerMin = window.innerWidth >= 1200 ? 480 : 410;
+    const maxByCenter = window.innerWidth - leftApprox - centerMin;
+    const maxAllowed = Math.max(250, Math.min(Math.floor(window.innerWidth * 0.56), maxByCenter));
+    return Math.max(250, Math.min(maxAllowed, Math.round(px)));
   }
 
   function applyPrefs() {
@@ -1524,6 +1525,7 @@
     if (/^prologue$/i.test(lbl)) return "Prol.";
     if (/^introduction$/i.test(lbl)) return "Intro";
     if (/^acknowledg/i.test(lbl)) return "Ack.";
+    if (/^(photo\s+inserts?|plates|illustrations)$/i.test(lbl)) return "Plates";
     if (/^(epilogue|afterword|conclusion|outro)$/i.test(lbl)) return "Outro";
     if (/^glossary$/i.test(lbl)) return "Gloss.";
     return `Ch. ${fallbackNum}`;
@@ -2080,7 +2082,7 @@
                   return `<figure class="pdf-figure" data-para-idx="${absParaIdx}">
                     <a href="${escapeHTML(p.src)}" target="_blank" rel="noopener noreferrer" class="pdf-figure__link" title="Click to inspect full-resolution figure">
                       <img src="${escapeHTML(p.src)}" alt="${escapeHTML(
-                    p.caption || "Book figure"
+                    p.alt || p.caption || "Book figure"
                   )}" class="pdf-figure__img" loading="lazy" />
                     </a>
                     ${capHtml}

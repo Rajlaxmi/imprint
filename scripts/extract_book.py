@@ -43,9 +43,28 @@ SKIP_TOC_PATTERNS = re.compile(
 )
 
 NOTES_TOC_PATTERNS = re.compile(
-    r"^(notes|endnotes|footnotes|references|bibliography)\b",
+    r"^(notes|endnotes|footnotes|references|bibliograph(y|ical))\b",
     re.IGNORECASE,
 )
+
+
+def clean_ebook_page_placeholders(text_html: str) -> str:
+    """Strip unresolved EPUB-to-PDF print-page cross-reference placeholders like '(this page–this page)' or '(see Map 9, this page)'."""
+    if "this page" not in (text_html or "").lower():
+        return text_html
+    s = re.sub(
+        r"(\((?:see\s+)?(?:Map|Figure|Fig\.|Table|Chapter|Section|Plate)\s+\d+)\s*(?:,\s*|\s+on\s+)this\s+page(?:\s*[–—-]\s*this\s+page)?\)",
+        r"\1)",
+        text_html,
+        flags=re.I,
+    )
+    s = re.sub(
+        r"\s*\((?:see\s+|e\.g\.,\s*)?this\s+page(?:\s*(?:[–—-]|and|,)\s*this\s+page)*\)",
+        "",
+        s,
+        flags=re.I,
+    )
+    return s
 
 
 def is_standalone_italic_heading(plain: str) -> bool:
@@ -91,7 +110,7 @@ def clean_whitespace(text: str) -> str:
 
 
 def strip_tags(raw_html: str) -> str:
-    return clean_whitespace(re.sub(r"<[^>]+>", " ", raw_html or ""))
+    return clean_whitespace(html.unescape(re.sub(r"<[^>]+>", " ", raw_html or "")))
 
 
 def count_words(text: str) -> int:
@@ -1425,7 +1444,7 @@ def extract_pdf_with_fitz(pdf_path: str, out_dir: str = None) -> dict:
         ) and bool(lvl2)
 
         notes_start_page = total_pages + 1
-        raw_stops = []  # [(title, pg, part_label, is_part_divider)]
+        raw_stops = []  # [(title, pg, part_label, is_part_divider, is_skipped)]
 
         if has_part_chapter_hierarchy or len(lvl1) < 3:
             current_part = ""
@@ -1436,6 +1455,7 @@ def extract_pdf_with_fitz(pdf_path: str, out_dir: str = None) -> dict:
                     notes_start_page = min(notes_start_page, pg)
                     continue
                 if SKIP_TOC_PATTERNS.search(t_clean):
+                    raw_stops.append((t_clean, pg, "", False, True))
                     continue
                 has_lvl2_children = (
                     lvl == 1
@@ -1444,34 +1464,37 @@ def extract_pdf_with_fitz(pdf_path: str, out_dir: str = None) -> dict:
                 )
                 if lvl == 1 and has_lvl2_children and re.match(r"^(part|book|unit)\b", t_clean, re.I):
                     current_part = normalize_part_label(t_clean)
-                    raw_stops.append((t_clean, pg, current_part, True))
+                    raw_stops.append((t_clean, pg, current_part, True, False))
                 elif lvl == 1:
                     current_part = ""
-                    raw_stops.append((t_clean, pg, "", False))
+                    raw_stops.append((t_clean, pg, "", False, False))
                 elif lvl == 2:
-                    raw_stops.append((t_clean, pg, current_part, False))
+                    raw_stops.append((t_clean, pg, current_part, False, False))
         else:
             for lvl, t_clean, pg in lvl1:
                 if NOTES_TOC_PATTERNS.search(t_clean):
                     notes_start_page = min(notes_start_page, pg)
                     continue
                 if SKIP_TOC_PATTERNS.search(t_clean):
+                    raw_stops.append((t_clean, pg, "", False, True))
                     continue
-                raw_stops.append((t_clean, pg, "", False))
+                raw_stops.append((t_clean, pg, "", False, False))
 
         dedup_stops = []
-        for t_clean, pg, p_lbl, is_div in raw_stops:
+        for t_clean, pg, p_lbl, is_div, is_skip in raw_stops:
             if dedup_stops and dedup_stops[-1][1] == pg:
-                if dedup_stops[-1][3] and not is_div:
+                if dedup_stops[-1][4] and not is_skip:
+                    dedup_stops[-1] = (t_clean, pg, p_lbl, is_div, False)
+                elif dedup_stops[-1][3] and not is_div and not is_skip:
                     # Child chapter starts on exact same page as Part divider -> keep child chapter with partLabel!
-                    dedup_stops[-1] = (t_clean, pg, p_lbl or dedup_stops[-1][2], False)
-                elif not is_div:
-                    dedup_stops[-1] = (f"{dedup_stops[-1][0]} — {t_clean}", pg, dedup_stops[-1][2], False)
+                    dedup_stops[-1] = (t_clean, pg, p_lbl or dedup_stops[-1][2], False, False)
+                elif not is_div and not is_skip and not dedup_stops[-1][4]:
+                    dedup_stops[-1] = (f"{dedup_stops[-1][0]} — {t_clean}", pg, dedup_stops[-1][2], False, False)
             else:
-                dedup_stops.append((t_clean, pg, p_lbl, is_div))
+                dedup_stops.append((t_clean, pg, p_lbl, is_div, is_skip))
 
-        for i, (t_clean, start_pg, p_lbl, is_div) in enumerate(dedup_stops):
-            if is_div or start_pg >= notes_start_page:
+        for i, (t_clean, start_pg, p_lbl, is_div, is_skip) in enumerate(dedup_stops):
+            if is_div or is_skip or start_pg >= notes_start_page:
                 continue
             next_pg = dedup_stops[i + 1][1] - 1 if i + 1 < len(dedup_stops) else min(total_pages, notes_start_page - 1)
             end_pg = max(start_pg, min(next_pg, notes_start_page - 1))
@@ -1720,10 +1743,17 @@ def extract_pdf_with_fitz(pdf_path: str, out_dir: str = None) -> dict:
                 # Format spans + inline hyperlinks
                 line_htmls = []
                 max_span_size = 0.0
+                min_span_size = 999.0
+                all_nonempty_bold = True
+                has_nonempty_span = False
+                raw_spans_for_sc = []
+                first_line_x0 = b["lines"][0]["bbox"][0] if b.get("lines") else bx0
+
                 for ln in b.get("lines", []):
                     sp_parts = []
                     cur_link_uri = ""
                     link_buf = []
+                    sc_line_parts = []
 
                     def flush_link():
                         nonlocal cur_link_uri, link_buf
@@ -1745,13 +1775,20 @@ def extract_pdf_with_fitz(pdf_path: str, out_dir: str = None) -> dict:
                         if not txt:
                             continue
                         sz = sp.get("size", median_size)
-                        max_span_size = max(max_span_size, sz)
+                        if txt.strip():
+                            has_nonempty_span = True
+                            max_span_size = max(max_span_size, sz)
+                            min_span_size = min(min_span_size, sz)
                         flags = sp.get("flags", 0)
                         font_lower = (sp.get("font") or "").lower()
                         escaped = html.escape(txt)
 
                         is_italic = bool(flags & 2) or "italic" in font_lower or "oblique" in font_lower
                         is_bold = bool(flags & 16) or "bold" in font_lower
+                        if txt.strip() and not is_bold:
+                            all_nonempty_bold = False
+                        sc_line_parts.append((txt, sz))
+
                         if is_bold and is_italic:
                             escaped = f"<strong><em>{escaped}</em></strong>"
                         elif is_italic:
@@ -1766,6 +1803,8 @@ def extract_pdf_with_fitz(pdf_path: str, out_dir: str = None) -> dict:
                         link_buf.append(escaped)
 
                     flush_link()
+                    if sc_line_parts:
+                        raw_spans_for_sc.append(sc_line_parts)
                     ln_joined = "".join(sp_parts).strip()
                     if ln_joined:
                         line_htmls.append(ln_joined)
@@ -1779,10 +1818,22 @@ def extract_pdf_with_fitz(pdf_path: str, out_dir: str = None) -> dict:
                         merged = merged[:-1] + nxt
                     else:
                         merged = merged + " " + nxt
-                merged = re.sub(r"\s+", " ", merged).strip()
+                merged = clean_ebook_page_placeholders(re.sub(r"\s+", " ", merged).strip())
                 plain_merged = strip_tags(merged)
                 if not plain_merged:
                     continue
+
+                smallcaps_title = ""
+                if has_nonempty_span and all_nonempty_bold and min_span_size < max_span_size * 0.82:
+                    sc_lines = []
+                    for sc_ln in raw_spans_for_sc:
+                        sc_lines.append(
+                            "".join(
+                                (t.lower() if sz < max_span_size * 0.82 else t)
+                                for t, sz in sc_ln
+                            ).strip()
+                        )
+                    smallcaps_title = clean_whitespace(" ".join(sc_lines))
 
                 prose_started_on_page1 = True
                 parsed_text_items.append({
@@ -1791,6 +1842,9 @@ def extract_pdf_with_fitz(pdf_path: str, out_dir: str = None) -> dict:
                     "x0": bx0,
                     "y1": by1,
                     "x1": bx1,
+                    "first_line_x0": first_line_x0,
+                    "all_bold": bool(has_nonempty_span and all_nonempty_bold),
+                    "smallcaps_title": smallcaps_title,
                     "html": merged,
                     "plain": plain_merged,
                     "max_size": max_span_size,
@@ -1807,7 +1861,7 @@ def extract_pdf_with_fitz(pdf_path: str, out_dir: str = None) -> dict:
                     continue
                 caption_txt = ""
                 for t_idx, ti in enumerate(parsed_text_items):
-                    if t_idx in consumed_text_indices:
+                    if t_idx in consumed_text_indices or ti.get("all_bold"):
                         continue
                     gap = ti["y0"] - fg["y1"]
                     if -4 <= gap <= 28 and len(ti["plain"]) <= 185:
@@ -1877,8 +1931,22 @@ def extract_pdf_with_fitz(pdf_path: str, out_dir: str = None) -> dict:
                 merged = item["html"]
                 max_span_size = item["max_size"]
                 bx0, by0, by1 = item["x0"], item["y0"], item["y1"]
+                bx1 = item.get("x1", bx0)
+                first_line_x0 = item.get("first_line_x0", bx0)
+                is_first_line_indented = (first_line_x0 - base_x0) >= 10.0
 
-                is_subhead = (
+                is_centered_bold_subhead = (
+                    bool(item.get("all_bold"))
+                    and len(plain_merged) < 130
+                    and bx0 > base_x0 + 3.0
+                    and abs(((bx0 + bx1) * 0.5) - (page_w * 0.5)) <= page_w * 0.16
+                    and (
+                        not plain_merged.endswith(".")
+                        or plain_merged.endswith(("...", "…"))
+                        or bool(re.fullmatch(r"\d{1,3}\.", plain_merged))
+                    )
+                )
+                is_subhead = is_centered_bold_subhead or (
                     max_span_size >= median_size * 1.13
                     and len(plain_merged) < 130
                     and not plain_merged.endswith(".")
@@ -1908,12 +1976,52 @@ def extract_pdf_with_fitz(pdf_path: str, out_dir: str = None) -> dict:
                             "page": carry_para["page"],
                         })
                         carry_para = None
-                    paragraphs.append({
-                        "type": "subhead3" if is_italic_subhead else "subhead",
-                        "html": html.escape(plain_merged),
-                        "page": pg_1,
-                    })
+                    sub_display = item.get("smallcaps_title") or plain_merged
+                    if (
+                        not is_italic_subhead
+                        and paragraphs
+                        and paragraphs[-1].get("type") == "subhead"
+                        and paragraphs[-1].get("page") == pg_1
+                        and "_by1" in paragraphs[-1]
+                        and -4.0 <= (by0 - paragraphs[-1]["_by1"]) <= 28.0
+                        and not re.fullmatch(r"\d{1,3}\.?", strip_tags(paragraphs[-1]["html"]))
+                    ):
+                        paragraphs[-1]["html"] = paragraphs[-1]["html"] + " " + html.escape(sub_display)
+                        paragraphs[-1]["_by1"] = by1
+                    else:
+                        paragraphs.append({
+                            "type": "subhead3" if is_italic_subhead else "subhead",
+                            "html": html.escape(sub_display),
+                            "page": pg_1,
+                            "_by1": by1,
+                        })
                     continue
+
+                if is_bullet and re.match(r"^[•▪◦]\s+", plain_merged):
+                    if carry_para:
+                        paragraphs.append({
+                            "type": carry_para["type"],
+                            "html": carry_para["html"],
+                            "page": carry_para["page"],
+                        })
+                        carry_para = None
+                    bullet_parts = [
+                        clean_whitespace(part)
+                        for part in re.split(r"(?:^|\s+)[•▪◦]\s+", merged)
+                        if strip_tags(part)
+                    ]
+                    if bullet_parts:
+                        if paragraphs and paragraphs[-1].get("type") == "ul":
+                            paragraphs[-1]["items"].extend(bullet_parts)
+                            paragraphs[-1]["html"] = " ".join(paragraphs[-1]["items"])
+                        else:
+                            paragraphs.append({
+                                "type": "ul",
+                                "items": bullet_parts,
+                                "html": " ".join(bullet_parts),
+                                "page": pg_1,
+                            })
+                        continue
 
                 b_type = "blockquote" if is_blockquote else "p"
 
@@ -1924,6 +2032,7 @@ def extract_pdf_with_fitz(pdf_path: str, out_dir: str = None) -> dict:
                     and carry_para["pg"] == pg_1
                     and carry_para["type"] == b_type
                     and not is_bullet
+                    and not is_first_line_indented
                     and 0 <= (by0 - carry_para["by1"]) <= max(11.5, median_lh * 0.55)
                 )
                 cross_page_continuation = (
@@ -1931,8 +2040,8 @@ def extract_pdf_with_fitz(pdf_path: str, out_dir: str = None) -> dict:
                     and carry_para["pg"] != pg_1
                     and carry_para["type"] == b_type
                     and not is_bullet
-                    and not re.search(r'[.!?”"\')\]—:]$', strip_tags(carry_para["html"]))
-                    and plain_merged[0].islower()
+                    and not re.search(r'[.!?”"\')\]—:?]$', strip_tags(carry_para["html"]))
+                    and (plain_merged[0].islower() or not is_first_line_indented)
                 )
 
                 if same_page_soft_wrap or cross_page_continuation:
@@ -1965,8 +2074,16 @@ def extract_pdf_with_fitz(pdf_path: str, out_dir: str = None) -> dict:
                 "page": carry_para["page"],
             })
 
-        word_cnt = sum(count_words(p.get("html", "")) for p in paragraphs if p.get("type") != "figure")
-        if word_cnt < 25 and len(chapter_ranges) > 1:
+        for p_blk in paragraphs:
+            p_blk.pop("_by1", None)
+
+        has_figs = any(p.get("type") == "figure" for p in paragraphs)
+        word_cnt = sum(
+            count_words(" ".join(p.get("items", [])) if p.get("type") in ("ul", "ol") and p.get("items") else p.get("html", ""))
+            for p in paragraphs
+            if p.get("type") != "figure"
+        )
+        if word_cnt < 25 and not has_figs and len(chapter_ranges) > 1:
             continue
 
         ch_num = len(chapters) + 1
@@ -1977,14 +2094,21 @@ def extract_pdf_with_fitz(pdf_path: str, out_dir: str = None) -> dict:
             ch_raw_title,
             re.I,
         )
+        m_num_head = re.match(
+            r"^(\d{1,3})\s*[:.\-–—]+\s*(.+)$",
+            ch_raw_title,
+        )
         m_front = re.match(
-            r"^(preface|foreword|introduction|prologue|epilogue|afterword|conclusion|acknowledgements?|acknowledgments?|glossary)(?:\s*[:.\-–—]+\s*(.+))?$",
+            r"^(preface|foreword|introduction|prologue|epilogue|afterword|conclusion|acknowledgements?|acknowledgments?|glossary|photo\s+inserts?)(?:\s*[:.\-–—]+\s*(.+))?$",
             ch_raw_title,
             re.I,
         )
         if m_head:
             ch_label = f"{m_head.group(1).title()} {m_head.group(2)}"
             clean_title = m_head.group(3).strip()
+        elif m_num_head:
+            ch_label = chapter_word_label(int(m_num_head.group(1)))
+            clean_title = m_num_head.group(2).strip()
         elif m_front:
             ch_label = m_front.group(1).title()
             clean_title = (m_front.group(2) or m_front.group(1).title()).strip()
@@ -1992,7 +2116,14 @@ def extract_pdf_with_fitz(pdf_path: str, out_dir: str = None) -> dict:
             ch_label = "Epilogue"
             clean_title = ch_raw_title
 
-        # Strip redundant leading split-line chapter title subheads at start of PDF chapter
+        # Strip redundant leading chapter number ("1.", "Chapter 1") & split-line chapter title subheads
+        while paragraphs and paragraphs[0].get("type") == "subhead":
+            first_pl = strip_tags(paragraphs[0].get("html", "")).strip()
+            if re.fullmatch(r"(?:chapter\s+)?(\d{1,3}|[ivxlcdm]+)\.?", first_pl, re.I):
+                paragraphs.pop(0)
+            else:
+                break
+
         norm_ct = re.sub(r"[^a-z0-9]+", "", clean_title.lower())
         drop_k = 0
         acc_ct = ""
@@ -2007,6 +2138,11 @@ def extract_pdf_with_fitz(pdf_path: str, out_dir: str = None) -> dict:
                 break
         if drop_k > 0:
             paragraphs = paragraphs[drop_k:]
+            word_cnt = sum(
+                count_words(" ".join(p.get("items", [])) if p.get("type") in ("ul", "ol") and p.get("items") else p.get("html", ""))
+                for p in paragraphs
+                if p.get("type") != "figure"
+            )
 
         chapters.append({
             "slug": f"chapter-{ch_num}",
@@ -2656,7 +2792,7 @@ def verify_extraction_against_source(in_path: str, ext: str, result: dict, out_d
                 for lvl, title_t, pg in valid_toc:
                     if lvl == 1 and pg > max(5, int(max_pg * 0.45)) and (
                         NOTES_TOC_PATTERNS.search(title_t)
-                        or re.match(r"^(bibliography|references|works\s+cited|index)\b", title_t, re.I)
+                        or re.match(r"^(bibliography|bibliographical|references|works\s+cited|index|acknowledg(e)?ments)\b", title_t, re.I)
                     ):
                         body_end_pg = min(body_end_pg, pg - 1)
                         break

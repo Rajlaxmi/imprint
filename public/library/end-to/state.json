@@ -1,3 +1,31 @@
 {
-  "chapters": {}
+  "chapters": {
+    "chapter-1": {
+      "annotations": [],
+      "chatMessages": [
+        {
+          "id": "msg_u_1796338710338_e2iq",
+          "role": "user",
+          "content": "How does NVFP4\t(4 × 16 + 8) ÷ 16 = 4.5 store 4.5 bits",
+          "highlightQuote": "",
+          "highlightLoc": "",
+          "notesCount": 0,
+          "bookId": "end-to",
+          "createdAt": 1796338710338
+        },
+        {
+          "id": "msg_a_1796338726632_kbnh",
+          "bookId": "end-to",
+          "role": "assistant",
+          "content": "The GPU doesn’t literally store \"half a bit\" for an individual number. Instead, **4.5 bits is the average (amortized) memory footprint per value** once you account for the shared block scale factor.\n\nHere is how the formula $(4 \\times 16 + 8) \\div 16 = 4.5$ breaks down in memory:\n\n*   **The 16 data values (`4 × 16 = 64 bits`):** Each individual number is stored in 4-bit FP4 format ($\\pm\\{0, 0.5, 1, 1.5, 2, 3, 4, 6\\}$). In memory, two 4-bit values are packed into a single byte, so 16 values take exactly 8 bytes.\n*   **The shared scale factor (`+ 8 bits`):** Because FP4 cannot represent numbers larger than 6 on its own, NVFP4 attaches **one shared 8-bit FP8 (E4M3) scale factor** (1 byte) to every group of 16 consecutive values.\n*   **The amortized total (`÷ 16 = 4.5 bits`):** Storing the 16 numbers plus their shared scale requires $64 + 8 = 72\\text{ bits}$ (a clean, byte-aligned 9 bytes). Dividing those 72 bits across the 16 elements yields **4.5 bits per value**.\n\nIn practice, these aren't interleaved in awkward 4.5-bit chunks: the packed 4-bit weights/activations live in one contiguous buffer, while their 8-bit scale factors live in a separate, smaller scale buffer that the Blackwell Tensor Cores read alongside the data during matrix multiplication. *(Note: NVFP4 also uses a single FP32 per-tensor scale factor in its two-level microscaling, but spread across millions of elements, its per-value bit cost is negligible.)*\n\nYou can see the exact same accounting in the table’s row for **MXFP8**: 32 eight-bit values share one 8-bit (E8M0) scale factor, giving $(8 \\times 32 + 8) \\div 32 = 8.25\\text{ bits}$ per value.",
+          "highlightQuote": "",
+          "highlightLoc": "Gemini 4 Neon",
+          "notesCount": 0,
+          "sources": [],
+          "searchQueries": [],
+          "createdAt": 1796338726632
+        }
+      ]
+    }
+  }
 }
